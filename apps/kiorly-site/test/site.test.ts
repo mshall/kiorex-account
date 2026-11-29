@@ -42,6 +42,22 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     const pages = walk(out).filter((f) => f.endsWith('.html')).map((f) => path.relative(out, f)).sort();
     expect(pages).toEqual(['404.html', 'ar/index.html', 'en/index.html', 'index.html']);
   });
+  it('root chooser and 404 carry the redirect script, which never reads the browser language; the chooser links both pages (no JS, crawlers) and has canonical + ar/en/x-default alternates', () => {
+    const lang = readdirSync(path.join(out, 'assets')).find((n) => /^lang\..*\.js$/.test(n))!; const code = read(out, `assets/${lang}`);
+    expect(code).not.toMatch(/navigator|languages/); expect(code).toContain('kiorly-lang');
+    for (const page of ['index.html', '404.html']) expect(read(out, page), page).toContain(`/assets/${lang}`);
+    const root = read(out, 'index.html');
+    expect(root).toContain('href="/ar/"'); expect(root).toContain('href="/en/"'); expect(root).toContain('<link rel="canonical" href="https://site.example/">');
+    for (const h of ['ar', 'en', 'x-default']) expect(root).toContain(`hreflang="${h}"`);
+    for (const page of ['ar/index.html', 'en/index.html']) expect(read(out, page), page).not.toContain(`/assets/${lang}`); // the home pages never redirect: no loop
+  });
+  it('each language page has its own canonical, og:url and og:locale', () => {
+    expect(read(out, 'ar/index.html')).toContain('property="og:url" content="https://site.example/ar/"'); expect(read(out, 'ar/index.html')).toContain('property="og:locale" content="ar_EG"');
+    expect(read(out, 'en/index.html')).toContain('property="og:url" content="https://site.example/en/"'); expect(read(out, 'en/index.html')).toContain('property="og:locale" content="en_US"');
+  });
+  it('the language switch link points at the other language page', () => {
+    expect(read(out, 'ar/index.html')).toMatch(/class="lang" href="\/en\/" hreflang="en"/); expect(read(out, 'en/index.html')).toMatch(/class="lang" href="\/ar\/" hreflang="ar"/);
+  });
   it('Arabic is right to left, English left to right', () => { expect(read(out, 'ar/index.html')).toMatch(/<html lang="ar" dir="rtl">/); expect(read(out, 'en/index.html')).toMatch(/<html lang="en" dir="ltr">/); });
   it('has exactly one h1, a title, a description, a canonical and hreflang pairs; every section has a heading and an id', () => {
     for (const l of ['ar', 'en']) {
@@ -129,7 +145,7 @@ describe('built site (production, live lead endpoint, live plans endpoint)', () 
   beforeAll(async () => { ({ out } = await make({ ...ENV, KIORLY_SITE_ENV: 'prod', KIORLY_LEAD_ENDPOINT: 'https://api.example/api/v1/public/leads', KIORLY_PLANS_ENDPOINT: PLANS_URL, KIORLY_CONTACT_EMAIL: 'hello@site.example' })); });
   it('is indexable: robots allows, sitemap lists both languages with alternates, no preview strip, 404 not indexable', () => {
     expect(read(out, 'robots.txt')).toContain('Sitemap: https://site.example/sitemap.xml');
-    const x = read(out, 'sitemap.xml'); expect((x.match(/<url>/g) ?? []).length).toBe(2); expect(x).toContain('hreflang="en" href="https://site.example/en/"');
+    const x = read(out, 'sitemap.xml'); expect((x.match(/<url>/g) ?? []).length).toBe(2); expect(x).toContain('hreflang="en" href="https://site.example/en/"'); expect(x).toContain('hreflang="ar" href="https://site.example/ar/"'); expect(x).toContain('hreflang="x-default" href="https://site.example/"');
     expect(read(out, 'en/index.html')).toContain('<meta name="robots" content="index,follow">'); expect(read(out, 'en/index.html')).not.toContain('class="preview"'); expect(read(out, '404.html')).toContain('noindex');
   });
   it('the plans section ships the fallback text and a hidden live area; the page reads the platform at load; the build holds no plan, no price and no TODO marker', () => {

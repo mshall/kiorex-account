@@ -4,11 +4,15 @@ Static, bilingual (Arabic right to left and English), light theme, no framework.
 
 | Page | Content |
 |---|---|
-| `/` | language chooser (redirects by browser language, remembers an explicit choice) |
+| `/` | language chooser. Script: stored choice (`kiorly-lang`, localStorage and cookie) else **Arabic** (the browser language is not consulted), `location.replace` to `/ar/` or `/en/` keeping query and hash. Without JavaScript and for crawlers it shows both links; canonical `/`, hreflang ar/en/x-default |
 | `/<lang>/` | hero, products (Clinic, Pharmacy, Lab, Nurse, staff app, hospitals and chains: benefits, standalone vs connected, flow, mock-up), standalone vs connected, what connecting to Kiorex adds (marketplace, bookings, Passport, Pay, growth engine, commission visible to both sides, reconciliation, order flows) with a diagram, four journeys, security and privacy, **plans (live, from the platform)**, FAQ, and the **Join us** form |
 | `404.html`, `robots.txt`, `sitemap.xml` (production only) | |
 
 Illustrations and "screenshots" are inline SVG generated in `src/art.ts` (illustrative mock-ups with no real data; text inside them is localised and mirrored for RTL). Logos: the Kiorly lockups and marks (identical to `_brand/dist/svg/kiorly-*`, guarded) and the **Kiorex waveform logo** (`assets/vendor/kiorex-logo-full.svg`, copied byte for byte from `_brand/`, parity tested, shown only in "Kiorly by Kiorex" places at 120 px or wider). Fonts: Jost, IBM Plex Sans Arabic and Plus Jakarta Sans SemiBold (SIL OFL, `assets/vendor/OFL.txt`).
+
+## Language in the URL (founder decision, 29 Nov 2026)
+
+`/ar/` and `/en/` are real pages (own canonical, og:url, og:locale, hreflang ar/en/x-default; the sitemap lists both with the same alternates). The default for a first-time visitor is Arabic. An explicit `/ar/` or `/en/` URL always wins and is remembered; the language link keeps the page, query string and hash (`src/lang-pref.ts`, unit tests in `test/lang.test.ts`, Playwright in `e2e/site.spec.ts`). `404.html` carries the same redirect script: an unprefixed legacy URL lands on `/{language}/{path}` (a prefixed path is never redirected, so no loop). Edge: no change needed; the CloudFront directory function already maps `/ar` and `/ar/` to `/ar/index.html`.
 
 ## Build
 

@@ -141,7 +141,7 @@ function chooser(cfg: SiteConfig, a: Assets): string {
 function notFound(cfg: SiteConfig, a: Assets): string {
   const l: Lang = 'en';
   const main = `<section class="hero small"><div class="wrap"><h1>${esc(COMMON.notFoundTitle.en)} / ${esc(COMMON.notFoundTitle.ar)}</h1><p class="lead" lang="ar" dir="rtl">${esc(COMMON.notFoundText.ar)}</p><p class="lead">${esc(COMMON.notFoundText.en)}</p><p><a class="btn" href="/">${esc(COMMON.backHome.en)} / ${esc(COMMON.backHome.ar)}</a></p></div></section>`;
-  return shell(cfg, l, `${COMMON.notFoundTitle.en} | Kiorly`, COMMON.notFoundText.en, a, main, { noindex: true, script: false, base: '/en/' });
+  return shell(cfg, l, `${COMMON.notFoundTitle.en} | Kiorly`, COMMON.notFoundText.en, a, main, { noindex: true, script: false, base: '/en/' }).replace('</body>', `<script src="${a.langJs}" defer></script></body>`); // an unprefixed legacy URL lands on its /ar|/en twin (never loops: prefixed paths are left alone)
 }
 
 export function renderPages(cfg: SiteConfig, a: Assets): OutFile[] {
@@ -151,7 +151,7 @@ export function renderPages(cfg: SiteConfig, a: Assets): OutFile[] {
 }
 
 export function sitemapXml(cfg: SiteConfig): string {
-  const alt = LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}"/>`).join('');
+  const alt = LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${cfg.origin}/"/>`;
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${LANGS.map((l) => `<url><loc>${cfg.origin}${urlPath(l)}</loc>${alt}</url>`).join('')}</urlset>\n`;
 }
 /** Non-indexable environments disallow everything and publish no sitemap. */

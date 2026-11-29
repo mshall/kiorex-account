@@ -25,11 +25,24 @@ const home = async (page: Page) => { while (await page.locator('[data-back]').is
 const settle = (page: Page) => page.evaluate(() => { document.querySelectorAll('.reveal').forEach((e) => e.classList.add('is-in')); });
 
 test.describe('language, layout and navigation', () => {
-  test('the root page sends Arabic browsers to /ar/ and others to /en/', async ({ browser }) => {
-    for (const [locale, path] of [['ar-EG', '/ar/'], ['en-GB', '/en/']] as const) {
+  test('the root page defaults to Arabic for a first-time visitor, whatever the browser language; a stored choice wins; query and hash are kept', async ({ browser }) => {
+    for (const locale of ['ar-EG', 'en-GB']) {
       const ctx = await browser.newContext({ locale }); const page = await ctx.newPage();
-      await page.goto('/'); await expect(page).toHaveURL(new RegExp(`${path}$`)); await ctx.close();
+      await page.goto('/'); await expect(page).toHaveURL(/\/ar\/$/); await expect(page.locator('html')).toHaveAttribute('lang', 'ar'); await ctx.close();
     }
+    const ctx = await browser.newContext({ locale: 'ar-EG' }); const page = await ctx.newPage();
+    await page.goto('/en/'); // an explicit URL is remembered ...
+    await page.goto('/?utm=x#join'); await expect(page).toHaveURL(/\/en\/\?utm=x#join$/); // ... and the next bare visit uses it, keeping query and hash
+    expect((await ctx.cookies()).find((c) => c.name === 'kiorly-lang')?.value).toBe('en');
+    await page.goto('/ar/'); await page.goto('/'); await expect(page).toHaveURL(/\/ar\/$/); // an explicit /ar wins and updates the choice
+    await ctx.close();
+  });
+  test('the language switch link keeps the hash and query; an unknown unprefixed URL lands on its prefixed twin without looping', async ({ page }) => {
+    await page.goto('/ar/?ref=a#plans');
+    await expect(page.locator('a.lang').first()).toHaveAttribute('href', '/en/?ref=a#plans');
+    await page.locator('a.lang').first().click(); await expect(page).toHaveURL(/\/en\/\?ref=a#plans$/);
+    await page.goto('/no-such-page'); await expect(page).toHaveURL(/\/en\/no-such-page$/); // stored en from the click above
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
   test('the language switch keeps the page; Arabic is right to left with mirrored layout', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 }); await page.goto('/en/');

@@ -3,12 +3,17 @@ import defaults from './form-defaults.json';
 import { mountJoinForm } from './form';
 import { mountPlans, type PlansLabels } from './plans';
 import { bindTabs } from './tabs';
+import { storeLang, switchTarget } from './lang-pref';
 import type { FormConfig } from './lead';
 
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// language memory (the root page redirects by it)
-for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.addEventListener('click', () => { try { localStorage.setItem('kiorly-lang', a.hreflang); } catch { /* ignore */ } });
+// language memory: an explicit /ar or /en page is the visitor's choice (remembered in localStorage and a cookie); the switch link keeps the page, query string and hash
+const pageLang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+storeLang(pageLang);
+const syncLangLinks = () => { for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.setAttribute('href', switchTarget(location, a.hreflang === 'ar' ? 'ar' : 'en')); };
+syncLangLinks(); window.addEventListener('hashchange', syncLangLinks);
+for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.addEventListener('click', () => storeLang(a.hreflang === 'ar' ? 'ar' : 'en'));
 
 // header state and mobile menu
 const header = document.querySelector<HTMLElement>('.top');

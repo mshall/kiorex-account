@@ -1,5 +1,5 @@
-/** Root page only: send Arabic browsers to /ar/ and everyone else to /en/. Without JavaScript (and for crawlers) the page shows both links. */
-const preferred = (navigator.languages?.[0] ?? navigator.language ?? 'en').toLowerCase();
-const saved = (() => { try { return localStorage.getItem('kiorly-lang'); } catch { return null; } })();
-const lang = saved === 'ar' || saved === 'en' ? saved : preferred.startsWith('ar') ? 'ar' : 'en';
-location.replace(`/${lang}/`);
+/** Root page and 404 page: send the visitor to /{remembered language}/ (else Arabic, never Accept-Language), keeping the query string and hash. Without JavaScript (and for crawlers) the root shows both links. */
+import { readLang, redirectTarget } from './lang-pref';
+
+const to = redirectTarget(location, readLang());
+if (to) location.replace(to);
