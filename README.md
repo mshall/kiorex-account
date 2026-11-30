@@ -255,3 +255,20 @@ Work on `main` through pull requests. Use Conventional Commits with requirement 
 | **KA-xx** | Requirement IDs from KX-04 |
 
 <div align="center"><sub>Private repository. Part of <a href="https://github.com/mshall/kiorex-workspace">Kiorex v2</a>.</sub></div>
+
+
+---
+
+## Status and documentation (1 Dec 2026)
+
+Kiorex Passport: OIDC identity provider for every product (dev IdP, unified login, SCIM, back-channel logout, MFA policy).
+
+| Area | Status |
+|---|---|
+| Dev IdP, unified login, product sign-in | **BUILT**; production IdP choice (Cognito default) **UNVERIFIED**, a founder decision |
+| Passport MFA policy switches | founder action, not applied (launch guide section 16) |
+| Real Google OAuth and store bundle-id registration | **UNVERIFIED** |
+
+Run and test: see the sections above.
+
+Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). Nothing is deployed from this programme. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorex-v2/_docs/architecture/SYSTEM_DIAGRAMS.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.
