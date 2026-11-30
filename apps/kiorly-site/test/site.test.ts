@@ -81,6 +81,15 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     expect(MODULES.dental.en.status!.badge).toBe('Coming soon (pilot)');
     expect(MODULES.dental.en.benefits.join(' ')).toMatch(/Odontogram|odontogram/);
   });
+  it('Kiorly Radiology is coming soon (pilot), no price, no legal claim, no self-booking, and eRx is never called integrated or legally valid', () => {
+    for (const l of ['ar', 'en'] as const) {
+      const h = read(out, `${l}/index.html`);
+      expect(h).toContain(MODULES.radiology[l].status!.badge);
+      expect(h).toContain('id="panel-radiology"');
+      expect(JSON.stringify(MODULES.radiology[l])).not.toMatch(/\d\s*(EGP|جنيه|USD|\$)|ج\.م|certified|validated|approved|معتمد|مرخص/i);
+      expect(h).not.toMatch(/legally valid|legally binding|fully integrated|صالحة قانونيا|ملزمة قانونيا/i);
+    }
+  });
   it('shows every product with benefits, standalone and connected, a flow and a screenshot mock-up (both languages)', () => {
     for (const l of ['ar', 'en'] as const) {
       const h = read(out, `${l}/index.html`);

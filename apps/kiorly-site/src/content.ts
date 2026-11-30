@@ -25,7 +25,7 @@ export const HERO = {
 };
 
 export interface ModuleCopy {
-  id: 'clinic' | 'pharmacy' | 'lab' | 'nurse' | 'dental' | 'staff' | 'enterprise'; name: string; tag: string; pitch: string; benefits: string[]; standalone: string[]; connected: string[]; flow: string[]; mock: string;
+  id: 'clinic' | 'pharmacy' | 'lab' | 'nurse' | 'dental' | 'radiology' | 'staff' | 'enterprise'; name: string; tag: string; pitch: string; benefits: string[]; standalone: string[]; connected: string[]; flow: string[]; mock: string;
   /** Optional status note shown as a badge and a line (Kiorly Dental: coming soon, pilot, price not set). */
   status?: { badge: string; note: string };
 }
@@ -34,36 +34,36 @@ export const MODULES_LEAD = t('اختر ما يناسب عملك. كل منتج 
 export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
   clinic: {
     ar: { id: 'clinic', name: 'كيورلي كلينيك', tag: 'للعيادات', pitch: 'جدول المواعيد وملفات المرضى والفواتير وفريق العيادة في مكان واحد.', mock: 'واجهة جدول المواعيد في كيورلي كلينيك',
-      benefits: ['جدول يومي وأسبوعي للأطباء والغرف مع تأكيد المواعيد وتذكير المرضى', 'قائمة انتظار تملأ المواعيد الفارغة عند الإلغاء', 'ملف لكل مريض: زيارات وملاحظات وتاريخ مرضي بصلاحيات حسب الدور', 'تسجيل المدفوعات وإصدار الفواتير وتصدير البيانات لمحاسب العيادة'],
+      benefits: ['جدول يومي وأسبوعي للأطباء والغرف مع تأكيد المواعيد وتذكير المرضى', 'قائمة انتظار تملأ المواعيد الفارغة عند الإلغاء', 'ملف لكل مريض: زيارات وملاحظات وتاريخ مرضي بصلاحيات حسب الدور', 'تسجيل المدفوعات وإصدار الفواتير وتصدير البيانات لمحاسب العيادة', 'مطابقة هوية المريض عند التسجيل لتفادي ملفات مكررة أو دمج شخصين بالخطأ', 'طلبات التحاليل وإحالات الأشعة من داخل زيارة المريض'],
       standalone: ['يحجز المرضى بالهاتف أو الاستقبال أو رابط الحجز الخاص بك', 'لا تحتاج إلى حساب كيوريكس', 'بياناتك داخل مساحة العمل الخاصة بعيادتك'],
       connected: ['تظهر العيادة المعتمدة في سوق كيوريكس ويحجز المرضى مواعيدك الحية', 'عربون الحجز عبر كيوريكس باي عند تفعيله', 'العمولة واضحة لك وللطرفين دون مفاجآت'],
       flow: ['المريض يحجز موعدا', 'الاستقبال يؤكد ويظهر الموعد في الجدول', 'الطبيب يفتح الملف ويسجل الزيارة', 'الفاتورة والمتابعة والتذكير التالي'] },
     en: { id: 'clinic', name: 'Kiorly Clinic', tag: 'For clinics', pitch: 'Your schedule, patient records, billing and clinic team in one place.', mock: 'The Kiorly Clinic schedule screen',
-      benefits: ['Daily and weekly schedule for doctors and rooms, with confirmations and patient reminders', 'A waiting list that fills open slots when someone cancels', 'A file for every patient: visits, notes and history, with access by role', 'Record payments, issue invoices and export data for the clinic accountant'],
+      benefits: ['Daily and weekly schedule for doctors and rooms, with confirmations and patient reminders', 'A waiting list that fills open slots when someone cancels', 'A file for every patient: visits, notes and history, with access by role', 'Record payments, issue invoices and export data for the clinic accountant', 'Patient identity matching at registration, to avoid duplicate charts and never merge two people by mistake', 'Lab orders and imaging referrals from inside the patient visit'],
       standalone: ['Patients book by phone, at reception or through your own booking link', 'No Kiorex account needed', 'Your data stays inside your clinic workspace'],
       connected: ['A verified clinic is listed on the Kiorex marketplace and patients book your live slots', 'Booking deposits through Kiorex Pay when it is switched on', 'The commission is visible to you and to Kiorex, with no surprises'],
       flow: ['A patient books an appointment', 'Reception confirms and it appears on the schedule', 'The doctor opens the file and records the visit', 'Invoice, follow-up and the next reminder'] },
   },
   pharmacy: {
     ar: { id: 'pharmacy', name: 'كيورلي فارماسي', tag: 'للصيدليات', pitch: 'طلبات المرضى والمخزون والصرف والتوصيل بلا ورق.', mock: 'واجهة طلبات الصيدلية في كيورلي فارماسي',
-      benefits: ['طابور طلبات واضح: جديد وجاهز وفي الطريق ومصروف', 'كتالوج وأسعار ومخزون تحدّثها بنفسك', 'التحقق من الوصفة الإلكترونية قبل الصرف', 'تسجيل الصرف الجزئي والرد الجزئي بوضوح'],
+      benefits: ['طابور طلبات واضح: جديد وجاهز وفي الطريق ومصروف', 'كتالوج وأسعار ومخزون تحدّثها بنفسك', 'مراجعة الوصفة الإلكترونية وتأكيد الكميات غير المذكورة قبل الصرف', 'تسجيل الصرف الجزئي والرد الجزئي بوضوح'],
       standalone: ['تدير طلبات الهاتف والحضور والتوصيل التي تخصك', 'تتابع المخزون وتطبع الإيصالات', 'لا حاجة لأي ربط خارجي'],
       connected: ['تصلك طلبات مرضى كيوريكس بعد موافقة المريض', 'تحديثات الحالة تصل المريض تلقائيا: جاهز، في الطريق، تم الصرف', 'تسوية العمولة تظهر لك وللطرف الآخر'],
       flow: ['يصل طلب جديد', 'الصيدلي يراجع الوصفة والمخزون', 'يجهز الطلب ويحدّث الحالة', 'التوصيل أو التسليم وإقفال الطلب'] },
     en: { id: 'pharmacy', name: 'Kiorly Pharmacy', tag: 'For pharmacies', pitch: 'Patient orders, stock, dispensing and delivery without paper.', mock: 'The Kiorly Pharmacy orders screen',
-      benefits: ['A clear order queue: new, ready, on the way, dispensed', 'A catalogue, prices and stock that you keep up to date yourself', 'Verify the e-prescription before dispensing', 'Partial dispensing and partial refunds recorded clearly'],
+      benefits: ['A clear order queue: new, ready, on the way, dispensed', 'A catalogue, prices and stock that you keep up to date yourself', 'Review the electronic prescription and confirm any unstated quantity before dispensing', 'Partial dispensing and partial refunds recorded clearly'],
       standalone: ['Manage your own phone, walk-in and delivery orders', 'Track stock and print receipts', 'No outside connection required'],
       connected: ['Receive orders from Kiorex patients, with the patient\'s consent', 'Status updates reach the patient automatically: ready, on the way, dispensed', 'The commission settlement is visible to you and to the other side'],
       flow: ['A new order arrives', 'The pharmacist checks the prescription and stock', 'Prepares the order and updates its status', 'Delivery or pick-up and the order is closed'] },
   },
   lab: {
     ar: { id: 'lab', name: 'كيورلي لاب', tag: 'للمعامل', pitch: 'حجوزات التحاليل وسحب العينات ونشر النتائج بإشراف المريض.', mock: 'واجهة طلبات التحاليل في كيورلي لاب',
-      benefits: ['كتالوج التحاليل ومواعيد الحجز والسعة اليومية', 'تتبع العينة من الاستلام حتى النتيجة', 'نشر النتيجة للمريض بموافقته وبصلاحيات واضحة', 'سحب عينات منزلي بالتنسيق مع فريق التمريض'],
+      benefits: ['كتالوج التحاليل ومواعيد الحجز والسعة اليومية', 'تتبع العينة من الاستلام حتى النتيجة', 'نشر النتيجة للمريض بموافقته وبصلاحيات واضحة', 'سحب عينات منزلي بالتنسيق مع فريق التمريض', 'تقرير نتيجة برمز تحقق يتيح لمن يستلمه التأكد من أنه صادر عن المعمل ولم يتغير'],
       standalone: ['تستقبل حجوزاتك الخاصة وتدير الطلبات والنتائج داخليا', 'تُصدر النتائج للمرضى ولأطبائهم بالطريقة التي تحددها', 'تعمل بلا ربط خارجي'],
       connected: ['حجوزات تحاليل من مرضى كيوريكس بمواعيد من جدولك', 'إشعار المريض عند جاهزية النتيجة', 'تسوية واضحة للعمولة والمطابقة'],
       flow: ['حجز تحليل أو طلب من طبيب', 'استلام العينة أو سحبها من المنزل', 'إدخال النتيجة ومراجعتها', 'نشر النتيجة للمريض'] },
     en: { id: 'lab', name: 'Kiorly Lab', tag: 'For labs', pitch: 'Test bookings, sample collection and results released under the patient\'s control.', mock: 'The Kiorly Lab requests screen',
-      benefits: ['A test catalogue, booking slots and daily capacity', 'Track a sample from reception to result', 'Release the result to the patient with their consent and clear permissions', 'Home sample collection coordinated with the nursing team'],
+      benefits: ['A test catalogue, booking slots and daily capacity', 'Track a sample from reception to result', 'Release the result to the patient with their consent and clear permissions', 'Home sample collection coordinated with the nursing team', 'A result report with a verification code, so whoever receives it can check it came from the lab and was not altered'],
       standalone: ['Take your own bookings and manage requests and results internally', 'Hand results to patients and their doctors the way you choose', 'No outside connection required'],
       connected: ['Test bookings from Kiorex patients into slots from your own schedule', 'The patient is notified when the result is ready', 'Clear commission settlement and reconciliation'],
       flow: ['A test is booked or requested by a doctor', 'The sample is received or collected at home', 'The result is entered and reviewed', 'The result is released to the patient'] },
@@ -94,6 +94,20 @@ export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
       connected: ['A dentist already listed on Kiorex through Kiorly Clinic is not listed twice: dental services attach to the same listing'],
       flow: ['Record the state of the teeth on the chart', 'Build a treatment plan in phases', 'Send a work order to the dental lab and log sterilization', 'Request imaging and follow the plan'] },
   },
+  radiology: {
+    ar: { id: 'radiology', name: 'كيورلي راديولوجي', tag: 'لمراكز الأشعة', pitch: 'طلبات الأشعة وجدولة الفحوصات والنتائج والتقارير لمركزك، مع إحالات إلكترونية من الأطباء.', mock: 'قائمة فحوصات الأشعة في كيورلي راديولوجي',
+      status: { badge: 'قريبا (تجريبي)', note: 'قريبا، في مرحلة تجريبية مع عدد محدود من المراكز. السعر لم يحدد بعد.' },
+      benefits: ['استقبال إحالات الأشعة من الأطباء مع بيانات المريض ومبرر الفحص', 'جدولة الفحوصات حسب الجهاز والغرفة والسعة', 'تتبع الفحص من الحجز حتى التقرير النهائي', 'مطابقة هوية المريض قبل الربط بملفه، دون دمج شخصين بالخطأ'],
+      standalone: ['يعمل داخل مركزك دون أي ربط خارجي', 'تسجل الفحوصات والتقارير بنفسك'],
+      connected: ['إحالة الأشعة من كيورلي كلينيك إلى مركزك بموافقة المريض', 'الحجز المباشر من المريض غير متاح؛ الفحص يبدأ بإحالة من طبيب'],
+      flow: ['الطبيب يصدر إحالة أشعة', 'المريض يختار المركز بموافقته', 'المركز يجدول الفحص ويجريه', 'التقرير يصل إلى الطبيب والمريض'] },
+    en: { id: 'radiology', name: 'Kiorly Radiology', tag: 'For imaging centres', pitch: 'Imaging requests, exam scheduling, results and reports for your centre, with electronic referrals from doctors.', mock: 'The imaging exam list in Kiorly Radiology',
+      status: { badge: 'Coming soon (pilot)', note: 'Coming soon, as a pilot with a small number of centres. The price is not set yet.' },
+      benefits: ['Receive imaging referrals from doctors with the patient details and the reason for the exam', 'Schedule exams by modality, room and capacity', 'Track an exam from booking to the final report', 'Match the patient\'s identity before linking to a chart, so two people are never merged by mistake'],
+      standalone: ['Works inside your own centre with no outside connection', 'Record exams and reports yourself'],
+      connected: ['An imaging referral from Kiorly Clinic reaches your centre, with the patient\'s consent', 'Patients cannot self-book imaging; an exam starts from a doctor\'s referral'],
+      flow: ['The doctor issues an imaging referral', 'The patient chooses a centre, with their consent', 'The centre schedules and performs the exam', 'The report reaches the doctor and the patient'] },
+  },
   staff: {
     ar: { id: 'staff', name: 'تطبيق كيورلي', tag: 'للفريق على الهاتف', pitch: 'تطبيق واحد للفريق: العيادة والتمريض والصيدلية والمعمل.', mock: 'تطبيق كيورلي على الهاتف',
       benefits: ['يبدأ الفريق يومه بالمهام والمواعيد والطلبات من هاتفه', 'وحدات العيادة والتمريض والصيدلية والمعمل في تطبيق واحد', 'تنبيهات السلامة تصل إلى كل الباقات', 'يعمل بحساب كيورلي نفسه'],
@@ -119,7 +133,7 @@ export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
       flow: ['Set up the organisation and branches', 'Invite managers and teams', 'Switch on products per branch', 'Consolidated follow-up for management'] },
   },
 };
-export const MODULE_ORDER: ModuleCopy['id'][] = ['clinic', 'pharmacy', 'lab', 'nurse', 'dental', 'staff', 'enterprise'];
+export const MODULE_ORDER: ModuleCopy['id'][] = ['clinic', 'pharmacy', 'lab', 'nurse', 'dental', 'radiology', 'staff', 'enterprise'];
 export const MODULE_UI = {
   benefits: t('ما تحصل عليه', 'What you get'), standalone: t('بمفردك', 'Standalone'), connected: t('متصلا بكيوريكس', 'Connected to Kiorex'), flow: t('يوم عمل نموذجي', 'A typical flow'), join: t('انضم إلى هذا المنتج', 'Join for this product'),
   tabs: t('منتجات كيورلي', 'Kiorly products'),
@@ -139,7 +153,7 @@ export const CONNECTED = {
   items: t([
     { k: 'discover', title: 'اكتشاف المرضى', text: 'يظهر مقدمو الرعاية الموثقون في البحث ويقارن المرضى بينهم.' },
     { k: 'book', title: 'حجوزات على مواعيدك الحية', text: 'المريض يرى مواعيدك الفعلية، وتُحجز مؤقتا حتى يؤكد، وكيورلي هو السجل الوحيد للمواعيد.' },
-    { k: 'passport', title: 'كيوريكس باسبورت', text: 'هوية واحدة للمريض ولفريقك بتحقق بالهاتف ومفاتيح المرور.' },
+    { k: 'passport', title: 'كيوريكس باسبورت', text: 'هوية واحدة للمريض ولفريقك بتحقق بالهاتف ومفاتيح المرور، ومطابقة هوية المريض عند التسجيل عبر QR أو الرقم القومي بحذر شديد.' },
     { k: 'pay', title: 'كيوريكس باي', text: 'عربون حجز بنظام رصيد مغلق لكل طرف. كيوريكس لا تحتفظ بأموالك ولا توجد محفظة نقدية.' },
     { k: 'growth', title: 'محرك النمو', text: 'صفحات بحث وإحالات وحملات بموافقة المريض، دون بيانات صحية في التحليلات.' },
     { k: 'commission', title: 'عمولة بشفافية للطرفين', text: 'تُحسب وتُعرض لك ولكيوريكس معا بنفس الأرقام. النسب والتفاصيل تحددها الإدارة (TODO_NEEDS_HUMAN).' },
@@ -148,7 +162,7 @@ export const CONNECTED = {
   ], [
     { k: 'discover', title: 'Patient discovery', text: 'Verified providers appear in search and patients compare them.' },
     { k: 'book', title: 'Bookings on your live slots', text: 'Patients see your real availability; a slot is held briefly until they confirm, and Kiorly stays the one record of appointments.' },
-    { k: 'passport', title: 'Kiorex Passport', text: 'One identity for the patient and your team, with phone verification and passkeys.' },
+    { k: 'passport', title: 'Kiorex Passport', text: 'One identity for the patient and your team, with phone verification and passkeys, and careful patient identity matching at registration by QR or national ID.' },
     { k: 'pay', title: 'Kiorex Pay', text: 'Booking deposits with a closed-loop credit for each side. Kiorex does not hold your money and there is no cash wallet.' },
     { k: 'growth', title: 'Growth engine', text: 'Search pages, referrals and campaigns with patient consent, and no health data in analytics.' },
     { k: 'commission', title: 'Commission, visible to both sides', text: 'Calculated and shown to you and to Kiorex with the same numbers. Rates and details are set by management (TODO_NEEDS_HUMAN).' },
@@ -163,12 +177,12 @@ export const FLOWS = {
   lead: t('أربع رحلات شائعة. كل خطوة تظهر حالتها لكل طرف مشارك.', 'Four common journeys. Every step shows its status to each party involved.'),
   items: t([
     { id: 'booking', title: 'من البحث إلى الزيارة', steps: ['المريض يبحث في كيوريكس', 'يختار موعدا من جدول العيادة الحي', 'يؤكد ويدفع العربون إن كان مفعلا', 'العيادة تستقبله وتسجل الزيارة', 'تُسجل العمولة ويراها الطرفان'] },
-    { id: 'rx', title: 'من الوصفة إلى الصيدلية', steps: ['الطبيب يكتب وصفة إلكترونية', 'المريض يختار صيدلية بموافقته', 'الصيدلية تتحقق وتجهز الطلب', 'التوصيل أو الاستلام وتحديث الحالة', 'تسوية الطلب والعمولة'] },
+    { id: 'rx', title: 'من الوصفة إلى الصيدلية', steps: ['الطبيب يكتب وصفة إلكترونية (مسودة تشغيلية قيد المراجعة القانونية)', 'المريض يختار صيدلية بموافقته', 'الصيدلية تتحقق وتجهز الطلب', 'التوصيل أو الاستلام وتحديث الحالة', 'تسوية الطلب والعمولة'] },
     { id: 'lab', title: 'من الطلب إلى نتيجة التحليل', steps: ['حجز التحليل أو طلب من الطبيب', 'سحب العينة في المعمل أو المنزل', 'المعمل يدخل النتيجة ويراجعها', 'المريض يستلم النتيجة بموافقته', 'إشعار للطبيب إن شاركها المريض'] },
     { id: 'home', title: 'الزيارة المنزلية', steps: ['المريض يطلب زيارة منزلية', 'تعيين ممرض أو أخصائي بنطاق مناسب', 'الممرض في الطريق والأسرة تُبلَّغ', 'تسجيل الزيارة ونتيجتها', 'المتابعة والتسوية'] },
   ], [
     { id: 'booking', title: 'From search to visit', steps: ['The patient searches on Kiorex', 'Picks a slot from the clinic\'s live schedule', 'Confirms, and pays the deposit if it is switched on', 'The clinic receives them and records the visit', 'The commission is recorded and both sides can see it'] },
-    { id: 'rx', title: 'From prescription to pharmacy', steps: ['The doctor writes an e-prescription', 'The patient chooses a pharmacy, with their consent', 'The pharmacy verifies and prepares the order', 'Delivery or pick-up, and the status updates', 'The order and the commission are settled'] },
+    { id: 'rx', title: 'From prescription to pharmacy', steps: ['The doctor writes an electronic prescription (an operational draft, pending legal review)', 'The patient chooses a pharmacy, with their consent', 'The pharmacy verifies and prepares the order', 'Delivery or pick-up, and the status updates', 'The order and the commission are settled'] },
     { id: 'lab', title: 'From request to lab result', steps: ['A test is booked or a doctor requests it', 'The sample is taken at the lab or at home', 'The lab enters and reviews the result', 'The patient receives it, under their consent', 'The doctor is notified if the patient shares it'] },
     { id: 'home', title: 'The home visit', steps: ['The patient requests a home visit', 'A nurse or specialist with the right scope is assigned', 'The nurse is on the way and the family is told', 'The visit and its outcome are recorded', 'Follow-up and settlement'] },
   ]),
