@@ -25,7 +25,9 @@ export const HERO = {
 };
 
 export interface ModuleCopy {
-  id: 'clinic' | 'pharmacy' | 'lab' | 'nurse' | 'staff' | 'enterprise'; name: string; tag: string; pitch: string; benefits: string[]; standalone: string[]; connected: string[]; flow: string[]; mock: string;
+  id: 'clinic' | 'pharmacy' | 'lab' | 'nurse' | 'dental' | 'staff' | 'enterprise'; name: string; tag: string; pitch: string; benefits: string[]; standalone: string[]; connected: string[]; flow: string[]; mock: string;
+  /** Optional status note shown as a badge and a line (Kiorly Dental: coming soon, pilot, price not set). */
+  status?: { badge: string; note: string };
 }
 export const MODULES_TITLE = t('منتجات كيورلي', 'The Kiorly products');
 export const MODULES_LEAD = t('اختر ما يناسب عملك. كل منتج يعمل مستقلا، ويمكنك الجمع بينها بحساب كيورلي واحد.', 'Pick what fits your work. Every product works on its own, and they combine under one Kiorly account.');
@@ -78,6 +80,20 @@ export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
       connected: ['Patients request a home visit through Kiorex', 'Confirmation and "nurse on the way" reach the patient and their family', 'Payment and settlement are visible to both sides'],
       flow: ['A home visit is requested', 'A nurse or specialist is assigned', 'Arrival, the visit and its record', 'Follow-up and the invoice'] },
   },
+  dental: {
+    ar: { id: 'dental', name: 'كيورلي للأسنان', tag: 'لعيادات الأسنان', pitch: 'مخطط الأسنان وخطط العلاج ومعمل الأسنان والتعقيم في مكان واحد، مع الأشعة عبر كيورلي راديولوجي.', mock: 'مخطط الأسنان في كيورلي للأسنان',
+      status: { badge: 'قريبا (تجريبي)', note: 'قريبا، في مرحلة تجريبية مع عدد محدود من العيادات. السعر لم يحدد بعد.' },
+      benefits: ['مخطط الأسنان لتسجيل حالة كل سن', 'مخطط اللثة لتسجيل قياسات الجيوب', 'خطط علاج بمراحل وبنود واضحة للمريض', 'طلبات عمل لمعمل الأسنان وسجلات التعقيم', 'الأشعة عبر كيورلي راديولوجي'],
+      standalone: ['تعمل داخل عيادتك دون أي ربط خارجي', 'ملفات المرضى وخطط العلاج في مكان واحد'],
+      connected: ['إن كان طبيب الأسنان مدرجا على كيوريكس عبر كيورلي كلينيك فلا يظهر مرتين: تضاف الخدمات إلى نفس الإدراج'],
+      flow: ['تسجيل حالة الأسنان في المخطط', 'وضع خطة علاج بمراحل', 'طلب عمل من معمل الأسنان وتسجيل التعقيم', 'طلب الأشعة ومتابعة الخطة'] },
+    en: { id: 'dental', name: 'Kiorly Dental', tag: 'For dental clinics', pitch: 'Odontogram, treatment plans, dental lab work and sterilization records in one place, with imaging through Kiorly Radiology.', mock: 'The odontogram in Kiorly Dental',
+      status: { badge: 'Coming soon (pilot)', note: 'Coming soon, as a pilot with a small number of clinics. The price is not set yet.' },
+      benefits: ['An odontogram to record the state of each tooth', 'A periodontal chart for pocket measurements', 'Treatment plans in phases, with clear items for the patient', 'Dental lab work orders and sterilization records', 'Imaging through Kiorly Radiology'],
+      standalone: ['Works inside your own clinic with no outside connection', 'Patient records and treatment plans in one place'],
+      connected: ['A dentist already listed on Kiorex through Kiorly Clinic is not listed twice: dental services attach to the same listing'],
+      flow: ['Record the state of the teeth on the chart', 'Build a treatment plan in phases', 'Send a work order to the dental lab and log sterilization', 'Request imaging and follow the plan'] },
+  },
   staff: {
     ar: { id: 'staff', name: 'تطبيق كيورلي', tag: 'للفريق على الهاتف', pitch: 'تطبيق واحد للفريق: العيادة والتمريض والصيدلية والمعمل.', mock: 'تطبيق كيورلي على الهاتف',
       benefits: ['يبدأ الفريق يومه بالمهام والمواعيد والطلبات من هاتفه', 'وحدات العيادة والتمريض والصيدلية والمعمل في تطبيق واحد', 'تنبيهات السلامة تصل إلى كل الباقات', 'يعمل بحساب كيورلي نفسه'],
@@ -103,7 +119,7 @@ export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
       flow: ['Set up the organisation and branches', 'Invite managers and teams', 'Switch on products per branch', 'Consolidated follow-up for management'] },
   },
 };
-export const MODULE_ORDER: ModuleCopy['id'][] = ['clinic', 'pharmacy', 'lab', 'nurse', 'staff', 'enterprise'];
+export const MODULE_ORDER: ModuleCopy['id'][] = ['clinic', 'pharmacy', 'lab', 'nurse', 'dental', 'staff', 'enterprise'];
 export const MODULE_UI = {
   benefits: t('ما تحصل عليه', 'What you get'), standalone: t('بمفردك', 'Standalone'), connected: t('متصلا بكيوريكس', 'Connected to Kiorex'), flow: t('يوم عمل نموذجي', 'A typical flow'), join: t('انضم إلى هذا المنتج', 'Join for this product'),
   tabs: t('منتجات كيورلي', 'Kiorly products'),

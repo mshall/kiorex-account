@@ -64,16 +64,16 @@ function hero(cfg: SiteConfig, l: Lang): string {
 }
 
 function modules(cfg: SiteConfig, l: Lang): string {
-  const tabs = MODULE_ORDER.map((id, i) => { const m = MODULES[id][l]; return `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" class="mtab" data-acc="${id}">${icon(id === 'staff' ? 'staff' : id === 'enterprise' ? 'enterprise' : id)}<span><strong>${esc(m.name)}</strong><small>${esc(m.tag)}</small></span></button>`; }).join('');
+  const tabs = MODULE_ORDER.map((id, i) => { const m = MODULES[id][l]; return `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" class="mtab" data-acc="${id}">${icon(id === 'staff' ? 'staff' : id === 'enterprise' ? 'enterprise' : id)}<span><strong>${esc(m.name)}</strong><small>${esc(m.tag)}</small>${m.status ? `<small class="mbadge">${esc(m.status.badge)}</small>` : ''}</span></button>`; }).join('');
   const panels = MODULE_ORDER.map((id, i) => {
     const m = MODULES[id][l];
     return `<div role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" class="mpanel" data-acc="${id}"${i === 0 ? '' : ' hidden'} tabindex="0"><div class="mgrid">
 <figure class="mshot">${mockup(id, l, m.mock)}</figure>
-<div class="mtext"><h3>${esc(m.name)}</h3><p class="lead">${esc(m.pitch)}</p>
+<div class="mtext"><h3>${esc(m.name)}${m.status ? ` <span class="mbadge">${esc(m.status.badge)}</span>` : ''}</h3>${m.status ? `<p class="mstatus" role="note">${esc(m.status.note)}</p>` : ''}<p class="lead">${esc(m.pitch)}</p>
 <h4>${esc(MODULE_UI.benefits[l])}</h4><ul class="ticks">${m.benefits.map((b) => `<li>${icon('check')}<span>${esc(b)}</span></li>`).join('')}</ul>
 <div class="duo"><div class="duo-card"><h4>${esc(MODULE_UI.standalone[l])}</h4><ul>${m.standalone.map((b) => `<li>${esc(clean(cfg, b))}</li>`).join('')}</ul></div><div class="duo-card is-connected"><h4>${esc(MODULE_UI.connected[l])}</h4><ul>${m.connected.map((b) => `<li>${esc(clean(cfg, b))}</li>`).join('')}</ul></div></div>
 <h4>${esc(MODULE_UI.flow[l])}</h4><ol class="flow-mini">${m.flow.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol>
-<p><a class="btn" href="#join" data-join-mode="" data-join-module="${id === 'enterprise' ? 'ENTERPRISE' : id === 'staff' ? 'STAFF_APP' : id.toUpperCase()}"${id === 'clinic' ? ' data-join-type="CLINIC"' : id === 'pharmacy' ? ' data-join-type="PHARMACY"' : id === 'lab' ? ' data-join-type="LAB"' : id === 'nurse' ? ' data-join-type="NURSE"' : id === 'enterprise' ? ' data-join-type="CHAIN"' : ''}>${esc(MODULE_UI.join[l])}</a></p></div></div></div>`;
+<p><a class="btn" href="#join" data-join-mode="" data-join-module="${id === 'enterprise' ? 'ENTERPRISE' : id === 'staff' ? 'STAFF_APP' : id === 'dental' ? '' : id.toUpperCase()}"${id === 'clinic' ? ' data-join-type="CLINIC"' : id === 'pharmacy' ? ' data-join-type="PHARMACY"' : id === 'lab' ? ' data-join-type="LAB"' : id === 'nurse' ? ' data-join-type="NURSE"' : id === 'enterprise' ? ' data-join-type="CHAIN"' : ''}>${esc(MODULE_UI.join[l])}</a></p></div></div></div>`;
   }).join('');
   return `<section class="sec alt" id="modules" aria-labelledby="modules-h"><div class="wrap">${sectionHead('modules', NAV.products[l], MODULES_TITLE[l], MODULES_LEAD[l])}
 <div class="tabs reveal"><div role="tablist" aria-label="${esc(MODULE_UI.tabs[l])}" class="mtabs">${tabs}</div>${panels}</div></div></section>`;

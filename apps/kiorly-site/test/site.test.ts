@@ -68,6 +68,19 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       expect(h.match(/<h2[ >]/g)!.length).toBeGreaterThanOrEqual(SECTIONS.length);
     }
   });
+  it('Kiorly Dental is shown as coming soon (pilot), has no price, and points to the join form (both languages)', () => {
+    for (const l of ['ar', 'en'] as const) {
+      const h = read(out, `${l}/index.html`);
+      const panel = /<div role="tabpanel" id="panel-dental"[\s\S]*?<\/figure>[\s\S]*?href="#join"[^>]*>/.exec(h)?.[0] ?? '';
+      expect(panel, l).not.toBe('');
+      expect(h).toContain(MODULES.dental[l].status!.badge);
+      expect(panel).toContain(MODULES.dental[l].status!.note);
+      const text = JSON.stringify(MODULES.dental[l]);
+      expect(text).not.toMatch(/\d\s*(EGP|جنيه|USD|\$)|ج\.م|certified|validated|approved|معتمد|مرخص/i); // no price, no legal or clinical claim
+    }
+    expect(MODULES.dental.en.status!.badge).toBe('Coming soon (pilot)');
+    expect(MODULES.dental.en.benefits.join(' ')).toMatch(/Odontogram|odontogram/);
+  });
   it('shows every product with benefits, standalone and connected, a flow and a screenshot mock-up (both languages)', () => {
     for (const l of ['ar', 'en'] as const) {
       const h = read(out, `${l}/index.html`);

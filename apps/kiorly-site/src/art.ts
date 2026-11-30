@@ -6,7 +6,7 @@
 import type { Lang } from './config';
 
 const C = { indigo: '#3730A3', peri: '#818CF8', coral: '#E8735E', ocean: '#0369A1', ground: '#F4F6FC', ink: '#1A1D36', muted: '#535B7B', line: '#DDE1EF', white: '#FFFFFF', teal: '#0D9488', violet: '#7C3AED', green: '#16A34A', rose: '#E11D48', amber: '#B45309' };
-export const ACCENT: Record<string, string> = { clinic: C.teal, pharmacy: C.green, lab: C.violet, nurse: C.rose, staff: C.indigo, enterprise: C.ocean };
+export const ACCENT: Record<string, string> = { clinic: C.teal, pharmacy: C.green, lab: C.violet, nurse: C.rose, dental: '#0E7490', staff: C.indigo, enterprise: C.ocean };
 const tint = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, '0')}`;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -16,6 +16,7 @@ const ICONS: Record<string, string> = {
   pharmacy: '<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',
   lab: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
   nurse: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 10v9.5h13V10"/><path d="M12 12.5v4M10 14.5h4"/>',
+  dental: '<path d="M7.5 4c-2.200 0-3.500 1.800-3.500 4 0 2 1 3.500 1.600 6 .6 2.600 1 6 2.400 6 1.300 0 1.200-3.500 2-4.500.8 1 .7 4.500 2 4.500 1.400 0 1.800-3.400 2.400-6C16 11.500 17 10 17 8c0-2.200-1.300-4-3.500-4-1.200 0-1.700.7-3 .7S8.700 4 7.500 4z"/>',
   staff: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3M10 6.5h4"/>',
   enterprise: '<rect x="4" y="3.5" width="9" height="17" rx="1.5"/><path d="M13 9.5h5.5a1.5 1.5 0 0 1 1.5 1.5v9.5H13M7.5 7.5h2M7.5 11h2M7.5 14.5h2M16 13h1M16 16.5h1"/>',
   discover: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
@@ -119,6 +120,15 @@ function nurseMock(l: Lang, alt: string, id: string): string {
   const L: Label[] = [{ x: 82, y: 79, s: T('Home visit', 'زيارة منزلية', l), size: 9.5, weight: 700 }, { x: 322, y: 268, s: T('14:30  Visit', '14:30  الزيارة', l), size: 10.5, weight: 700 }, { x: 358, y: 301, s: T('Arrived', 'تم الوصول', l), size: 8.5, weight: 700, fill: '#166534' }];
   return frame(520, 340, l, g, L, alt, id);
 }
+function dentalMock(l: Lang, alt: string, id: string): string {
+  const A = '#0E7490'; let g = win(10, 10, 500, 320) + sideIcons(10, 34, A);
+  const row = (y: number, n: number, flip: boolean) => { let o = ''; for (let i = 0; i < n; i++) { const x = 78 + i * 26; const h = 30 + Math.round(Math.sin((i / (n - 1)) * Math.PI) * 6); const st = [3, 7, 11].includes(i) ? tint(C.coral, 0.35) : [5].includes(i) ? tint(C.amber, 0.3) : C.ground; o += r(x, flip ? y : y - h + 30, 20, h, 8, st, C.line) + (i % 4 === 1 ? circ(x + 10, flip ? y + h - 7 : y + 7 - h + 30, 3.5, A) : ''); } return o; };
+  g += row(84, 16, true) + ln(78, 146, 494, 146, C.line, 1, '3 4') + row(160, 16, false);
+  g += r(78, 214, 190, 100, 10, C.white, C.line) + skeleton(92, 230, 110, C.ink + '33', 6) + [0, 1, 2].map((i) => skeleton(92, 250 + i * 18, 150 - i * 20, C.line) + pill(214, 246 + i * 18, 44, [C.amber, C.green, C.ocean][i]!)).join('')
+    + r(284, 214, 210, 100, 10, C.white, C.line) + [0, 1, 2, 3, 4, 5].map((i) => r(298 + i * 30, 292 - [20, 34, 26, 48, 30, 40][i]!, 18, [20, 34, 26, 48, 30, 40][i]!, 4, tint(A, 0.35 + (i % 3) * 0.2))).join('');
+  const L: Label[] = [{ x: 78, y: 62, s: T('Odontogram', 'مخطط الأسنان', l), size: 14, weight: 700 }, { x: 92, y: 226, s: T('Treatment plan', 'خطة العلاج', l), size: 10, weight: 700 }, { x: 298, y: 230, s: T('Periodontal chart', 'مخطط اللثة', l), size: 10, weight: 700 }];
+  return frame(520, 340, l, g, L, alt, id);
+}
 function staffMock(l: Lang, alt: string, id: string): string {
   const A = C.indigo; const phone = (x: number, inner: string) => r(x, 14, 150, 312, 24, C.ink) + r(x + 6, 20, 138, 300, 19, C.white) + r(x + 52, 26, 46, 8, 4, C.ink) + inner;
   let g = r(0, 0, 520, 340, 0, 'none');
@@ -136,7 +146,7 @@ function enterpriseMock(l: Lang, alt: string, id: string): string {
   L[1]!.x = 76; L[2]!.x = 226; L[3]!.x = 376;
   return frame(520, 340, l, g, L, alt, id);
 }
-export const mockup = (idKey: string, l: Lang, alt: string): string => ({ clinic: clinicMock, pharmacy: pharmacyMock, lab: labMock, nurse: nurseMock, staff: staffMock, enterprise: enterpriseMock } as Record<string, typeof clinicMock>)[idKey]!(l, alt, `m-${idKey}`);
+export const mockup = (idKey: string, l: Lang, alt: string): string => ({ clinic: clinicMock, pharmacy: pharmacyMock, lab: labMock, nurse: nurseMock, dental: dentalMock, staff: staffMock, enterprise: enterpriseMock } as Record<string, typeof clinicMock>)[idKey]!(l, alt, `m-${idKey}`);
 
 // ───────────────────────── hero and connection diagram ─────────────────────────
 export function heroArt(l: Lang, alt: string): string {

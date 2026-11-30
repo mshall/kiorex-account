@@ -144,8 +144,10 @@ html:not(.js) [role=tabpanel][hidden]{display:block}html:not(.js) [role=tablist]
 .plans-market{margin-top:1rem}
 .plan .more{margin:-.4rem 0 1rem}.plan .more summary{cursor:pointer;color:var(--brand);font-weight:600;min-height:44px;display:flex;align-items:center}.plan .more[open] summary{margin-bottom:.25rem}
 /* Product accents as attribute rules: the CDN CSP is style-src 'self', so inline style attributes are blocked (CDO review 28 Nov 2026) */
-[data-acc=clinic]{--acc:#0D9488}[data-acc=pharmacy]{--acc:#16A34A}[data-acc=lab]{--acc:#7C3AED}[data-acc=nurse]{--acc:#E11D48}[data-acc=staff]{--acc:#3730A3}[data-acc=enterprise]{--acc:#0369A1}
+[data-acc=clinic]{--acc:#0D9488}[data-acc=pharmacy]{--acc:#16A34A}[data-acc=lab]{--acc:#7C3AED}[data-acc=nurse]{--acc:#E11D48}[data-acc=dental]{--acc:#0E7490}[data-acc=staff]{--acc:#3730A3}[data-acc=enterprise]{--acc:#0369A1}
 .sprite{position:absolute}
 /* Plans: the "Ask about this plan" button sits on one baseline across cards of different length; cards lift on hover (transform only) */
 .plan{display:flex;flex-direction:column;transition:transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s}.plan>p:last-child{margin-top:auto;padding-top:1rem}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.plan:hover{transform:translateY(-3px)}}
+
+.mbadge{display:inline-block;margin-inline-start:.4rem;padding:.1rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;background:color-mix(in srgb,var(--acc) 14%,#fff);color:#0F4C5C;border:1px solid color-mix(in srgb,var(--acc) 45%,#fff);vertical-align:middle}.mstatus{margin:.6rem 0 1rem;padding:.7rem .9rem;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,#fff);background:color-mix(in srgb,var(--acc) 7%,#fff);font-weight:600}
