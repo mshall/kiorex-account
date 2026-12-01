@@ -26,4 +26,13 @@ describe('Passport root and 404', () => {
     expect(r.status).toBe(404);
     expect(await r.text()).not.toContain('<html');
   });
+  it('Passport is never indexed: robots.txt disallows everything, the header and the page meta say noindex', async () => {
+    const r = await fetch(`${h.issuer}/robots.txt`);
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain('Disallow: /');
+    expect(r.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    const page = await fetch(`${h.issuer}/nothing-here`, { headers: { accept: 'text/html' } });
+    expect(page.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(await page.text()).toContain('<meta name="robots" content="noindex, nofollow">');
+  });
 });

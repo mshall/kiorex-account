@@ -14,6 +14,10 @@ Illustrations and "screenshots" are inline SVG generated in `src/art.ts` (illust
 
 `/ar/` and `/en/` are real pages (own canonical, og:url, og:locale, hreflang ar/en/x-default; the sitemap lists both with the same alternates). The default for a first-time visitor is Arabic. An explicit `/ar/` or `/en/` URL always wins and is remembered; the language link keeps the page, query string and hash (`src/lang-pref.ts`, unit tests in `test/lang.test.ts`, Playwright in `e2e/site.spec.ts`). `404.html` carries the same redirect script: an unprefixed legacy URL lands on `/{language}/{path}` (a prefixed path is never redirected, so no loop). Edge: no change needed; the CloudFront directory function already maps `/ar` and `/ar/` to `/ar/index.html`.
 
+## SEO (1 Dec 2026)
+
+Per-language title, description, canonical, hreflang (ar, en, x-default), Open Graph and Twitter card with a 1200x630 share image, `robots.txt` and `sitemap.xml` (indexable builds only), and one JSON-LD `@graph`: Organization, WebSite (no SearchAction, the site has no search), WebPage, SoftwareApplication for the products that are available (Clinic, Pharmacy, Lab, Nurse, the app; coming-soon products, prices, ratings and reviews are never marked up) and FAQPage. Validate with `node scripts/seo/validate-jsonld.mjs <dist>/ar/index.html` (workspace root). **Test hosts stay noindex**: `KIORLY_INDEXABLE` defaults to true only for `KIORLY_SITE_ENV=prod`; see `_docs/SEO_PLAYBOOK.md` for the launch switch.
+
 ## Build
 
 Every host comes from the registry (no host literal in code):

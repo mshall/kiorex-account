@@ -38,6 +38,7 @@ export function send(res: ServerResponse, status: number, body: string | object,
     'content-type': isStr ? 'text/html; charset=utf-8' : 'application/json; charset=utf-8',
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
+    'x-robots-tag': 'noindex, nofollow', // Passport is never indexed, in every environment (SEO guard)
     'content-security-policy': `default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; form-action ${formAction()}`,
     ...headers,
   });

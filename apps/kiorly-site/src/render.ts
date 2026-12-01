@@ -20,14 +20,19 @@ const clean = (cfg: SiteConfig, s: string): string => (cfg.previewBanner ? s : s
 
 const SHARE_DESC = { en: 'Software for clinics, pharmacies and labs. Works on its own, or connected to Kiorex patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل. يعمل وحده، أو متصلا بمرضى كيوريكس. بالعربية والإنجليزية.' } as const;
 const SHARE_ALT = { en: 'Kiorly: clinics, pharmacies and labs on one connected system', ar: 'كيورلي: عيادات وصيدليات ومعامل في نظام واحد متصل' } as const;
-function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, noindex = false): string {
-  const canonical = `${cfg.origin}${urlPath(l)}`;
+function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, noindex = false, rootPage = false): string {
+  const canonical = rootPage ? `${cfg.origin}/` : `${cfg.origin}${urlPath(l)}`;
   const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${cfg.origin}/">`;
   const robots = cfg.indexable && !noindex ? 'index,follow' : 'noindex,nofollow';
   const connect = ["'self'", ...new Set([cfg.leadEndpoint, cfg.plansEndpoint].filter((u): u is string => !!u).map((u) => new URL(u).origin))].join(' ');
   const csp = `default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; manifest-src 'none'`;
   const faq = FAQ.items[l].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: clean(cfg, f.a) } }));
-  const ld = JSON.stringify([{ '@context': 'https://schema.org', '@type': 'Organization', name: 'Kiorly', url: cfg.origin, logo: `${cfg.origin}/assets/brand/kiorly-mark.svg`, parentOrganization: { '@type': 'Organization', name: 'Kiorex' } }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq }]).replace(/</g, '\\u003c');
+  const org = { '@type': 'Organization', '@id': `${cfg.origin}/#organization`, name: 'Kiorly', alternateName: 'كيورلي', url: `${cfg.origin}/`, logo: `${cfg.origin}/assets/brand/kiorly-mark.svg`, parentOrganization: { '@type': 'Organization', name: 'Kiorex' } };
+  const site = { '@type': 'WebSite', '@id': `${cfg.origin}/#website`, name: 'Kiorly', url: `${cfg.origin}/`, inLanguage: ['ar', 'en'], publisher: { '@id': `${cfg.origin}/#organization` } };
+  // Only products that are available are described as applications. Coming-soon products, prices, ratings and reviews are never marked up. No SearchAction: the site has no search.
+  const apps = MODULE_ORDER.filter((id) => !MODULES[id][l].status && ['clinic', 'pharmacy', 'lab', 'nurse', 'staff'].includes(id)).map((id) => ({ '@type': 'SoftwareApplication', name: MODULES[id][l].name, description: MODULES[id][l].pitch, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: l, publisher: { '@id': `${cfg.origin}/#organization` } }));
+  const page = { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: l, isPartOf: { '@id': `${cfg.origin}/#website` }, about: { '@id': `${cfg.origin}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${cfg.origin}/assets/share/og-image.jpg`, width: 1200, height: 630 } };
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, site, page, ...apps, { '@type': 'FAQPage', mainEntity: faq }] }).replace(/</g, '\\u003c');
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light"><meta name="theme-color" content="#3730A3">
@@ -134,7 +139,7 @@ function home(cfg: SiteConfig, l: Lang, a: Assets): string {
 
 function chooser(cfg: SiteConfig, a: Assets): string {
   const l: Lang = 'en';
-  const h = head(cfg, l, 'Kiorly | كيورلي', `${HERO.description.ar} ${HERO.description.en}`, a).replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${cfg.origin}/">`).replace(`<script src="${a.bootJs}"></script>`, '');
+  const h = head(cfg, l, 'Kiorly | كيورلي', `${HERO.description.ar} ${HERO.description.en}`, a, false, true).replace(`<script src="${a.bootJs}"></script>`, '');
   return `<!doctype html><html lang="en"><head>${h}</head><body class="en chooser"><main id="main" class="wrap center"><img src="/assets/brand/kiorly-lockup.svg" width="240" height="58" alt="Kiorly"><h1 class="sr">${esc(COMMON.chooser.en)} / ${esc(COMMON.chooser.ar)}</h1><p class="row"><a class="btn" href="/ar/" hreflang="ar" lang="ar">العربية</a><a class="btn ghost" href="/en/" hreflang="en" lang="en">English</a></p></main><script src="${a.langJs}" defer></script></body></html>`;
 }
 

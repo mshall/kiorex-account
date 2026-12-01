@@ -183,6 +183,15 @@ describe('built site (production, live lead endpoint, live plans endpoint)', () 
   it('the form posts to the configured endpoint, which is the only extra CSP connect origin; no mock banner; footer shows the contact', () => {
     const h = read(out, 'en/index.html'); expect(h).toContain('data-endpoint="https://api.example/api/v1/public/leads"'); expect(h).toContain("connect-src 'self' https://api.example;"); expect(h).not.toContain('data-mock-banner'); expect(h).toContain('mailto:hello@site.example');
   });
+  it('structured data: one graph with Organization, WebSite and WebPage; only available products are applications; no price, rating, review, contact data or SearchAction', () => {
+    for (const f of ['ar/index.html', 'en/index.html']) {
+      const html = read(out, f); const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)!; const g = JSON.parse(m[1]);
+      const types = g['@graph'].map((n: { '@type': string }) => n['@type']);
+      expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'WebPage', 'FAQPage', 'SoftwareApplication']));
+      expect(JSON.stringify(g)).not.toMatch(/"(offers|price|aggregateRating|review|telephone|email|SearchAction|potentialAction)"|Dental|Radiology/);
+    }
+  });
+
 });
 
 describe('built site (production without a plans endpoint)', () => {
