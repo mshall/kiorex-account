@@ -17,4 +17,4 @@ npm run db:reset -w apps/dev-idp
 | `src/logout.ts` | Back-channel logout dispatcher |
 | `src/account-ui.ts` | Serves the Passport UI at `/account` (esbuild bundle in memory) |
 
-API reference: [Docs/DEV_IDP_CONTRACT.md](../../Docs/DEV_IDP_CONTRACT.md).
+API reference: [Docs/IDENTITY.md](../../Docs/IDENTITY.md).

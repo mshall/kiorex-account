@@ -61,7 +61,7 @@ Kiorex Passport (user-facing name; host `account.kiorex.com`; technical name `ki
 | Self-service web UI (AR/EN, RTL, dark mode) | KA-UI | :white_check_mark: |
 | Multi-edition memberships (Clinic and Nurse) | KA-14 | :white_check_mark: |
 
-Full trace with tests per requirement: [Docs/KA_TRACE.md](Docs/KA_TRACE.md).
+Full trace with tests per requirement: [Docs/IDENTITY.md](Docs/IDENTITY.md).
 
 ## Architecture
 
@@ -231,10 +231,10 @@ Production IdP vendor is a NEEDS_HUMAN decision. Nothing is deployed and **no AW
 | Read | For |
 |---|---|
 | [Docs/INDEX.md](Docs/INDEX.md) | Index of every document here |
-| [Docs/DEV_IDP_CONTRACT.md](Docs/DEV_IDP_CONTRACT.md) | Dev IdP contract, session API and all identity endpoints |
-| [Docs/KA_TRACE.md](Docs/KA_TRACE.md) | Requirement trace with tests |
+| [Docs/IDENTITY.md](Docs/IDENTITY.md) | Dev IdP contract, session API and all identity endpoints |
+| [Docs/IDENTITY.md](Docs/IDENTITY.md) | Requirement trace with tests |
 | [Docs/IDP_SCORECARD.md](Docs/IDP_SCORECARD.md) | Managed IdP comparison (vendor decision open) |
-| [Docs/SCIM.md](Docs/SCIM.md) | SCIM 2.0 provisioning |
+| [Docs/IDENTITY.md](Docs/IDENTITY.md) | SCIM 2.0 provisioning |
 | [Docs/NEEDS_HUMAN.md](Docs/NEEDS_HUMAN.md) | Decisions that need a human |
 | [Docs/TEST_DATA.md](Docs/TEST_DATA.md) | Synthetic seed users |
 | [infra/tofu/README.md](infra/tofu/README.md) | OpenTofu stacks |
