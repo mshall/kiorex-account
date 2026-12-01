@@ -49,7 +49,7 @@ test.describe('language, layout and navigation', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await page.getByRole('link', { name: 'العربية' }).click();
     await expect(page).toHaveURL(/\/ar\/$/); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('عيادتك');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('رحلة المريض');
     expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
     // the logo sits at the right edge and the CTA at the left in RTL
     const [logo, cta] = await Promise.all([page.locator('.logo').boundingBox(), page.locator('#site-nav .btn.small').last().boundingBox()]);
@@ -80,9 +80,9 @@ test.describe('language, layout and navigation', () => {
 });
 
 test.describe('content and interaction', () => {
-  test('product tabs: click and keyboard (arrow keys mirror in Arabic), panels switch, all six products are reachable', async ({ page }) => {
+  test('product tabs: click and keyboard (arrow keys mirror in Arabic), panels switch, all eight products are reachable', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/en/'); await settle(page);
-    const tabs = page.locator('#modules [role=tab]'); await expect(tabs).toHaveCount(6);
+    const tabs = page.locator('#modules [role=tab]'); await expect(tabs).toHaveCount(8);
     await expect(page.locator('#panel-clinic')).toBeVisible(); await expect(page.locator('#panel-pharmacy')).toBeHidden();
     await tabs.first().focus(); await page.keyboard.press('ArrowRight');
     await expect(page.locator('#tab-pharmacy')).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('#panel-pharmacy')).toBeVisible(); await expect(page.locator('#panel-clinic')).toBeHidden();
@@ -110,16 +110,36 @@ test.describe('content and interaction', () => {
     const rm = await browser.newContext({ reducedMotion: 'reduce' }); const p1 = await rm.newPage(); await p1.goto('/en/');
     await expect(p1.locator('html')).toHaveClass(/rm/);
     expect(await p1.evaluate(() => [...document.querySelectorAll('.reveal')].every((e) => getComputedStyle(e).opacity === '1'))).toBe(true);
-    expect(await p1.evaluate(() => getComputedStyle(document.querySelector('.float-a')!).animationName)).toBe('none');
+    expect(await p1.evaluate(() => getComputedStyle(document.querySelector('.feed-row')!).animationName)).toBe('none');
     expect(await p1.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto'); await rm.close();
     const ok = await browser.newContext({ reducedMotion: 'no-preference' }); const p2 = await ok.newPage(); await p2.goto('/en/');
-    expect(await p2.evaluate(() => getComputedStyle(document.querySelector('.float-a')!).animationName)).toBe('floaty');
+    expect(await p2.evaluate(() => getComputedStyle(document.querySelector('.feed-row')!).animationName)).toContain('feedin');
     expect(await p2.evaluate(() => getComputedStyle(document.querySelector('#faq .reveal')!).opacity)).toBe('0'); // below the fold: waits to be revealed
     await p2.locator('#faq').scrollIntoViewIfNeeded(); await expect(p2.locator('#faq .reveal').first()).toHaveCSS('opacity', '1'); await ok.close();
   });
   test('without JavaScript the content is visible and every product panel is shown', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false }); const page = await ctx.newPage(); await page.goto('/en/');
     await expect(page.locator('#panel-pharmacy')).toBeVisible(); expect(await page.locator('.reveal').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1'); await expect(page.locator('noscript')).toHaveCount(1); await ctx.close();
+  });
+});
+
+test.describe('accessibility (axe, dark theme and phone width, both languages)', () => {
+  test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' }); });
+  for (const lang of ['en', 'ar']) for (const width of [1280, 360]) {
+    test(`${lang} ${width}px dark: the page, the beta product tabs, the journeys and the FAQ pass axe; no horizontal scroll`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 }); await page.goto(`/${lang}/`); await settle(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      const scan = async (label: string) => { const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze(); expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`), label).toEqual([]); };
+      await scan('page');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      for (const id of ['dental', 'radiology', 'clinic']) { await page.locator(`#tab-${id}`).click(); await scan(`tab ${id}`); }
+      await page.locator('#faq details').first().locator('summary').click(); await scan('faq open');
+    });
+  }
+  test('the theme button flips and remembers the theme', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/en/');
+    await page.locator('[data-theme-toggle]').click(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.reload(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 });
 

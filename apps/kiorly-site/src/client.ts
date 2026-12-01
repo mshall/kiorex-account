@@ -27,6 +27,40 @@ if (toggle && nav) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { set(false); toggle.focus(); } });
 }
 
+// colour theme: boot.ts has already applied the stored or system theme; the button flips it and remembers the choice
+const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+const syncTheme = () => themeBtn?.setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-theme') === 'dark'));
+syncTheme();
+themeBtn?.addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('kiorly-theme', next); } catch { /* private mode */ } syncTheme();
+});
+
+// a product card opens that product's detail tab
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element | null)?.closest<HTMLElement>('[data-open-module]');
+  if (a) document.querySelector<HTMLButtonElement>(`#tab-${a.dataset.openModule}`)?.click();
+});
+
+// reading progress (top bar) and the "how it works" line; plain scroll maths, no layout thrash, skipped for reduced motion
+const stepsWrap = document.querySelector<HTMLElement>('[data-steps]');
+const stepEls = [...document.querySelectorAll<HTMLElement>('.step')];
+const bar = document.querySelector<HTMLElement>('.scroll-progress');
+let ticking = false;
+const paint = () => {
+  ticking = false;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  bar?.style.setProperty('--sp', String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
+  if (stepsWrap) {
+    const r = stepsWrap.getBoundingClientRect(); const vh = window.innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * 0.75 - r.top) / Math.max(1, r.height)));
+    stepsWrap.style.setProperty('--p', p.toFixed(3));
+    stepEls.forEach((el, i) => el.classList.toggle('is-on', p >= (i + 0.3) / stepEls.length));
+  }
+};
+if (!reduce) { window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true }); window.addEventListener('resize', paint); paint(); }
+else for (const el of stepEls) el.classList.add('is-on');
+
 // accessible tabs (module selector and journeys)
 for (const list of document.querySelectorAll<HTMLElement>('[role=tablist]')) bindTabs(list);
 

@@ -1,25 +1,29 @@
 /** Static HTML rendering of the Kiorly page (one single-page experience per language) and its 404. Pure functions: config in, strings out (the build script writes the files). */
 import { LANGS, type Lang, type SiteConfig } from './config';
-import { ACCENT, connectionDiagram, heroArt, icon, mockup, pulseDivider, sprite } from './art';
+import { connectionDiagram, icon, mockup, sprite } from './art';
 import type { PlansLabels } from './plans';
+import { AUDIENCE, EXTRA_FAQ, FEED, HERO_FACTS, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VERTICALS_COPY } from './content-home';
 import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
 export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 export interface Assets { css: string; js: string; langJs: string; bootJs: string }
 export interface OutFile { path: string; body: string }
-export const SECTIONS = ['modules', 'connected', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
+export const SECTIONS = ['verticals', 'how', 'modules', 'audience', 'platform', 'connected', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
 
 const dir = (l: Lang) => (l === 'ar' ? 'rtl' : 'ltr');
 export const urlPath = (l: Lang): string => `/${l}/`;
 const other = (l: Lang): Lang => (l === 'ar' ? 'en' : 'ar');
 const lockup = (l: Lang) => `/assets/brand/kiorly-lockup${l === 'ar' ? '-ar' : ''}.svg`;
+const lockupInv = (l: Lang) => `/assets/brand/kiorly-lockup${l === 'ar' ? '-ar' : ''}-inverse.svg`;
+const logoPair = (l: Lang, w: number, h: number, alt: string) => `<img class="lg-l" src="${lockup(l)}" width="${w}" height="${h}" alt="${esc(alt)}"><img class="lg-d" src="${lockupInv(l)}" width="${w}" height="${h}" alt="">`;
 const KIOREX_FULL = '/assets/brand/kiorex-logo-full.svg';
 
 /** The platform marks unresolved human decisions with TODO_NEEDS_HUMAN. Preview builds show them; a production build drops the marker and keeps the neutral sentence. */
+const faqItems = (l: Lang) => [EXTRA_FAQ[l][0]!, ...FAQ.items[l].slice(0, 5), EXTRA_FAQ[l][1]!, ...FAQ.items[l].slice(5)];
 const clean = (cfg: SiteConfig, s: string): string => (cfg.previewBanner ? s : s.replace(/\s*\(TODO_NEEDS_HUMAN\)/g, '').replace(/^TODO_NEEDS_HUMAN:\s*/, ''));
 
-const SHARE_DESC = { en: 'Software for clinics, pharmacies and labs. Works on its own, or connected to Kiorex patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل. يعمل وحده، أو متصلا بمرضى كيوريكس. بالعربية والإنجليزية.' } as const;
-const SHARE_ALT = { en: 'Kiorly: clinics, pharmacies and labs on one connected system', ar: 'كيورلي: عيادات وصيدليات ومعامل في نظام واحد متصل' } as const;
+const SHARE_DESC = { en: 'Software for clinics, pharmacies, labs, imaging centres and dental practices. Works on its own, or connected to Kiorex patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان. يعمل وحده، أو متصلا بمرضى كيوريكس. بالعربية والإنجليزية.' } as const;
+const SHARE_ALT = { en: 'Kiorly: clinic, pharmacy, lab, imaging and dental on one system', ar: 'كيورلي: عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد' } as const;
 function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, noindex = false, rootPage = false): string {
   const canonical = rootPage ? `${cfg.origin}/` : `${cfg.origin}${urlPath(l)}`;
   const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${cfg.origin}/">`;
@@ -35,37 +39,64 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, site, page, ...apps, { '@type': 'FAQPage', mainEntity: faq }] }).replace(/</g, '\\u003c');
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}"><meta http-equiv="Content-Security-Policy" content="${csp}">
-<link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light"><meta name="theme-color" content="#3730A3">
+<link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#3730A3">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(SHARE_DESC[l])}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${l === 'ar' ? 'ar_EG' : 'en_US'}"><meta property="og:image" content="${cfg.origin}/assets/share/og-image.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(SHARE_DESC[l])}"><meta name="twitter:image" content="${cfg.origin}/assets/share/og-image.jpg">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/share/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/${l === 'ar' ? 'IBMPlexSansArabic_400Regular' : 'Jost_400Regular'}.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/share/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/${l === 'ar' ? 'IBMPlexSansArabic_400Regular' : 'Jost_400Regular'}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${a.css}"><script src="${a.bootJs}"></script><script type="application/ld+json">${ld}</script>`;
 }
 
 function header(cfg: SiteConfig, l: Lang, base = ''): string {
-  const links = [['modules', NAV.products], ['connected', NAV.connected], ['workflows', NAV.workflows], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq]] as const;
-  return `<a class="skip" href="#main">${esc(NAV.skip[l])}</a>${cfg.previewBanner ? `<aside class="preview" aria-label="${esc(COMMON.previewBanner[l])}">${esc(COMMON.previewBanner[l])}</aside>` : ''}
+  const links = [['verticals', NAV.products], ['how', UI.nav.how], ['platform', UI.nav.platform], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq]] as const;
+  return `<a class="skip" href="#main">${esc(NAV.skip[l])}</a><div class="scroll-progress" aria-hidden="true"></div>${cfg.previewBanner ? `<aside class="preview" aria-label="${esc(COMMON.previewBanner[l])}">${esc(COMMON.previewBanner[l])}</aside>` : ''}
 <header class="top"><div class="wrap bar">
-<a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}"><img src="${lockup(l)}" width="156" height="37" alt="${esc(BRAND[l])}"></a>
+<a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}">${logoPair(l, 156, 37, BRAND[l])}</a>
 <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="site-nav"><span class="sr">${esc(NAV.menu[l])}</span>${icon('menu', 'ic open-ic')}${icon('close', 'ic close-ic')}</button>
-<nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${base}#${id}">${esc(label[l])}</a>`).join('')}<span class="nav-end"><a class="lang" href="${urlPath(other(l))}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.signIn[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
+<nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${base}#${id}">${esc(label[l])}</a>`).join('')}<span class="nav-end"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button><a class="lang" href="${urlPath(other(l))}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.signIn[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
 </div></header>`;
 }
 
 function footer(cfg: SiteConfig, l: Lang, base = ''): string {
-  return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos"><img src="${lockup(l)}" width="150" height="36" alt="${esc(BRAND[l])}"><span class="by">${esc(l === 'ar' ? 'من' : 'by')}</span><img src="${KIOREX_FULL}" width="140" height="41" alt="Kiorex"></div><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
-<nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['modules', NAV.products], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav></div></footer>`;
+  return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(l, 150, 36, BRAND[l])}<span class="by">${esc(l === 'ar' ? 'من' : 'by')}</span><img src="${KIOREX_FULL}" width="140" height="41" alt="Kiorex"></div><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
+<nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav></div></footer>`;
 }
 
 const sectionHead = (id: string, eyebrow: string, title: string, lead: string) => `<div class="sec-head reveal"><p class="eyebrow">${esc(eyebrow)}</p><h2 id="${id}-h">${esc(title)}</h2><p class="lead">${esc(lead)}</p></div>`;
 const needsHuman = (cfg: SiteConfig, text: string) => (cfg.previewBanner ? `<p class="nh" data-needs-human><span class="nh-tag">${esc(FOOT.needs.en)}</span> ${esc(text)}</p>` : '');
 
 function hero(cfg: SiteConfig, l: Lang): string {
-  return `<section class="hero" id="top" aria-labelledby="hero-h"><div class="wrap hero-grid">
+  const rows = FEED.rows[l].map((r, i) => `<li class="feed-row f${i + 1}" data-acc="${r.id}"><span class="feed-ic">${icon(r.id)}</span><span class="feed-tx"><strong>${esc(r.name)}</strong><small>${esc(r.text)}</small></span><span class="feed-dot" aria-hidden="true"></span></li>`).join('');
+  return `<section class="hero" id="top" aria-labelledby="hero-h"><div class="hero-bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow pill">${esc(HERO.eyebrow[l])}</p><h1 id="hero-h">${esc(HERO.h1[l])}</h1><p class="lead">${esc(HERO.lead[l])}</p>
-<p class="row"><a class="btn big" href="#join" data-join-mode="">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#modules">${esc(HERO.ctaSecondary[l])}</a></p>
-<ul class="ticks-row">${HERO.points[l].map((p) => `<li>${icon('check')}<span>${esc(p)}</span></li>`).join('')}</ul></div>
-<figure class="hero-art">${heroArt(l, HERO.alt[l])}</figure></div></section>`;
+<p class="row"><a class="btn big" href="#join" data-join-mode="">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#verticals">${esc(HERO.ctaSecondary[l])}</a></p>
+<ul class="facts">${HERO_FACTS[l].map((f) => `<li><strong>${esc(f.n)}</strong><span>${esc(f.l)}</span></li>`).join('')}</ul></div>
+<aside class="feed" aria-label="${esc(HERO.alt[l])}"><div class="feed-head"><span class="feed-title">${esc(FEED.title[l])}</span><span class="feed-sub">${esc(FEED.sub[l])}</span></div><ol class="feed-list">${rows}</ol><p class="feed-foot">${icon('consent')}<span>${esc(FEED.foot[l])}</span></p></aside></div></section>`;
+}
+
+function verticals(cfg: SiteConfig, l: Lang): string {
+  const C = VERTICALS_COPY;
+  const cards = VERTICALS.map((id) => {
+    const it = C.items[l][id]; const m = MODULES[id][l]; const beta = !!m.status;
+    return `<li class="vcard reveal" data-acc="${id}"><div class="vtop"><span class="vico">${icon(id)}</span><span class="vstat ${beta ? 'is-beta' : 'is-ok'}"><span class="sr">${esc(C.statusLabel[l])}: </span>${esc(beta ? C.beta[l] : C.available[l])}</span></div>
+<h3>${esc(m.name)}</h3><p class="vwho">${esc(it.who)}</p><p class="vline">${esc(it.line)}</p><ul class="vpts">${it.pts.map((p) => `<li>${icon('check')}<span>${esc(p)}</span></li>`).join('')}</ul>${beta ? `<p class="vnote">${esc(C.betaNote[l])}</p>` : ''}
+<p class="vlinks"><a class="vlink" href="#modules" data-open-module="${id}">${esc(C.explore[l])}${icon('arrow', 'ic rtl-flip')}</a></p></li>`;
+  }).join('');
+  return `<section class="sec" id="verticals" aria-labelledby="verticals-h"><div class="wrap">${sectionHead('verticals', NAV.products[l], C.title[l], C.lead[l])}<ul class="vgrid stagger">${cards}</ul></div></section>`;
+}
+
+function how(cfg: SiteConfig, l: Lang): string {
+  const steps = HOW.steps[l].map((s, i) => `<li class="step reveal"><span class="step-n" aria-label="${esc(HOW.stepLabel[l])} ${i + 1}">${i + 1}</span><h3>${esc(s.t)}</h3><p>${esc(s.x)}</p></li>`).join('');
+  return `<section class="sec alt" id="how" aria-labelledby="how-h"><div class="wrap">${sectionHead('how', UI.nav.how[l], HOW.title[l], HOW.lead[l])}<div class="steps-wrap" data-steps><div class="track" aria-hidden="true"><span class="fill"></span></div><ol class="steps stagger">${steps}</ol></div></div></section>`;
+}
+
+function audience(cfg: SiteConfig, l: Lang): string {
+  const cards = AUDIENCE.items[l].map((a) => `<li class="acard reveal ${a.id === 'patient' ? 'is-patient' : ''}" data-acc="${a.id}"><h3>${a.id === 'patient' ? '' : `<span class="aico">${icon(a.id)}</span>`}${esc(a.t)}${a.id === 'patient' ? ` <span class="vstat is-ok">${esc(AUDIENCE.patientTag[l])}</span>` : ''}</h3><ul class="vpts">${a.pts.map((p) => `<li>${icon('check')}<span>${esc(p)}</span></li>`).join('')}</ul></li>`).join('');
+  return `<section class="sec alt" id="audience" aria-labelledby="audience-h"><div class="wrap">${sectionHead('audience', UI.nav.who[l], AUDIENCE.title[l], AUDIENCE.lead[l])}<ul class="agrid stagger">${cards}</ul></div></section>`;
+}
+
+function platform(cfg: SiteConfig, l: Lang): string {
+  const cards = PLATFORM.items[l].map((p) => `<li class="card reveal"><span class="ico">${icon(p.k)}</span><h3>${esc(p.t)}${p.k === 'audit' ? ` <span class="vstat is-beta">${esc(PLATFORM.badgeDraft[l])}</span>` : ''}</h3><p>${esc(p.x)}</p></li>`).join('');
+  return `<section class="sec" id="platform" aria-labelledby="platform-h"><div class="wrap">${sectionHead('platform', UI.nav.platform[l], PLATFORM.title[l], PLATFORM.lead[l])}<ul class="cards four stagger">${cards}</ul></div></section>`;
 }
 
 function modules(cfg: SiteConfig, l: Lang): string {
@@ -80,17 +111,17 @@ function modules(cfg: SiteConfig, l: Lang): string {
 <h4>${esc(MODULE_UI.flow[l])}</h4><ol class="flow-mini">${m.flow.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol>
 <p><a class="btn" href="#join" data-join-mode="" data-join-module="${id === 'enterprise' ? 'ENTERPRISE' : id === 'staff' ? 'STAFF_APP' : id === 'dental' || id === 'radiology' ? '' : id.toUpperCase()}"${id === 'clinic' ? ' data-join-type="CLINIC"' : id === 'pharmacy' ? ' data-join-type="PHARMACY"' : id === 'lab' ? ' data-join-type="LAB"' : id === 'nurse' ? ' data-join-type="NURSE"' : id === 'enterprise' ? ' data-join-type="CHAIN"' : ''}>${esc(MODULE_UI.join[l])}</a></p></div></div></div>`;
   }).join('');
-  return `<section class="sec alt" id="modules" aria-labelledby="modules-h"><div class="wrap">${sectionHead('modules', NAV.products[l], MODULES_TITLE[l], MODULES_LEAD[l])}
+  return `<section class="sec" id="modules" aria-labelledby="modules-h"><div class="wrap">${sectionHead('modules', NAV.products[l], MODULES_TITLE[l], MODULES_LEAD[l])}
 <div class="tabs reveal"><div role="tablist" aria-label="${esc(MODULE_UI.tabs[l])}" class="mtabs">${tabs}</div>${panels}</div></div></section>`;
 }
 
 function modes(cfg: SiteConfig, l: Lang): string {
   const card = (kind: 'standalone' | 'connected', mode: string) => { const m = MODES[kind]; return `<article class="mode-card ${kind === 'connected' ? 'is-connected' : ''} reveal"><h3>${esc(m.title[l])}</h3><p>${esc(m.text[l])}</p><ul class="ticks">${m.points[l].map((p) => `<li>${icon('check')}<span>${esc(p)}</span></li>`).join('')}</ul><p><a class="btn ${kind === 'connected' ? '' : 'ghost'}" href="#join" data-join-mode="${mode}">${esc(JOIN.title[l])}: ${esc(m.title[l])}</a></p></article>`; };
-  return `<section class="sec" id="modes" aria-labelledby="modes-h"><div class="wrap">${sectionHead('modes', NAV.connected[l], MODES.title[l], MODES.lead[l])}<div class="mode-grid">${card('standalone', 'STANDALONE')}${card('connected', 'CONNECTED')}</div><p class="muted center-text reveal">${esc(clean(cfg, MODES.note[l]))}</p></div></section>`;
+  return `<section class="sec alt" id="modes" aria-labelledby="modes-h"><div class="wrap">${sectionHead('modes', NAV.connected[l], MODES.title[l], MODES.lead[l])}<div class="mode-grid">${card('standalone', 'STANDALONE')}${card('connected', 'CONNECTED')}</div><p class="muted center-text reveal">${esc(clean(cfg, MODES.note[l]))}</p></div></section>`;
 }
 
 function connected(cfg: SiteConfig, l: Lang): string {
-  return `<section class="sec alt" id="connected" aria-labelledby="connected-h"><div class="wrap">${sectionHead('connected', NAV.connected[l], CONNECTED.title[l], CONNECTED.lead[l])}
+  return `<section class="sec" id="connected" aria-labelledby="connected-h"><div class="wrap">${sectionHead('connected', NAV.connected[l], CONNECTED.title[l], CONNECTED.lead[l])}
 <figure class="diagram reveal">${connectionDiagram(l, CONNECTED.diagramAlt[l])}<figcaption class="by-line"><img src="${KIOREX_FULL}" width="180" height="53" alt="Kiorex"></figcaption></figure>
 <ul class="cards">${CONNECTED.items[l].map((it) => `<li class="card reveal"><span class="ico">${icon(it.k)}</span><h3>${esc(it.title)}</h3><p>${esc(clean(cfg, it.text))}</p></li>`).join('')}</ul></div></section>`;
 }
@@ -99,11 +130,11 @@ function flows(cfg: SiteConfig, l: Lang): string {
   const items = FLOWS.items[l];
   const tabs = items.map((f, i) => `<button type="button" role="tab" id="ftab-${f.id}" aria-controls="fpanel-${f.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" class="ftab">${esc(f.title)}</button>`).join('');
   const panels = items.map((f, i) => `<div role="tabpanel" id="fpanel-${f.id}" aria-labelledby="ftab-${f.id}" class="fpanel"${i === 0 ? '' : ' hidden'} tabindex="0"><ol class="chain">${f.steps.map((s, n) => `<li><span class="n" aria-label="${esc(FLOWS.stepLabel[l])} ${n + 1}">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol></div>`).join('');
-  return `<section class="sec" id="workflows" aria-labelledby="workflows-h"><div class="wrap">${sectionHead('workflows', NAV.workflows[l], FLOWS.title[l], FLOWS.lead[l])}<div class="tabs reveal"><div role="tablist" aria-label="${esc(FLOWS.title[l])}" class="ftabs">${tabs}</div>${panels}</div></div></section>`;
+  return `<section class="sec alt" id="workflows" aria-labelledby="workflows-h"><div class="wrap">${sectionHead('workflows', NAV.workflows[l], FLOWS.title[l], FLOWS.lead[l])}<div class="tabs reveal"><div role="tablist" aria-label="${esc(FLOWS.title[l])}" class="ftabs">${tabs}</div>${panels}</div></div></section>`;
 }
 
 function security(cfg: SiteConfig, l: Lang): string {
-  return `<section class="sec alt" id="security" aria-labelledby="security-h"><div class="wrap">${sectionHead('security', NAV.security[l], SECURITY.title[l], SECURITY.lead[l])}<ul class="cards three">${SECURITY.items[l].map((it) => `<li class="card reveal"><span class="ico">${icon(it.k)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('')}</ul>${cfg.previewBanner ? `<p class="nh reveal" data-needs-human>${esc(SECURITY.note[l])}</p>` : ''}</div></section>`;
+  return `<section class="sec" id="security" aria-labelledby="security-h"><div class="wrap">${sectionHead('security', NAV.security[l], SECURITY.title[l], SECURITY.lead[l])}<ul class="cards three">${SECURITY.items[l].map((it) => `<li class="card reveal"><span class="ico">${icon(it.k)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('')}</ul>${cfg.previewBanner ? `<p class="nh reveal" data-needs-human>${esc(SECURITY.note[l])}</p>` : ''}<p class="trust-note reveal">${icon('info')}<span>${esc(TRUST_NOTE[l])}</span></p></div></section>`;
 }
 
 /**
@@ -115,11 +146,11 @@ function plans(cfg: SiteConfig, l: Lang): string {
   const fb = `<div class="note-box" data-plans-fallback><p>${esc(PLANS.fallback[l])}</p><p><a class="btn" href="#join" data-join-mode="">${esc(PLANS.contact[l])}</a></p></div>`;
   const live = cfg.plansEndpoint ? `<div class="plans-live tabs" data-plans-live hidden aria-live="polite"></div>` : '';
   const attrs = cfg.plansEndpoint ? ` data-endpoint="${esc(cfg.plansEndpoint)}" data-lang="${l}" data-labels="${esc(JSON.stringify(labels))}"` : '';
-  return `<section class="sec" id="plans" aria-labelledby="plans-h"><div class="wrap">${sectionHead('plans', NAV.plans[l], PLANS.title[l], PLANS.lead[l])}<div class="reveal" data-plans${attrs}>${fb}${live}</div></div></section>`;
+  return `<section class="sec alt" id="plans" aria-labelledby="plans-h"><div class="wrap">${sectionHead('plans', NAV.plans[l], PLANS.title[l], PLANS.lead[l])}<div class="reveal" data-plans${attrs}>${fb}${live}</div></div></section>`;
 }
 
 function faq(cfg: SiteConfig, l: Lang): string {
-  return `<section class="sec alt" id="faq" aria-labelledby="faq-h"><div class="wrap narrow">${sectionHead('faq', NAV.faq[l], FAQ.title[l], '')}<div class="faq reveal">${FAQ.items[l].map((f) => `<details><summary>${esc(f.q)}${icon('plus', 'ic plus')}</summary><p>${esc(clean(cfg, f.a))}</p></details>`).join('')}</div></div></section>`;
+  return `<section class="sec" id="faq" aria-labelledby="faq-h"><div class="wrap narrow">${sectionHead('faq', NAV.faq[l], FAQ.title[l], '')}<div class="faq reveal">${faqItems(l).map((f) => `<details><summary>${esc(f.q)}${icon('plus', 'ic plus')}</summary><p>${esc(clean(cfg, f.a))}</p></details>`).join('')}</div></div></section>`;
 }
 
 function join(cfg: SiteConfig, l: Lang): string {
@@ -133,7 +164,7 @@ function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: 
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
-  const main = [hero(cfg, l), `<div class="divider">${pulseDivider()}</div>`, modules(cfg, l), modes(cfg, l), connected(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
+  const main = [hero(cfg, l), verticals(cfg, l), how(cfg, l), modules(cfg, l), audience(cfg, l), platform(cfg, l), modes(cfg, l), connected(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
   return shell(cfg, l, HERO.title[l], HERO.description[l], a, main);
 }
 

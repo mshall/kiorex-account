@@ -68,7 +68,7 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       expect(h.match(/<h2[ >]/g)!.length).toBeGreaterThanOrEqual(SECTIONS.length);
     }
   });
-  it('Kiorly Dental is shown as coming soon (pilot), has no price, and points to the join form (both languages)', () => {
+  it('Kiorly Dental is shown as beta (pilot), has no price, and points to the join form (both languages)', () => {
     for (const l of ['ar', 'en'] as const) {
       const h = read(out, `${l}/index.html`);
       const panel = /<div role="tabpanel" id="panel-dental"[\s\S]*?<\/figure>[\s\S]*?href="#join"[^>]*>/.exec(h)?.[0] ?? '';
@@ -78,10 +78,10 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       const text = JSON.stringify(MODULES.dental[l]);
       expect(text).not.toMatch(/\d\s*(EGP|جنيه|USD|\$)|ج\.م|certified|validated|approved|معتمد|مرخص/i); // no price, no legal or clinical claim
     }
-    expect(MODULES.dental.en.status!.badge).toBe('Coming soon (pilot)');
+    expect(MODULES.dental.en.status!.badge).toBe('Beta (pilot)');
     expect(MODULES.dental.en.benefits.join(' ')).toMatch(/Odontogram|odontogram/);
   });
-  it('Kiorly Radiology is coming soon (pilot), no price, no legal claim, no self-booking, and eRx is never called integrated or legally valid', () => {
+  it('Kiorly Radiology is beta (pilot), no price, no legal claim, no self-booking, and eRx is never called integrated or legally valid', () => {
     for (const l of ['ar', 'en'] as const) {
       const h = read(out, `${l}/index.html`);
       expect(h).toContain(MODULES.radiology[l].status!.badge);

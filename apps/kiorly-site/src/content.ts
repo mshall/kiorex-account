@@ -15,13 +15,13 @@ export const NAV = {
 
 export const HERO = {
   title: t('كيورلي: كل ما يحتاجه مقدم الرعاية الصحية في مكان واحد', 'Kiorly: everything a care provider needs, in one place'),
-  description: t('كيورلي للعيادات والصيدليات والمعامل والتمريض والمستشفيات والسلاسل. يعمل وحده، أو متصلا بسوق كيوريكس للمرضى. بالعربية والإنجليزية.', 'Kiorly for clinics, pharmacies, labs, nurses, hospitals and chains. Works on its own, or connected to the Kiorex patient marketplace. Arabic and English.'),
+  description: t('كيورلي للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان والتمريض والمستشفيات والسلاسل. يعمل وحده، أو متصلا بسوق كيوريكس للمرضى. بالعربية والإنجليزية.', 'Kiorly for clinics, pharmacies, laboratories, imaging centres, dental practices, nurses, hospitals and chains. Works on its own, or connected to the Kiorex patient marketplace. Arabic and English.'),
   eyebrow: t('منصة مقدمي الرعاية الصحية', 'The platform for care providers'),
-  h1: t('أدِر عيادتك أو صيدليتك أو معملك بهدوء، وانضم إلى كيوريكس متى أردت', 'Run your clinic, pharmacy or lab calmly, and connect to Kiorex when you are ready'),
-  lead: t('كيورلي نظام واحد لمواعيدك وملفاتك وطلباتك ونتائجك وفريقك. استخدمه بمفرده، أو اربطه بكيوريكس ليجدك المرضى ويحجزوا معك مباشرة.', 'Kiorly is one system for your appointments, records, orders, results and team. Use it on its own, or connect it to Kiorex so patients can find you and book you directly.'),
-  cta: t('انضم إلينا', 'Join us'), ctaSecondary: t('شاهد كيف يعمل', 'See how it works'),
+  h1: t('برنامج واحد لرحلة المريض كاملة', 'One connected system for the whole patient journey'),
+  lead: t('كيورلي يجمع العيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان في نظام واحد. استخدم كل منتج بمفرده، أو اربطه بكيوريكس ليجدك المرضى ويحجزوا معك مباشرة.', 'Kiorly brings clinics, pharmacies, laboratories, imaging centres and dental practices onto one system. Use each product on its own, or connect it to Kiorex so patients can find and book you directly.'),
+  cta: t('انضم إلينا', 'Join us'), ctaSecondary: t('تعرّف على المنتجات', 'Explore the products'),
   points: t(['يعمل بالعربية والإنجليزية من اليمين إلى اليسار', 'يعمل وحده دون كيوريكس', 'أنت من يقرر الربط بكيوريكس'], ['Arabic and English, right to left and left to right', 'Works on its own, without Kiorex', 'You decide whether to connect to Kiorex']),
-  alt: t('واجهة كيورلي كلينيك على الحاسوب وتطبيق كيورلي على الهاتف مع بطاقات حجز ونتيجة تحليل وطلب صيدلية', 'Kiorly Clinic on a laptop and the Kiorly app on a phone, with cards for a booking, a lab result and a pharmacy order'),
+  alt: t('رحلة مريض واحد عبر كيورلي كلينيك ولاب وراديولوجي وللأسنان وفارماسي', 'One patient journey across Kiorly Clinic, Lab, Radiology, Dental and Pharmacy'),
 };
 
 export interface ModuleCopy {
@@ -82,13 +82,13 @@ export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
   },
   dental: {
     ar: { id: 'dental', name: 'كيورلي للأسنان', tag: 'لعيادات الأسنان', pitch: 'مخطط الأسنان وخطط العلاج ومعمل الأسنان والتعقيم في مكان واحد، مع الأشعة عبر كيورلي راديولوجي.', mock: 'مخطط الأسنان في كيورلي للأسنان',
-      status: { badge: 'قريبا (تجريبي)', note: 'قريبا، في مرحلة تجريبية مع عدد محدود من العيادات. السعر لم يحدد بعد.' },
+      status: { badge: 'تجريبي (Beta)', note: 'في مرحلة تجريبية (Beta) مع عدد محدود من العيادات. السعر لم يحدد بعد.' },
       benefits: ['مخطط الأسنان لتسجيل حالة كل سن', 'مخطط اللثة لتسجيل قياسات الجيوب', 'خطط علاج بمراحل وبنود واضحة للمريض', 'طلبات عمل لمعمل الأسنان وسجلات التعقيم', 'الأشعة عبر كيورلي راديولوجي'],
       standalone: ['تعمل داخل عيادتك دون أي ربط خارجي', 'ملفات المرضى وخطط العلاج في مكان واحد'],
       connected: ['إن كان طبيب الأسنان مدرجا على كيوريكس عبر كيورلي كلينيك فلا يظهر مرتين: تضاف الخدمات إلى نفس الإدراج'],
       flow: ['تسجيل حالة الأسنان في المخطط', 'وضع خطة علاج بمراحل', 'طلب عمل من معمل الأسنان وتسجيل التعقيم', 'طلب الأشعة ومتابعة الخطة'] },
     en: { id: 'dental', name: 'Kiorly Dental', tag: 'For dental clinics', pitch: 'Odontogram, treatment plans, dental lab work and sterilization records in one place, with imaging through Kiorly Radiology.', mock: 'The odontogram in Kiorly Dental',
-      status: { badge: 'Coming soon (pilot)', note: 'Coming soon, as a pilot with a small number of clinics. The price is not set yet.' },
+      status: { badge: 'Beta (pilot)', note: 'In beta, as a pilot with a small number of clinics. The price is not set yet.' },
       benefits: ['An odontogram to record the state of each tooth', 'A periodontal chart for pocket measurements', 'Treatment plans in phases, with clear items for the patient', 'Dental lab work orders and sterilization records', 'Imaging through Kiorly Radiology'],
       standalone: ['Works inside your own clinic with no outside connection', 'Patient records and treatment plans in one place'],
       connected: ['A dentist already listed on Kiorex through Kiorly Clinic is not listed twice: dental services attach to the same listing'],
@@ -96,13 +96,13 @@ export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
   },
   radiology: {
     ar: { id: 'radiology', name: 'كيورلي راديولوجي', tag: 'لمراكز الأشعة', pitch: 'طلبات الأشعة وجدولة الفحوصات والنتائج والتقارير لمركزك، مع إحالات إلكترونية من الأطباء.', mock: 'قائمة فحوصات الأشعة في كيورلي راديولوجي',
-      status: { badge: 'قريبا (تجريبي)', note: 'قريبا، في مرحلة تجريبية مع عدد محدود من المراكز. السعر لم يحدد بعد.' },
+      status: { badge: 'تجريبي (Beta)', note: 'في مرحلة تجريبية (Beta) مع عدد محدود من المراكز. السعر لم يحدد بعد.' },
       benefits: ['استقبال إحالات الأشعة من الأطباء مع بيانات المريض ومبرر الفحص', 'جدولة الفحوصات حسب الجهاز والغرفة والسعة', 'تتبع الفحص من الحجز حتى التقرير النهائي', 'مطابقة هوية المريض قبل الربط بملفه، دون دمج شخصين بالخطأ'],
       standalone: ['يعمل داخل مركزك دون أي ربط خارجي', 'تسجل الفحوصات والتقارير بنفسك'],
       connected: ['إحالة الأشعة من كيورلي كلينيك إلى مركزك بموافقة المريض', 'الحجز المباشر من المريض غير متاح؛ الفحص يبدأ بإحالة من طبيب'],
       flow: ['الطبيب يصدر إحالة أشعة', 'المريض يختار المركز بموافقته', 'المركز يجدول الفحص ويجريه', 'التقرير يصل إلى الطبيب والمريض'] },
     en: { id: 'radiology', name: 'Kiorly Radiology', tag: 'For imaging centres', pitch: 'Imaging requests, exam scheduling, results and reports for your centre, with electronic referrals from doctors.', mock: 'The imaging exam list in Kiorly Radiology',
-      status: { badge: 'Coming soon (pilot)', note: 'Coming soon, as a pilot with a small number of centres. The price is not set yet.' },
+      status: { badge: 'Beta (pilot)', note: 'In beta, as a pilot with a small number of centres. The price is not set yet.' },
       benefits: ['Receive imaging referrals from doctors with the patient details and the reason for the exam', 'Schedule exams by modality, room and capacity', 'Track an exam from booking to the final report', 'Match the patient\'s identity before linking to a chart, so two people are never merged by mistake'],
       standalone: ['Works inside your own centre with no outside connection', 'Record exams and reports yourself'],
       connected: ['An imaging referral from Kiorly Clinic reaches your centre, with the patient\'s consent', 'Patients cannot self-book imaging; an exam starts from a doctor\'s referral'],

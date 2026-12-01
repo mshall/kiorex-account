@@ -2,6 +2,7 @@
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { brotliCompressSync } from 'node:zlib';
 import { APP_DIR } from './build';
 
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' };
@@ -12,7 +13,8 @@ export function startPreview(root: string, port: number) {
       if (rel.endsWith('/')) rel += 'index.html'; else if (!path.extname(rel)) rel += '/index.html';
       const f = path.normalize(path.join(root, rel));
       if (!f.startsWith(root) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404, { 'content-type': TYPES['.html']! }).end(readFileSync(path.join(root, '404.html'))); return; }
-      res.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(readFileSync(f));
+      const type = TYPES[path.extname(f)] ?? 'application/octet-stream'; const text = /^(text|image\/svg|application\/xml)|javascript/.test(type); const br = text && String(req.headers['accept-encoding'] ?? '').includes('br'); // CloudFront compresses text with Brotli; the preview does the same so speed checks match
+      res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', ...(br ? { 'content-encoding': 'br' } : {}) }).end(br ? brotliCompressSync(readFileSync(f)) : readFileSync(f));
     }).listen(port, '127.0.0.1', () => resolve(s));
   });
 }

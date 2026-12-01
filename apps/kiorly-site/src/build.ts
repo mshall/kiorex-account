@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build as esbuild } from 'esbuild';
+import { build as esbuild, transform } from 'esbuild';
 import type { SiteConfig } from './config';
 import { renderPages, robotsTxt, sitemapXml } from './render';
 
@@ -16,7 +16,8 @@ const BRAND_FILES = ['kiorly-lockup.svg', 'kiorly-lockup-inverse.svg', 'kiorly-l
 const KIOREX_FILES = ['kiorex-logo-full.svg', 'kiorex-mark.svg'];
 /** Link-preview image and PNG icons (WhatsApp and most chat apps cannot read an SVG icon); regenerate with scripts/make-share-images.mjs. */
 const SHARE_FILES = ['og-image.jpg', 'apple-touch-icon.png', 'favicon-32.png', 'icon-192.png', 'icon-512.png'];
-const FONT_FILES = ['Jost_400Regular.ttf', 'Jost_600SemiBold.ttf', 'IBMPlexSansArabic_400Regular.ttf', 'IBMPlexSansArabic_600SemiBold.ttf'];
+/** The four text fonts as WOFF2 (format conversion of the same SIL OFL files that kiorly-home ships as TTF; no change to the glyphs). */
+const FONT_FILES = ['Jost_400Regular.woff2', 'Jost_600SemiBold.woff2', 'IBMPlexSansArabic_400Regular.woff2', 'IBMPlexSansArabic_600SemiBold.woff2'];
 const VENDOR_DIR = path.resolve(APP_DIR, 'assets/vendor');
 
 const hash = (b: string | Buffer) => createHash('sha256').update(b).digest('hex').slice(0, 10);
@@ -28,14 +29,14 @@ async function bundle(entry: string): Promise<string> {
 export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'dist')): Promise<void> {
   rmSync(outDir, { recursive: true, force: true });
   const put = (rel: string, body: string | Buffer) => { const f = path.join(outDir, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, body); };
-  const css = readFileSync(path.join(APP_DIR, 'assets/site.css'), 'utf8');
+  const css = (await transform(readFileSync(path.join(APP_DIR, 'assets/site.css'), 'utf8'), { loader: 'css', minify: true, legalComments: 'none', target: ['chrome100', 'safari15', 'firefox100'] })).code;
   const js = await bundle('client.ts'); const langJs = await bundle('client-lang.ts'); const bootJs = await bundle('boot.ts');
   const assets = { css: `/assets/site.${hash(css)}.css`, js: `/assets/site.${hash(js)}.js`, langJs: `/assets/lang.${hash(langJs)}.js`, bootJs: `/assets/boot.${hash(bootJs)}.js` };
   put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs);
   for (const f of BRAND_FILES) { const src = path.join(BRAND_DIR, f); if (!existsSync(src)) throw new Error(`Kiorly brand file missing: ${src}`); put(`assets/brand/${f}`, readFileSync(src)); }
   for (const f of KIOREX_FILES) put(`assets/brand/${f}`, readFileSync(path.join(VENDOR_DIR, f)));
   for (const f of SHARE_FILES) put(`assets/share/${f}`, readFileSync(path.join(APP_DIR, 'assets/share', f)));
-  for (const f of FONT_FILES) put(`assets/fonts/${f}`, readFileSync(path.join(BRAND_DIR, 'fonts', f)));
+  for (const f of FONT_FILES) put(`assets/fonts/${f}`, readFileSync(path.join(VENDOR_DIR, f)));
   put('assets/fonts/PlusJakartaSans-SemiBold-latin.woff2', readFileSync(path.join(VENDOR_DIR, 'PlusJakartaSans-SemiBold-latin.woff2')));
   put('assets/fonts/OFL.txt', readFileSync(path.join(VENDOR_DIR, 'OFL.txt')));
   for (const p of renderPages(cfg, assets)) put(p.path, p.body);
