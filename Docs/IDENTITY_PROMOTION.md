@@ -1,6 +1,6 @@
 # Identity carry-over between environments, and demo data
 
-Open founder decision (ADR-059, `_docs/environments/ENVIRONMENT_STRATEGY.md`): when an environment is promoted (kx-test to kx-pilot / kx-pro), do the people who signed up in the lower one move up, or does every environment start clean? Until the founder chooses, **the tooling refuses to run**.
+Open founder decision (ADR-059, `_docs/environments/ENVIRONMENTS.md`): when an environment is promoted (kx-test to kx-pilot / kx-pro), do the people who signed up in the lower one move up, or does every environment start clean? Until the founder chooses, **the tooling refuses to run**.
 
 ## The setting
 

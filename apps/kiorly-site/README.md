@@ -20,7 +20,7 @@ New information architecture and visual system: light and dark theme (system pre
 
 ## SEO (1 Dec 2026)
 
-Per-language title, description, canonical, hreflang (ar, en, x-default), Open Graph and Twitter card with a 1200x630 share image, `robots.txt` and `sitemap.xml` (indexable builds only), and one JSON-LD `@graph`: Organization, WebSite (no SearchAction, the site has no search), WebPage, SoftwareApplication for the products that are available (Clinic, Pharmacy, Lab, Nurse, the app; coming-soon products, prices, ratings and reviews are never marked up) and FAQPage. Validate with `node scripts/seo/validate-jsonld.mjs <dist>/ar/index.html` (workspace root). **Test hosts stay noindex**: `KIORLY_INDEXABLE` defaults to true only for `KIORLY_SITE_ENV=prod`; see `_docs/SEO_PLAYBOOK.md` for the launch switch.
+Per-language title, description, canonical, hreflang (ar, en, x-default), Open Graph and Twitter card with a 1200x630 share image, `robots.txt` and `sitemap.xml` (indexable builds only), and one JSON-LD `@graph`: Organization, WebSite (no SearchAction, the site has no search), WebPage, SoftwareApplication for the products that are available (Clinic, Pharmacy, Lab, Nurse, the app; coming-soon products, prices, ratings and reviews are never marked up) and FAQPage. Validate with `node scripts/seo/validate-jsonld.mjs <dist>/ar/index.html` (workspace root). **Test hosts stay noindex**: `KIORLY_INDEXABLE` defaults to true only for `KIORLY_SITE_ENV=prod`; see `_docs/growth/SEO_PLAYBOOK.md` for the launch switch.
 
 ## Build
 
