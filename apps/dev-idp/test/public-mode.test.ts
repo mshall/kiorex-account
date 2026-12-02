@@ -67,7 +67,7 @@ describe('public mode start-up checks', () => {
 describe('a public-mode server', () => {
   let idp: DevIdp; const port = 4700 + (process.pid % 150); const schema = `kx_test_pub_${process.pid}_${port}`;
   beforeAll(async () => {
-    const runtime = { ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: `http://localhost:${port}`, KX_DB_SCHEMA: schema, KX_TRUST_PROXY: 'true', DEV_IDP_PUBLIC: 'true', KX_COOKIE_KEYS: 'c'.repeat(40), KX_FAKE_UPSTREAM_PORT: '0' }), providerSsoEnabled: false };
+    const runtime = { ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: `http://localhost:${port}`, KX_DB_SCHEMA: schema, KX_TRUST_PROXY: 'true', DEV_IDP_PUBLIC: 'true', KX_COOKIE_KEYS: 'c'.repeat(40), KX_FAKE_UPSTREAM_PORT: '0', ...(process.env.TEST_DATABASE_URL ? { DATABASE_URL: process.env.TEST_DATABASE_URL } : {}) }), providerSsoEnabled: false };
     idp = await createApp({ runtime, cfg: structuredClone(cfg), quiet: true, env: {} });
     expect(idp.seedUsers.some((u) => u.totpSecret), 'a hosted start loads no TOTP secret at all').toBe(false);
   });

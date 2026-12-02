@@ -48,7 +48,7 @@ export async function startHarness(opts: { passkeys?: boolean; providerSso?: boo
   // the Passport SPA keeps its default (self-hosted, ignoring) back-channel endpoint so tests exercise the real sid-carrying setup
   for (const c of cfg.clients) if (c.clientId !== 'kiorex-passport-web') c.environments.local.backchannelLogoutUri = `http://127.0.0.1:${rport}/${c.clientId}`;
   const runtime = {
-    ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: issuer, KX_DB_SCHEMA: schema, KX_TRUST_PROXY: 'true', NODE_ENV: 'test', KX_FAKE_UPSTREAM_PORT: '0' }),
+    ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: issuer, KX_DB_SCHEMA: schema, KX_TRUST_PROXY: 'true', NODE_ENV: 'test', KX_FAKE_UPSTREAM_PORT: '0', ...(process.env.TEST_DATABASE_URL ? { DATABASE_URL: process.env.TEST_DATABASE_URL } : {}) }), // a private test database when given (never required)
     passkeysEnabled: opts.passkeys ?? true,
     providerSsoEnabled: opts.providerSso ?? true,
   };
