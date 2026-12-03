@@ -16,7 +16,7 @@ if (runtime.publicMode) {
   try {
     assertPublicConfig({
       env: process.env, issuer: runtime.issuer,
-      confidentialClients: cfg.clients.filter((c) => c.type === 'confidential').map((c) => ({ clientId: c.clientId, secretOverridden: !!overrides[c.clientId]?.clientSecret || !!c.clientSecretRef })),
+      confidentialClients: cfg.clients.filter((c) => c.type === 'confidential').map((c) => ({ clientId: c.clientId, secretOverridden: !!overrides[c.clientId]?.clientSecret || !!c.environments.local?.clientSecretRef })),
     });
   } catch { process.exit(1); }
 }
