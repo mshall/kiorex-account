@@ -59,7 +59,8 @@ if (val('--rows')) {
 }
 
 const base = loadIdpConfig(undefined, {});
-const confidential = base.clients.filter((c) => c.type === 'confidential').map((c) => c.clientId);
+// a client whose secret is a REFERENCE (clientSecretRef, e.g. the kiorex-platform-service identity) is resolved by the IdP from the secret store, never passed as a value here
+const confidential = base.clients.filter((c) => c.type === 'confidential' && !Object.values(c.environments as Record<string, { clientSecretRef?: string }>).some((e) => e?.clientSecretRef)).map((c) => c.clientId);
 const secrets: Record<string, string> = {};
 if (args.includes('--with-secrets')) {
   for (const id of confidential) {

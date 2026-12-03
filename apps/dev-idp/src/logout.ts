@@ -10,6 +10,7 @@ export class LogoutDispatcher {
   constructor(private readonly issuer: string, private readonly key: SigningKey, cfg: IdpConfig,
     private readonly fetchImpl?: typeof fetch) {
     for (const c of cfg.clients) {
+      if (c.grantTypes.length === 1 && c.grantTypes[0] === 'client_credentials') continue; // a service identity has no sessions and no people: never a logout receiver
       const u = c.environments.local.backchannelLogoutUri;
       if (u) this.uris.set(c.clientId, u);
     }

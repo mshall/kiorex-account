@@ -11,6 +11,8 @@ export const REPO_ROOT = path.resolve(here, '../../..');
 
 const envBlock = z.object({
   clientSecret: z.string().optional(),
+  /** A secret REFERENCE (env:NAME, aws-sm:/..., huawei-csms:/...); used instead of a committed value (G-XP-01 service identity). */
+  clientSecretRef: z.string().optional(),
   redirectUris: z.array(z.string()),
   postLogoutRedirectUris: z.array(z.string()).default([]),
   backchannelLogoutUri: z.string().optional(),

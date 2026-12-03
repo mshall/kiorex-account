@@ -1,4 +1,4 @@
-import Provider, { type Configuration, type ClientMetadata } from 'oidc-provider';
+import Provider, { errors, type Configuration, type ClientMetadata } from 'oidc-provider';
 import type { IdpConfig } from './config.js';
 import type { Accounts } from './accounts.js';
 import { identityClaims } from './accounts.js';
@@ -10,14 +10,33 @@ import { logoutPage, loggedOutPage, type Lang } from './views.js';
 /** Resource indicators must be absolute URIs (RFC 8707); the access-token `aud` claim is the friendly name `kiorex-api`. */
 export const RESOURCE_INDICATOR = 'urn:kiorex:api';
 
-export function buildClients(cfg: IdpConfig): ClientMetadata[] {
-  return cfg.clients.map((c) => {
-    const env = c.environments.local;
+/**
+ * A client secret given by REFERENCE: `env:NAME` reads that variable; `aws-sm:` / `huawei-csms:` / bare paths read the variable the platform injects for
+ * the secret (upper-cased, non-alphanumerics as `_`, the ECS/CCE convention). Unresolved = null: the client is not registered (fail closed).
+ */
+export function resolveSecretRef(ref: string | undefined, env: NodeJS.ProcessEnv = process.env): string | null {
+  if (!ref) return null;
+  const m = /^env:([A-Z][A-Z0-9_]{1,127})$/.exec(ref);
+  const name = m ? m[1]! : ref.replace(/^(aws-sm|huawei-csms):/, '').split('#')[0]!.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+  const v = env[name];
+  return v && v.length >= 16 ? v : null;
+}
+
+/** Service clients (client_credentials only): no person, no redirect, no PKCE; a resource server lists which clients may get its scopes. */
+const serviceOnly = (c: IdpConfig['clients'][number]) => c.grantTypes.length === 1 && c.grantTypes[0] === 'client_credentials';
+
+export function buildClients(cfg: IdpConfig, secrets: NodeJS.ProcessEnv = process.env): ClientMetadata[] {
+  return cfg.clients.flatMap((c) => {
+    const e = c.environments.local;
     const confidential = c.type === 'confidential';
-    return {
+    const secret = e.clientSecretRef ? resolveSecretRef(e.clientSecretRef, secrets) : e.clientSecret;
+    if (confidential && !secret) return []; // a referenced secret that does not resolve: the client does not exist here
+    if (serviceOnly(c)) return [{ client_id: c.clientId, client_name: c.name, client_secret: secret, token_endpoint_auth_method: c.tokenEndpointAuthMethod ?? 'client_secret_basic', grant_types: ['client_credentials'], response_types: [], redirect_uris: [] } as ClientMetadata]; // resource scopes are granted by the resource server (getResourceServerInfo), never listed as client OIDC scopes
+    const env = e;
+    return [{
       client_id: c.clientId,
       client_name: c.name,
-      ...(confidential ? { client_secret: env.clientSecret } : {}),
+      ...(confidential ? { client_secret: secret } : {}),
       token_endpoint_auth_method: confidential ? (c.tokenEndpointAuthMethod ?? 'client_secret_basic') : 'none',
       redirect_uris: env.redirectUris,
       post_logout_redirect_uris: env.postLogoutRedirectUris,
@@ -29,7 +48,7 @@ export function buildClients(cfg: IdpConfig): ClientMetadata[] {
       ...(env.backchannelLogoutUri
         ? { backchannel_logout_uri: env.backchannelLogoutUri, backchannel_logout_session_required: true }
         : {}),
-    } as ClientMetadata;
+    } as ClientMetadata];
   });
 }
 
@@ -58,6 +77,10 @@ export function createProvider(deps: ProviderDeps): Provider {
   const claims: Record<string, string[]> = {};
   for (const s of cfg.scopes) claims[s.name] = s.claims;
   const aud = cfg.defaultAudience;
+  /** Service resource servers (an `indicator` and a `clients` allow-list in idp.json), e.g. kiorly-radiology for kiorex-platform-service. */
+  const serviceResources = (cfg.resourceServers as Array<{ identifier: string; indicator?: string; scopes?: string[]; clients?: string[] }>).filter((r) => r.indicator && r.clients?.length).map((r) => ({ identifier: r.identifier, indicator: r.indicator!, scopes: r.scopes ?? [], clients: r.clients! }));
+  const serviceClientIds = new Set(cfg.clients.filter(serviceOnly).map((c) => c.clientId));
+  const serviceResourceFor = (clientId?: string) => serviceResources.find((r) => clientId && r.clients.includes(clientId))?.indicator;
   const allScopes = cfg.scopes.map((s) => s.name).join(' ');
   const langOf = (ctx: { oidc?: { params?: { ui_locales?: unknown } } }): Lang =>
     String(ctx.oidc?.params?.ui_locales ?? '').startsWith('ar') ? 'ar' : 'en';
@@ -133,17 +156,21 @@ export function createProvider(deps: ProviderDeps): Provider {
           ctx.body = loggedOutPage(langOf(ctx as never));
         },
       },
+      clientCredentials: { enabled: true }, // G-XP-01 2b-A: only clients whose grant_types include it (the service identities) can use it
       resourceIndicators: {
         enabled: true,
-        defaultResource: () => RESOURCE_INDICATOR,
+        defaultResource: (_ctx, client) => serviceResourceFor(client?.clientId) ?? RESOURCE_INDICATOR,
         useGrantedResource: () => true,
-        getResourceServerInfo: async () => ({
-          scope: allScopes,
-          audience: aud,
-          accessTokenFormat: 'jwt',
-          accessTokenTTL: L.accessTokenSeconds,
-          jwt: { sign: { alg: 'RS256' } },
-        }),
+        getResourceServerInfo: async (_ctx, resourceIndicator, client) => {
+          const rs = serviceResources.find((r) => r.indicator === resourceIndicator);
+          if (rs) { // a service resource: only its listed clients, only its scopes, short-lived token
+            if (!client || !rs.clients.includes(client.clientId)) throw new errors.InvalidTarget('resource not allowed for this client');
+            return { scope: rs.scopes.join(' '), audience: rs.identifier, accessTokenFormat: 'jwt', accessTokenTTL: Math.min(L.accessTokenSeconds, 900), jwt: { sign: { alg: 'RS256' } } };
+          }
+          if (resourceIndicator !== RESOURCE_INDICATOR) throw new errors.InvalidTarget('unknown resource');
+          if (client && serviceClientIds.has(client.clientId)) throw new errors.InvalidTarget('a service identity has no access to the Kiorex API resource');
+          return { scope: allScopes, audience: aud, accessTokenFormat: 'jwt', accessTokenTTL: L.accessTokenSeconds, jwt: { sign: { alg: 'RS256' } } };
+        },
       },
     },
     renderError: async (ctx, out) => {

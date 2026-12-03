@@ -7,7 +7,13 @@
     "production": "https://account.kiorex.com"
   },
   "resourceServers": [
-    { "identifier": "kiorex-api", "name": "Kiorex API", "accessTokenFormat": "jwt", "signingAlg": "RS256" }
+    { "identifier": "kiorex-api", "name": "Kiorex API", "accessTokenFormat": "jwt", "signingAlg": "RS256" },
+    {
+      "identifier": "kiorly-radiology", "indicator": "urn:kiorly:radiology", "name": "Kiorly Radiology API (G-XP-01: Kiorex calls Radiology)", "accessTokenFormat": "jwt", "signingAlg": "RS256",
+      "scopes": ["radiology.facilities.read", "radiology.bookings.write", "radiology.bookings.read", "radiology.inbox.deliver", "radiology.reports.read"],
+      "clients": ["kiorex-platform-service"],
+      "$comment": "Service-to-service only: these scopes are granted to the listed client-credentials clients and never appear in a person's token."
+    }
   ],
   "defaultAudience": "kiorex-api",
   "scopes": [
@@ -311,6 +317,21 @@
         },
         "staging": {"redirectUris": ["https://www.staging.kiorly.com/signin/callback"], "postLogoutRedirectUris": ["https://www.staging.kiorly.com/signin"]},
         "production": {"redirectUris": ["https://www.kiorly.com/signin/callback"], "postLogoutRedirectUris": ["https://www.kiorly.com/signin"]}
+      }
+    },
+    {
+      "clientId": "kiorex-platform-service",
+      "name": "Kiorex platform service identity (G-XP-01 2b-A: Kiorex -> Kiorly Radiology)",
+      "$comment": "Client credentials only (no person, no redirect). The secret is a REFERENCE per environment; the dev IdP registers the client only when the referenced secret resolves, so nothing works with a committed value.",
+      "type": "confidential",
+      "grantTypes": ["client_credentials"],
+      "scopes": ["radiology.facilities.read", "radiology.bookings.write", "radiology.bookings.read", "radiology.inbox.deliver", "radiology.reports.read"],
+      "pkce": "S256",
+      "tokenEndpointAuthMethod": "client_secret_basic",
+      "environments": {
+        "local": { "clientSecretRef": "env:KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE", "redirectUris": [] },
+        "staging": { "clientSecretRef": "aws-sm:/kiorex/staging/passport-kiorex-platform-service", "redirectUris": [] },
+        "production": { "clientSecretRef": "aws-sm:/kiorex/prod/passport-kiorex-platform-service", "redirectUris": [] }
       }
     }
   ],
