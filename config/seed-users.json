@@ -384,6 +384,146 @@
       "roles": [
         "patient"
       ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009010",
+      "phone": "+201000009010",
+      "name": "Demo Marketing (Kiorex)",
+      "locale": "en",
+      "roles": [
+        "marketing"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009011",
+      "phone": "+201000009011",
+      "name": "Demo Sales (Kiorex)",
+      "locale": "en",
+      "roles": [
+        "sales"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009012",
+      "phone": "+201000009012",
+      "name": "Demo Legal (Kiorex)",
+      "locale": "en",
+      "roles": [
+        "legal"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009013",
+      "phone": "+201000009013",
+      "name": "Demo HR (Kiorex)",
+      "locale": "en",
+      "roles": [
+        "hr"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009014",
+      "phone": "+201000009014",
+      "name": "Demo Finance (Kiorex)",
+      "locale": "en",
+      "roles": [
+        "finance"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009015",
+      "phone": "+201000009015",
+      "name": "Demo Support (Kiorex)",
+      "locale": "en",
+      "roles": [
+        "support"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009020",
+      "phone": "+201000009020",
+      "name": "Demo Kiorly Admin",
+      "locale": "en",
+      "roles": [
+        "kiorly_admin"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009021",
+      "phone": "+201000009021",
+      "name": "Demo Kiorly Ops",
+      "locale": "en",
+      "roles": [
+        "kiorly_ops"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009022",
+      "phone": "+201000009022",
+      "name": "Demo Kiorly Marketing",
+      "locale": "en",
+      "roles": [
+        "kiorly_marketing"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009023",
+      "phone": "+201000009023",
+      "name": "Demo Kiorly Sales",
+      "locale": "en",
+      "roles": [
+        "kiorly_sales"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009024",
+      "phone": "+201000009024",
+      "name": "Demo Kiorly Finance",
+      "locale": "en",
+      "roles": [
+        "kiorly_finance"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009025",
+      "phone": "+201000009025",
+      "name": "Demo Kiorly Legal",
+      "locale": "en",
+      "roles": [
+        "kiorly_legal"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009026",
+      "phone": "+201000009026",
+      "name": "Demo Kiorly HR",
+      "locale": "en",
+      "roles": [
+        "kiorly_hr"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009027",
+      "phone": "+201000009027",
+      "name": "Demo Kiorly Support",
+      "locale": "en",
+      "roles": [
+        "kiorly_support"
+      ],
+      "totp": true
     }
   ]
 }
