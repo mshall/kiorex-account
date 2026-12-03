@@ -115,6 +115,8 @@ export function createProvider(deps: ProviderDeps): Provider {
       return { accountId: a.sub, claims: async () => identityClaims(a) as never };
     },
     extraTokenClaims: async (_ctx, token) => {
+      // G-XP-01: a service token says how it was granted; the Radiology partner API (contracts 1.35.0) accepts only client-credentials tokens
+      if ((token as { kind?: string }).kind === 'ClientCredentials') return { gty: 'client_credentials' };
       const accountId = (token as { accountId?: string }).accountId;
       if (!accountId || (token as { kind?: string }).kind !== 'AccessToken') return undefined;
       const a = await accounts.findBySub(accountId);

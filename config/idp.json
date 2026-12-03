@@ -10,7 +10,7 @@
     { "identifier": "kiorex-api", "name": "Kiorex API", "accessTokenFormat": "jwt", "signingAlg": "RS256" },
     {
       "identifier": "kiorly-radiology", "indicator": "urn:kiorly:radiology", "name": "Kiorly Radiology API (G-XP-01: Kiorex calls Radiology)", "accessTokenFormat": "jwt", "signingAlg": "RS256",
-      "scopes": ["radiology.facilities.read", "radiology.bookings.write", "radiology.bookings.read", "radiology.inbox.deliver", "radiology.reports.read"],
+      "scopes": ["radiology.partner.read", "radiology.partner.book", "radiology.partner.inbox", "radiology.partner.reports"],
       "clients": ["kiorex-platform-service"],
       "$comment": "Service-to-service only: these scopes are granted to the listed client-credentials clients and never appear in a person's token."
     }
@@ -325,7 +325,7 @@
       "$comment": "Client credentials only (no person, no redirect). The secret is a REFERENCE per environment; the dev IdP registers the client only when the referenced secret resolves, so nothing works with a committed value.",
       "type": "confidential",
       "grantTypes": ["client_credentials"],
-      "scopes": ["radiology.facilities.read", "radiology.bookings.write", "radiology.bookings.read", "radiology.inbox.deliver", "radiology.reports.read"],
+      "scopes": ["radiology.partner.read", "radiology.partner.book", "radiology.partner.inbox", "radiology.partner.reports"],
       "pkce": "S256",
       "tokenEndpointAuthMethod": "client_secret_basic",
       "environments": {
