@@ -2,6 +2,7 @@
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
 import type { PlansLabels } from './plans';
+import { graphFilter, isNoindexPath } from './seo-settings';
 import { AUDIENCE, EXTRA_FAQ, FEED, HERO_FACTS, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VERTICALS_COPY } from './content-home';
 import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
@@ -25,9 +26,14 @@ const clean = (cfg: SiteConfig, s: string): string => (cfg.previewBanner ? s : s
 const SHARE_DESC = { en: 'Software for clinics, pharmacies, labs, imaging centres and dental practices. Works on its own, or connected to Kiorex patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان. يعمل وحده، أو متصلا بمرضى كيوريكس. بالعربية والإنجليزية.' } as const;
 const SHARE_ALT = { en: 'Kiorly: clinic, pharmacy, lab, imaging and dental on one system', ar: 'كيورلي: عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد' } as const;
 function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, noindex = false, rootPage = false): string {
-  const canonical = rootPage ? `${cfg.origin}/` : `${cfg.origin}${urlPath(l)}`;
+  const selfPath = rootPage ? '/' : urlPath(l);
+  const canonical = cfg.seo?.canonical[selfPath] ?? (rootPage ? `${cfg.origin}/` : `${cfg.origin}${urlPath(l)}`);
+  const seoNoindex = !!cfg.seo && (isNoindexPath(cfg.seo, selfPath) || (!rootPage && !cfg.seo.homeIndexable));
+  const ogImage = cfg.seo?.ogImage ?? `${cfg.origin}/assets/share/og-image.jpg`; const ogType = /\.png(\?|$)/i.test(ogImage) ? 'image/png' : /\.webp(\?|$)/i.test(ogImage) ? 'image/webp' : 'image/jpeg';
+  const shareDesc = cfg.seo?.text[l]?.description ?? SHARE_DESC[l];
+  const ver = cfg.indexable && cfg.seo ? [['google-site-verification', cfg.seo.verification.google], ['msvalidate.01', cfg.seo.verification.bing], ['yandex-verification', cfg.seo.verification.yandex]].filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v!)}">`).join('') : '';
   const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${cfg.origin}/">`;
-  const robots = cfg.indexable && !noindex ? 'index,follow' : 'noindex,nofollow';
+  const robots = cfg.indexable && !noindex && !seoNoindex ? 'index,follow' : 'noindex,nofollow';
   const connect = ["'self'", ...new Set([cfg.leadEndpoint, cfg.plansEndpoint].filter((u): u is string => !!u).map((u) => new URL(u).origin))].join(' ');
   const csp = `default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; manifest-src 'none'`;
   const faq = FAQ.items[l].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: clean(cfg, f.a) } }));
@@ -35,13 +41,13 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   const site = { '@type': 'WebSite', '@id': `${cfg.origin}/#website`, name: 'Kiorly', url: `${cfg.origin}/`, inLanguage: ['ar', 'en'], publisher: { '@id': `${cfg.origin}/#organization` } };
   // Only products that are available are described as applications. Coming-soon products, prices, ratings and reviews are never marked up. No SearchAction: the site has no search.
   const apps = MODULE_ORDER.filter((id) => !MODULES[id][l].status && ['clinic', 'pharmacy', 'lab', 'nurse', 'staff'].includes(id)).map((id) => ({ '@type': 'SoftwareApplication', name: MODULES[id][l].name, description: MODULES[id][l].pitch, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: l, publisher: { '@id': `${cfg.origin}/#organization` } }));
-  const page = { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: l, isPartOf: { '@id': `${cfg.origin}/#website` }, about: { '@id': `${cfg.origin}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${cfg.origin}/assets/share/og-image.jpg`, width: 1200, height: 630 } };
-  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, site, page, ...apps, { '@type': 'FAQPage', mainEntity: faq }] }).replace(/</g, '\\u003c');
+  const page = { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: l, isPartOf: { '@id': `${cfg.origin}/#website` }, about: { '@id': `${cfg.origin}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 } };
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, site, page, ...apps, { '@type': 'FAQPage', mainEntity: faq }].filter(graphFilter(cfg.seo)) }).replace(/</g, '\\u003c');
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#3730A3">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(SHARE_DESC[l])}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${l === 'ar' ? 'ar_EG' : 'en_US'}"><meta property="og:image" content="${cfg.origin}/assets/share/og-image.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(SHARE_DESC[l])}"><meta name="twitter:image" content="${cfg.origin}/assets/share/og-image.jpg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(shareDesc)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${l === 'ar' ? 'ar_EG' : 'en_US'}"><meta property="og:image" content="${ogImage}"><meta property="og:image:type" content="${ogType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(shareDesc)}"><meta name="twitter:image" content="${ogImage}">${ver}
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/share/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/${l === 'ar' ? 'IBMPlexSansArabic_400Regular' : 'Jost_400Regular'}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${a.css}"><script src="${a.bootJs}"></script><script type="application/ld+json">${ld}</script>`;
 }
@@ -165,7 +171,7 @@ function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: 
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
   const main = [hero(cfg, l), verticals(cfg, l), how(cfg, l), modules(cfg, l), audience(cfg, l), platform(cfg, l), modes(cfg, l), connected(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
-  return shell(cfg, l, HERO.title[l], HERO.description[l], a, main);
+  return shell(cfg, l, cfg.seo?.text[l]?.title ?? HERO.title[l], cfg.seo?.text[l]?.description ?? HERO.description[l], a, main);
 }
 
 function chooser(cfg: SiteConfig, a: Assets): string {
@@ -187,10 +193,12 @@ export function renderPages(cfg: SiteConfig, a: Assets): OutFile[] {
 }
 
 export function sitemapXml(cfg: SiteConfig): string {
+  const listed = LANGS.filter((l) => !cfg.seo || (cfg.seo.homeInSitemap && !isNoindexPath(cfg.seo, urlPath(l)) && (!cfg.seo.canonical[urlPath(l)] || cfg.seo.canonical[urlPath(l)] === `${cfg.origin}${urlPath(l)}`)));
   const alt = LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${cfg.origin}/"/>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${LANGS.map((l) => `<url><loc>${cfg.origin}${urlPath(l)}</loc>${alt}</url>`).join('')}</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${listed.map((l) => `<url><loc>${cfg.origin}${urlPath(l)}</loc>${alt}</url>`).join('')}</urlset>\n`;
 }
 /** Non-indexable environments disallow everything and publish no sitemap. */
 export function robotsTxt(cfg: SiteConfig): string {
-  return cfg.indexable ? `User-agent: *\nAllow: /\nSitemap: ${cfg.origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n';
+  // Marketing additions (maker-checker in the API) are Disallow lines only and only on an indexable build; a test build always disallows everything
+  return cfg.indexable ? `User-agent: *\nAllow: /\n${(cfg.seo?.robotsDisallow ?? []).map((p) => `Disallow: ${p}\n`).join('')}Sitemap: ${cfg.origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n';
 }

@@ -42,4 +42,6 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   for (const p of renderPages(cfg, assets)) put(p.path, p.body);
   put('robots.txt', robotsTxt(cfg));
   if (cfg.indexable) put('sitemap.xml', sitemapXml(cfg));
+  // A static bucket cannot answer 301/410: the approved redirect rules go to the deploy step (edge function input), never into a page
+  if (cfg.seo?.redirects.length) put('_seo/redirects.json', JSON.stringify(cfg.seo.redirects, null, 1));
 }

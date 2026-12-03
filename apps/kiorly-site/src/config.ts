@@ -33,6 +33,8 @@ export interface SiteConfig {
   contactEmail: string | null;
   /** non-production builds carry a visible "preview, copy under review" strip */
   previewBanner: boolean;
+  /** Marketing SEO settings read at build time (src/seo-settings.ts); absent = built-in values */
+  seo?: import('./seo-settings').SiteSeo;
 }
 
 function httpsOrigin(name: string, v: string | undefined, env: SiteEnv): string {

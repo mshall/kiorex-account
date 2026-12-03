@@ -24,5 +24,5 @@ export async function loadRegistryEnv(envId: string, registryFile = defaultRegis
   const site = mod.hostOf(reg, SITE_SERVICE, envId); const home = mod.hostOf(reg, HOME_SERVICE, envId);
   if (!site || !home) throw new Error(`the registry has no host for ${SITE_SERVICE} or ${HOME_SERVICE} in ${envId}`);
   const api = mod.hostOf(reg, API_SERVICE, envId);
-  return { KIORLY_SITE_ORIGIN: `https://${site}`, KIORLY_HOME_URL: `https://${home}`, ...(api ? { KIORLY_LEAD_ENDPOINT: `https://${api}/api/v1/public/leads`, KIORLY_PLANS_ENDPOINT: `https://${api}/api/v1/public/plans` } : {}) };
+  return { KIORLY_SITE_ORIGIN: `https://${site}`, KIORLY_HOME_URL: `https://${home}`, ...(api ? { KIORLY_LEAD_ENDPOINT: `https://${api}/api/v1/public/leads`, KIORLY_PLANS_ENDPOINT: `https://${api}/api/v1/public/plans`, KIORLY_SEO_SETTINGS_URL: `https://${api}/api/v1/public/seo-settings/kiorly-site` } : {}) };
 }
