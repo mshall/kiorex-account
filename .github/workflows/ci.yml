@@ -32,6 +32,45 @@ jobs:
       - name: OpenAPI of the account API is valid (Redocly lint; the route-versus-document drift test runs inside npm test)
         run: npx --yes @redocly/cli@2.2.0 lint Docs/openapi/passport-account.v1.openapi.json --config .redocly.yaml
 
+  # SEO checks of the Kiorly site (3 Dec 2026): a production-like build must pass the sitemap and hreflang validator, structured-data validation against the
+  # schema.org vocabulary (no review, rating, price or contact markup), and Lighthouse budgets (SEO, accessibility via axe-core, best practices, performance,
+  # LCP, CLS, TBT as the lab proxy for INP). A test build must stay noindex: robots Disallow: / and no sitemap. Validators: scripts/seo (copies of the workspace scripts/seo).
+  seo:
+    runs-on: ubuntu-latest
+    env:
+      KIORLY_SITE_ORIGIN: https://kiorly.example
+      KIORLY_HOME_URL: https://app.kiorly.example
+      KIORLY_LEAD_ENDPOINT: https://api.kiorex.example/api/v1/public/leads
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Test build stays noindex
+        run: |
+          KIORLY_SITE_ENV=test npx tsx apps/kiorly-site/src/build-cli.ts --out /tmp/kl-test
+          test "$(cat /tmp/kl-test/robots.txt)" = "$(printf 'User-agent: *\nDisallow: /')"
+          test ! -e /tmp/kl-test/sitemap.xml
+          grep -q '<meta name="robots" content="noindex,nofollow">' /tmp/kl-test/ar/index.html
+          node scripts/seo/validate-sitemap.mjs --dir /tmp/kl-test --host https://kiorly.example --allow-noindex
+      - name: Production-like build
+        run: KIORLY_SITE_ENV=prod npx tsx apps/kiorly-site/src/build-cli.ts --out /tmp/kl
+      - name: Sitemap and hreflang
+        run: node scripts/seo/validate-sitemap.mjs --dir /tmp/kl --host https://kiorly.example --pages all
+      - name: Structured data (schema.org vocabulary, no fabricated claims)
+        run: node scripts/seo/validate-jsonld.mjs /tmp/kl/ar/index.html /tmp/kl/en/index.html /tmp/kl/index.html
+      - name: Lighthouse budgets (mobile and desktop, both languages)
+        run: |
+          node scripts/seo/serve-static.mjs /tmp/kl 8090 &
+          sleep 1
+          for l in ar en; do for run in 1 2; do
+            npx --yes lighthouse@13.6.0 http://localhost:8090/$l/ --quiet --chrome-flags="--headless=new --no-sandbox" --only-categories=seo,accessibility,best-practices,performance --output=json --output-path=/tmp/lh-$l-mobile-$run.json
+            npx --yes lighthouse@13.6.0 http://localhost:8090/$l/ --quiet --preset=desktop --chrome-flags="--headless=new --no-sandbox" --only-categories=seo,accessibility,best-practices,performance --output=json --output-path=/tmp/lh-$l-desktop-$run.json
+          done; done
+          node scripts/seo/lighthouse-assert.mjs /tmp/lh-*.json
+
   # Production-bundle hygiene for Kiorly Home: no "Test users" panel, demo logins or dev OTP in any build, and no localhost URL in a production build.
   bundles:
     runs-on: ubuntu-latest
