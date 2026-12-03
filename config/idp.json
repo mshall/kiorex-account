@@ -344,5 +344,5 @@
       "lab": { "refKey": "kiorly_lab_tenant_id" }
     }
   },
-  "flags": { "account.passkeys": true, "account.provider_sso": true }
+  "flags": { "account.passkeys": true, "account.provider_sso": true, "account.otp_via_hub": false }
 }

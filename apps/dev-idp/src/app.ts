@@ -17,6 +17,7 @@ import { LogoutDispatcher } from './logout.js';
 import { handleInteraction } from './interactions.js';
 import { handleApi, revokeAllSessions, type ApiDeps } from './api.js';
 import { DevInbox, Notifier, TeeChannel } from './notify.js';
+import { COMMS_OTP_FLAG, HubOtpChannel, hubOtpConfigFromEnv } from './comms-otp.js';
 import { Events } from './events.js';
 import { Totp } from './totp.js';
 import { MfaPolicy } from './mfa-policy.js';
@@ -106,9 +107,13 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const delivery = new DeliveryStatus(pool, env);
   const inbox = new DevInbox(pool);
   const onSent = (s: { channel: string; providerRef: string; phone: string }) => delivery.recordSent(s.channel, s.providerRef, s.phone).catch(() => undefined);
-  const otpChannel = realMessaging
-    ? createOtpChannelFromEnv({ nodeEnv: rt.nodeEnv, env, onSent })
-    : new TeeChannel(o.otpChannel ?? new LogChannel((l) => { if (!o.quiet) console.log(l); }), inbox.otpChannel());
+  const legacyOtp = realMessaging ? createOtpChannelFromEnv({ nodeEnv: rt.nodeEnv, env, onSent }) : (o.otpChannel ?? new LogChannel((l) => { if (!o.quiet) console.log(l); }));
+  // ADR-101 F4b: flag account.otp_via_hub (off by default; KX_FLAG_ACCOUNT_OTP_VIA_HUB overrides) sends codes through the Kiorex hub, the legacy channel as fallback
+  const otpViaHub = env.KX_FLAG_ACCOUNT_OTP_VIA_HUB !== undefined ? env.KX_FLAG_ACCOUNT_OTP_VIA_HUB === 'true' : cfg.flags[COMMS_OTP_FLAG] ?? false;
+  const hubCfg = otpViaHub ? hubOtpConfigFromEnv(env) : null;
+  if (otpViaHub && !hubCfg && !o.quiet) console.warn('[otp] account.otp_via_hub is on but KIOREX_COMMS_URL, KIOREX_COMMS_PRODUCT_KEY or KIOREX_COMMS_SECRET_REF is missing: the legacy OTP channel stays');
+  const primaryOtp: OtpChannel = hubCfg ? new HubOtpChannel(pool, hubCfg, legacyOtp) : legacyOtp;
+  const otpChannel = realMessaging ? primaryOtp : new TeeChannel(primaryOtp, inbox.otpChannel());
   const notifier = new Notifier(inbox, realMessaging && providerEnv('WHATSAPP', env).mode === 'real' ? { transport: new HttpMessagingTransport('WHATSAPP', providerEnv('WHATSAPP', env)), onSent } : undefined);
   const otp = new OtpService(pool, cfg, otpChannel, { nodeEnv: rt.nodeEnv, testNumbers });
   const dispatcher = new LogoutDispatcher(rt.issuer, key, cfg, o.fetchImpl);

@@ -1,3 +1,4 @@
+import { commsClient } from '@kiorex/engines';
 import pg from 'pg';
 
 export type Pool = pg.Pool;
@@ -195,6 +196,8 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
       prev_hash text NOT NULL, hash text NOT NULL
     );
   `);
+  // ADR-101 F4b: durable outbox for messages sent through the Kiorex communication hub (the @kiorex/engines commsClient reference DDL)
+  await pool.query(commsClient.COMMS_OUTBOX_DDL);
 }
 
 export async function dropSchema(pool: Pool, schema: string): Promise<void> {

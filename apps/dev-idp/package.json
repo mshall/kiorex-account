@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@kiorex/backchannel": "*",
+    "@kiorex/engines": "file:../../vendor/kiorex-engines-0.10.1.tgz",
     "@kiorex/otp-sender": "*",
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
