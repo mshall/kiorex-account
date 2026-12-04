@@ -7,13 +7,13 @@ import { HttpError, type Ctx } from './services.js';
  *
  * MFA stays OPTIONAL by default. A Passport ops_admin proposes (a different ops_admin or super_admin approves; a super_admin may apply directly as a
  * break-glass, audited) a policy that makes TOTP / passkey MANDATORY at sign-in for chosen roles, in three scopes: everywhere (`all`), per organisation
- * type (`org_type`: clinic, nurse, pharmacy, lab) or per organisation (`org`). Roles are membership role hints (owner, pharmacist, ...) and Passport
+ * type (`org_type`: clinic, nurse, pharmacy, lab, radiology, dental) or per organisation (`org`). Roles are membership role hints (owner, pharmacist, ...) and Passport
  * roles; `*` means every member. A global switch (`enabled`) turns the whole policy on or off without losing the rules; it defaults OFF.
  *
  * The baseline in config/idp.json `mfaPolicy.requiredForRoles` (ops_admin, super_admin, owner, admin, finance as Passport ROLES) is unchanged and cannot
  * be weakened here: this policy can only ADD requirements. Pharmacy and Lab keep their own MFA_REQUIRED rule for privileged staff roles.
  */
-export const ORG_TYPES = ['clinic', 'nurse', 'pharmacy', 'lab'] as const;
+export const ORG_TYPES = ['clinic', 'nurse', 'pharmacy', 'lab', 'radiology', 'dental'] as const;
 export type OrgType = (typeof ORG_TYPES)[number];
 export type PolicyScope = 'all' | 'org_type' | 'org';
 export interface PolicyRule { scope: PolicyScope; value?: string; roles: string[] }
@@ -35,6 +35,8 @@ export function orgTypesOf(o: { edition: string | null; product_refs: Record<str
   const types = new Set<OrgType>();
   if (refs.kiorly_pharmacy_tenant_id) types.add('pharmacy');
   if (refs.kiorly_lab_tenant_id) types.add('lab');
+  if (refs.kiorly_radiology_tenant_id) types.add('radiology');
+  if (refs.kiorly_dental_tenant_id) types.add('dental');
   if ((o.edition ?? '').toUpperCase() === 'NURSE') types.add('nurse');
   if (refs.kiorly_clinic_tenant_id || !types.size) types.add((o.edition ?? '').toUpperCase() === 'NURSE' ? 'nurse' : 'clinic');
   return [...types];

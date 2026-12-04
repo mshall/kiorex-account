@@ -45,7 +45,7 @@ for (const [w, h] of MATRIX) {
         await expect(page.getByTestId('brand-tagline')).toBeVisible({ visible: !split });
         await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
         expect(await noOverflow(page)).toBe('');
-        // tiles: 2x2 in the card on phone and desktop, a single row of four on tablet and wide desktops
+        // tiles: 3x2 in the card on phone and desktop, a single row of six on tablet and wide desktops
         const ys = await page.locator('[data-tile]').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().y))).size);
         expect([1, 2]).toContain(ys);
         if (w === 768 || w >= 1800) expect(ys).toBe(1); else expect(ys).toBe(2);

@@ -49,6 +49,18 @@
       "active": true
     },
     {
+      "key": "RADIOLOGY_CENTRE",
+      "en": "Radiology centre",
+      "ar": "مركز أشعة",
+      "active": true
+    },
+    {
+      "key": "DENTAL_PRACTICE",
+      "en": "Dental practice",
+      "ar": "عيادة أسنان",
+      "active": true
+    },
+    {
       "key": "OTHER",
       "en": "Other",
       "ar": "أخرى",
@@ -194,6 +206,18 @@
       "key": "NURSE",
       "en": "Kiorly Nurse",
       "ar": "كيورلي للتمريض",
+      "active": true
+    },
+    {
+      "key": "RADIOLOGY",
+      "en": "Kiorly Radiology",
+      "ar": "كيورلي للأشعة",
+      "active": true
+    },
+    {
+      "key": "DENTAL",
+      "en": "Kiorly Dental",
+      "ar": "كيورلي لطب الأسنان",
       "active": true
     },
     {
@@ -657,6 +681,50 @@
         },
         "open24h": {
           "kind": "bool"
+        }
+      },
+      "minBranches": null
+    },
+    "RADIOLOGY_CENTRE": {
+      "fields": [
+        "tradeName",
+        "branches",
+        "staffCount",
+        "services",
+        "currentSoftware",
+        "facilityLicence",
+        "commercialRegister",
+        "taxCard"
+      ],
+      "answers": {
+        "modalities": {
+          "kind": "int",
+          "min": 1,
+          "max": 50
+        },
+        "hasPacs": {
+          "kind": "bool"
+        }
+      },
+      "minBranches": null
+    },
+    "DENTAL_PRACTICE": {
+      "fields": [
+        "tradeName",
+        "branches",
+        "staffCount",
+        "services",
+        "currentSoftware",
+        "facilityLicence",
+        "professionalLicence",
+        "commercialRegister",
+        "taxCard"
+      ],
+      "answers": {
+        "chairs": {
+          "kind": "int",
+          "min": 1,
+          "max": 200
         }
       },
       "minBranches": null

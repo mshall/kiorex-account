@@ -62,7 +62,7 @@ describe('KA-14 multi-edition memberships', () => {
     ]);
     const c = await claimsOf(nurse);
     expect(c.kx_orgs).toEqual([
-      { org_id: solo.json.org_id, role_hint: 'owner' }, { org_id: clinic.json.org_id, role_hint: 'nurse' }, { org_id: agency.json.org_id, role_hint: 'nurse' },
+      { org_id: solo.json.org_id, role_hint: 'owner', products: ['clinic'] }, { org_id: clinic.json.org_id, role_hint: 'nurse', products: ['clinic'] }, { org_id: agency.json.org_id, role_hint: 'nurse', products: ['clinic'] }, // the edition stays out of the token: a Nurse organisation is product clinic
     ]);
     expect(JSON.stringify(c)).not.toMatch(/edition|NURSE|CLINIC/);
   });

@@ -1,8 +1,8 @@
 import type { CardKey } from './core';
-type HomeEnv = { tier: string; issuer: string; home: string; patient: string; products: Record<CardKey, string>; api: Record<CardKey, string> };
+type HomeEnv = { tier: string; issuer: string; home: string; patient: string; products: Partial<Record<CardKey, string>> & Record<'clinic' | 'nurse' | 'pharmacy' | 'lab', string>; api: Partial<Record<CardKey, string>> & Record<'clinic' | 'nurse' | 'pharmacy' | 'lab', string> };
 declare const __KX_HOME__: HomeEnv | undefined;
 /** Build-time environment (vite.config.ts define). Falls back to local defaults under unit tests. */
-const BASE: HomeEnv = typeof __KX_HOME__ !== 'undefined' ? __KX_HOME__ : { tier: 'local', issuer: 'http://localhost:4400', home: 'http://localhost:5194', patient: 'http://localhost:5180', products: { clinic: 'http://localhost:5174', nurse: 'http://localhost:5174', pharmacy: 'http://localhost:5192', lab: 'http://localhost:5193' }, api: { clinic: 'http://localhost:3010', nurse: 'http://localhost:3010', pharmacy: 'http://localhost:3100', lab: 'http://localhost:3200' } };
+const BASE: HomeEnv = typeof __KX_HOME__ !== 'undefined' ? __KX_HOME__ : { tier: 'local', issuer: 'http://localhost:4400', home: 'http://localhost:5194', patient: 'http://localhost:5180', products: { clinic: 'http://localhost:5174', nurse: 'http://localhost:5174', pharmacy: 'http://localhost:5192', lab: 'http://localhost:5193', radiology: 'http://localhost:4600/app', dental: 'http://localhost:4700/app' }, api: { clinic: 'http://localhost:3010', nurse: 'http://localhost:3010', pharmacy: 'http://localhost:3100', lab: 'http://localhost:3200', radiology: 'http://localhost:4600', dental: 'http://localhost:4700' } };
 
 /**
  * DEV ONLY escape hatch for the real-stack e2e: when another checkout owns the default Clinic ports (:5174 web, :3010 API) this workspace runs
@@ -20,6 +20,8 @@ function devOverride(base: HomeEnv): HomeEnv {
   } catch { return base; }
 }
 export const ENV: HomeEnv = devOverride(BASE);
+/** The cards this build can open: Radiology and Dental only where this environment has their web app (hostnames not decided everywhere yet, D15). */
+export const AVAILABLE_CARDS: CardKey[] = (['clinic', 'nurse', 'pharmacy', 'lab', 'radiology', 'dental'] as CardKey[]).filter((k) => !!ENV.products[k]);
 export const IDP_BASE = '/idp';
 export const CLIENT_ID = 'kiorly-home';
 export const SCOPE = 'openid profile phone kx kx_org';

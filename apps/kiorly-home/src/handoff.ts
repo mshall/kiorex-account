@@ -9,7 +9,8 @@ import { PRODUCTS, handoffRedirect, type CardKey, type HandoffResult } from './c
  * Nurse is the Clinic API with `edition: NURSE`; Lab has e-mail + password too (28 Nov 2026) and an OPTIONAL organisation slug for an e-mail used in more than one organisation.
  */
 export async function handoffLogin(key: CardKey, cred: { email: string; password: string; org: string }, fetchImpl: typeof fetch = (...a) => fetch(...a)): Promise<HandoffResult> {
-  const api = ENV.api[key].replace(/\/+$/, '');
+  if (PRODUCTS[key].passportOnly || !ENV.api[key]) return { kind: 'error', code: 'network' }; // Radiology and Dental have no password sign-in (Passport only)
+  const api = ENV.api[key]!.replace(/\/+$/, '');
   const ed = PRODUCTS[key].edition;
   const body = { email: cred.email.trim(), password: cred.password, ...(key === 'lab' && cred.org.trim() ? { orgSlug: cred.org.trim() } : {}), ...(ed ? { edition: ed } : {}) };
   let res: Response;
@@ -17,5 +18,5 @@ export async function handoffLogin(key: CardKey, cred: { email: string; password
     res = await fetchImpl(`${api}/api/v1/auth/handoff/login`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
   } catch { return { kind: 'error', code: 'network' }; }
   const json = await res.json().catch(() => null);
-  return handoffRedirect(key, ENV.products[key], res.status, json);
+  return handoffRedirect(key, ENV.products[key] ?? '', res.status, json);
 }

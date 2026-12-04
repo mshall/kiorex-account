@@ -85,7 +85,7 @@ describe('KA-11 SCIM 2.0 provisioning', () => {
     expect((await scim(o.scim, 'POST', '/Users', userBody(phone))).json.scimType).toBe('uniqueness');
     // the person can sign in with OTP and sees the membership in their token hints
     const li = await login(h, { phone, scope: SCOPE });
-    expect(decodeJwt(li.tokens.access_token).kx_orgs).toEqual([{ org_id: o.orgId, role_hint: 'staff' }]);
+    expect(decodeJwt(li.tokens.access_token).kx_orgs).toEqual([{ org_id: o.orgId, role_hint: 'staff', products: ['clinic'] }]);
   });
 
   it('reuses an existing Passport identity for the same phone and never exposes other orgs', async () => {

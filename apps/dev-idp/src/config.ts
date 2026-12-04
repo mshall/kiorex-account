@@ -29,7 +29,7 @@ const clientSchema = z.object({
   mfaRequired: z.boolean().optional(),
   environments: z.looseObject({ local: envBlock }),
 });
-const productCfg = z.object({ refKey: z.string() });
+const productCfg = z.object({ refKey: z.string(), path: z.string().optional() });
 const idpSchema = z.object({
   issuer: z.looseObject({ local: z.string() }),
   defaultAudience: z.string(),
@@ -76,11 +76,11 @@ const idpSchema = z.object({
     evidenceTypes: z.array(z.string()),
     maxDependantsPerGuardian: z.number(),
   }),
-  orgs: z.object({ roleHints: z.array(z.string()), editions: z.array(z.string()).min(1), defaultEdition: z.string(), invitationTtlDays: z.number(), productRefKeys: z.array(z.string()) }),
+  orgs: z.object({ roleHints: z.array(z.string()), editions: z.array(z.string()).min(1), defaultEdition: z.string(), invitationTtlDays: z.number(), productRefKeys: z.array(z.string()), productRoleHints: z.record(z.string(), z.unknown()).optional() }),
   /** ADR-038: Kiorly Home workspace catalogue (product URLs per environment; never secrets). */
   workspaces: z.object({
-    defaultProduct: z.enum(['clinic', 'pharmacy', 'lab']),
-    products: z.object({ clinic: productCfg, pharmacy: productCfg, lab: productCfg }),
+    defaultProduct: z.enum(['clinic', 'pharmacy', 'lab', 'radiology', 'dental']),
+    products: z.object({ clinic: productCfg, pharmacy: productCfg, lab: productCfg, radiology: productCfg.optional(), dental: productCfg.optional() }),
   }).optional(),
   federation: z.object({
     flag: z.string(),

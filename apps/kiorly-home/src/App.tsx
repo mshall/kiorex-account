@@ -3,7 +3,7 @@ import { DICT, LangCtx, initialLang, useT, type Lang } from './i18n';
 import { CARD_KEYS, DEFAULT_THEME, PRODUCTS, THEME_KEY, initialTile, needsOrg, parseMethod, parseTheme, parseTo, productEntryUrl, signupUrl, toCards, workspaceHint, type Card, type CardKey, type SignInMethod, type Theme } from './core';
 import { fetchWorkspaces, handleCallback, hasSession, signOut, startLogin } from './oidc';
 import { handoffLogin } from './handoff';
-import { ENV } from './env';
+import { ENV, AVAILABLE_CARDS } from './env';
 
 
 const LAST = 'kh.last'; const METHOD = 'kh.method';
@@ -19,7 +19,7 @@ function useMedia(q: string): boolean {
   return m;
 }
 
-const HL_ACCENT: Record<CardKey, string> = { clinic: '#2DD4BF', nurse: '#FB7185', pharmacy: '#4ADE80', lab: '#A78BFA' };
+const HL_ACCENT: Record<CardKey, string> = { clinic: '#2DD4BF', nurse: '#FB7185', pharmacy: '#4ADE80', lab: '#A78BFA', radiology: '#60A5FA', dental: '#22D3EE' };
 
 /** lucide-react glyphs (Sun, Moon, Monitor, Globe), inlined so Home stays dependency free. */
 const G = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{children}</svg>;
@@ -135,6 +135,8 @@ const ICONS: Record<CardKey, ReactNode> = {
   nurse: <path d="M20.8 5.6a5.5 5.5 0 00-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 22l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" />,
   pharmacy: <><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)" /><line x1="10" y1="7.5" x2="14.5" y2="16" /></>,
   lab: <><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2.2h12.4a1.5 1.5 0 001.3-2.2L14 9V3" /><line x1="7.5" y1="15" x2="16.5" y2="15" /></>,
+  radiology: <><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M12 7v8M9 9h6M9.5 12h5M10 14.5h4" /><path d="M8 21h8" /></>,
+  dental: <path d="M12 5.5C10.5 4 8 3.5 6.5 4.5 4.5 5.8 4.7 9 5.6 11.5c.7 2 .9 4 1.2 6 .2 1.6.7 3.5 1.9 3.5 1.3 0 1.6-2 1.9-3.6.3-1.3.7-2.4 1.4-2.4s1.1 1.1 1.4 2.4c.3 1.6.6 3.6 1.9 3.6 1.2 0 1.7-1.9 1.9-3.5.3-2 .5-4 1.2-6 .9-2.5 1.1-5.7-.9-7-1.5-1-4-.5-5.5 1z" />,
 };
 const Icon = ({ k }: { k: CardKey }) => <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICONS[k]}</svg>;
 
@@ -181,7 +183,7 @@ function Shell({ lang, setLang, theme, setTheme, dark }: { lang: Lang; setLang: 
   const choose = (k: CardKey) => { setTile(k); setError(null); };
   const chooseMethod = (m: SignInMethod) => { setMethodState(m); setError(null); };
 
-  const openProduct = useCallback((key: CardKey) => { write(LAST, key); setView({ s: 'opening', key }); window.location.replace(productEntryUrl({ key, url: ENV.products[key] })); }, []);
+  const openProduct = useCallback((key: CardKey) => { write(LAST, key); setView({ s: 'opening', key }); window.location.replace(productEntryUrl({ key, url: ENV.products[key] ?? '' })); }, []);
 
   // Passport callback: finish the code exchange, then open the chosen product (silent code flow there). The workspaces call only feeds the optional hint.
   useEffect(() => {
@@ -239,9 +241,9 @@ function Shell({ lang, setLang, theme, setTheme, dark }: { lang: Lang; setLang: 
               {switching ? <p className="note" data-testid="switch-note">{t.switchNote}{name ? ` ${t.signedInAs(name)}.` : ''}</p> : null}
               <TileGrid tile={tile} onChoose={choose} />
               {tile === 'nurse' ? <p className="note" data-testid="nurse-hint">{t.nurseHint}</p> : null}
-              <MethodTabs method={method} onChange={(m, byPointer) => { chooseMethod(m); if (byPointer && m === 'password') setFocusEmail(true); }} />
+              {PRODUCTS[tile].passportOnly ? <p className="note" data-testid="passport-only-hint">{t.passportOnlyHint}</p> : <MethodTabs method={method} onChange={(m, byPointer) => { chooseMethod(m); if (byPointer && m === 'password') setFocusEmail(true); }} />}
               {error ? <p className="error" id="signin-err" role="alert" data-testid="signin-error">{error}</p> : null}
-              {method === 'passport' ? (
+              {method === 'passport' || PRODUCTS[tile].passportOnly ? (
                 <div role="tabpanel" id="panel-passport" aria-labelledby="tab-passport" className="panel-body" data-testid="signin-passport-panel">
                   <button type="button" className="btn primary lg" data-testid="signin-passport" onClick={() => begin()}>{t.signInBtn}</button>
                   <p className="note center">{t.passportHint}</p>
@@ -254,7 +256,7 @@ function Shell({ lang, setLang, theme, setTheme, dark }: { lang: Lang; setLang: 
                   <button type="submit" className="btn primary lg" disabled={!valid || busy} data-testid="signin-submit">{busy ? t.submitting : t.submit}</button>
                 </form>
               )}
-              <p className="note center create"><span>{t.newHere}</span> <a href={signupUrl(tile, ENV.products[tile])} data-testid="create-workspace">{t.createWorkspace(t.short[tile])}</a></p>
+              <p className="note center create"><span>{t.newHere}</span> <a href={signupUrl(tile, ENV.products[tile] ?? '')} data-testid="create-workspace">{t.createWorkspace(t.short[tile])}</a></p>
             </div>
           </section>
         ) : null}
@@ -277,15 +279,15 @@ function TileGrid({ tile, onChoose }: { tile: CardKey; onChoose: (k: CardKey) =>
   const { t } = useT();
   // radiogroup: arrow keys move the choice, Tab enters the checked tile only
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = CARD_KEYS.indexOf(tile); const rtl = document.documentElement.dir === 'rtl';
+    const i = AVAILABLE_CARDS.indexOf(tile); const rtl = document.documentElement.dir === 'rtl';
     const d = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : e.key === 'ArrowDown' ? 2 : e.key === 'ArrowUp' ? -2 : 0;
     if (!d) return; e.preventDefault();
-    const next = CARD_KEYS[Math.min(CARD_KEYS.length - 1, Math.max(0, i + d))]!; onChoose(next);
+    const next = AVAILABLE_CARDS[Math.min(AVAILABLE_CARDS.length - 1, Math.max(0, i + d))]!; onChoose(next);
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-testid="product-${next}"]`)?.focus());
   };
   return (
     <div className="tiles" role="radiogroup" aria-label={t.signInLede} data-testid="product-grid" onKeyDown={onKey}>
-      {CARD_KEYS.map((k) => (
+      {AVAILABLE_CARDS.map((k) => (
         <button key={k} type="button" role="radio" aria-checked={tile === k} tabIndex={tile === k ? 0 : -1} data-testid={`product-${k}`} data-tile={k} className={tile === k ? 'tile on' : 'tile'}
           style={{ ['--accent' as string]: PRODUCTS[k].accent, ['--accent-text' as string]: `var(--kx-product-${k}-text)` }} onClick={() => onChoose(k)}>
           <span className="ico"><Icon k={k} /></span><span className="tname">{t.tile[k]}</span>
@@ -317,7 +319,7 @@ function Opening({ heading, k }: { heading: React.RefObject<HTMLHeadingElement |
   return (
     <section className="panel narrow center" role="status">
       <span className="spin" aria-hidden="true" /><Hd h={heading}>{t.opening(t.short[k])}</Hd>
-      <p className="note">{t.openingFallback} <a href={productEntryUrl({ key: k, url: ENV.products[k] })}>{t.openNow}</a></p>
+      <p className="note">{t.openingFallback} <a href={productEntryUrl({ key: k, url: ENV.products[k] ?? '' })}>{t.openNow}</a></p>
     </section>
   );
 }

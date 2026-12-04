@@ -1,4 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { orgTypesOf } from './mfa-policy.js';
+type Product = 'clinic' | 'pharmacy' | 'lab' | 'radiology' | 'dental';
 import { ulid } from 'ulid';
 import { E164 } from '@kiorex/otp-sender';
 import type { Account } from './accounts.js';
@@ -60,13 +62,15 @@ export class Orgs {
     await this.c.events.emit('membership.changed', 'Membership', `${orgId}:${sub}`, { orgId, sub, roleHint: role, change, at: new Date().toISOString() });
   }
 
-  /** Active, unexpired memberships for token claims `kx_orgs` (hints only). */
-  async claimsFor(sub: string): Promise<Array<{ org_id: string; role_hint: string }>> {
+  /** Active, unexpired memberships for token claims `kx_orgs` (hints only). `products` (4 Dec 2026, additive) = the organisation's Kiorly product types
+   *  (clinic, pharmacy, lab, radiology, dental) from its product refs, so every product can recognise its own organisations. The edition (Nurse) stays out of
+   *  the token as before (a Nurse organisation is product clinic). */
+  async claimsFor(sub: string): Promise<Array<{ org_id: string; role_hint: string; products: Product[] }>> {
     const r = await this.c.pool.query(
-      `SELECT m.org_id, m.role_hint FROM memberships m JOIN organizations o ON o.org_id=m.org_id
+      `SELECT m.org_id, m.role_hint, o.edition, o.product_refs FROM memberships m JOIN organizations o ON o.org_id=m.org_id
         WHERE m.sub=$1 AND m.status='active' AND o.status='active' AND m.effective_from <= $2 AND (m.expires_at IS NULL OR m.expires_at > $2) ORDER BY m.created_at`,
       [sub, new Date(this.c.now() * 1000)]);
-    return r.rows;
+    return r.rows.map((x: { org_id: string; role_hint: string; edition: string | null; product_refs: Record<string, string> | null }) => ({ org_id: x.org_id, role_hint: x.role_hint, products: [...new Set(orgTypesOf(x).map((t) => (t === 'nurse' ? 'clinic' : t)))] as Product[] }));
   }
 
   async mine(sub: string) {

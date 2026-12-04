@@ -2,10 +2,12 @@ import raw from './domains.json' with { type: 'json' };
 
 /** ADR-038 typed accessor for the single per-environment domain table (config/domains.json). */
 export type Tier = 'local' | 'staging' | 'production';
-export type ProductKey = 'clinic' | 'nurse' | 'pharmacy' | 'lab';
+export type ProductKey = 'clinic' | 'nurse' | 'pharmacy' | 'lab' | 'radiology' | 'dental';
 export interface DomainEnv {
   passport: string; patient: string; link: string; widget: string; home: string; apexRedirect?: string; clinic: string; nurse: string; pharmacy: string; lab: string;
-  api: { clinic: string; pharmacy: string; lab: string };
+  /** Radiology and Dental staff web (served at /app/); absent where the hostnames are not decided yet (D15): the product is then not offered. */
+  radiology?: string; dental?: string;
+  api: { clinic: string; pharmacy: string; lab: string; radiology?: string; dental?: string };
   aliases: Partial<Record<'home' | ProductKey, string[]>>;
   cookieDomain: string | null; secureCookies: boolean; sameSite: 'Lax' | 'Strict' | 'None';
 }
@@ -18,5 +20,5 @@ export const tierFromEnv = (v: string | undefined): Tier => (v === 'production' 
 /** Every origin an environment may ever redirect to or call (the allow-list tests assert against). */
 export function allOrigins(tier: Tier): string[] {
   const d = domainsFor(tier);
-  return [d.passport, d.patient, d.link, d.widget, d.home, d.apexRedirect, d.clinic, d.nurse, d.pharmacy, d.lab, ...Object.values(d.api), ...Object.values(d.aliases).flat()].filter((x): x is string => !!x);
+  return [d.passport, d.patient, d.link, d.widget, d.home, d.apexRedirect, d.clinic, d.nurse, d.pharmacy, d.lab, d.radiology, d.dental, ...Object.values(d.api), ...Object.values(d.aliases).flat()].filter((x): x is string => !!x);
 }

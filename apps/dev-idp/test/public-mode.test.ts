@@ -51,6 +51,10 @@ describe('public mode detection', () => {
 
 describe('public mode start-up checks', () => {
   it('a complete configuration has no problems', () => { expect(problems(GOOD)).toEqual([]); });
+  it('Radiology and Dental URLs are optional (hostnames not decided), but when set must be public https', () => {
+    expect(problems({ ...GOOD, KX_WORKSPACE_URL_RADIOLOGY: 'https://radiology.example/app/' })).toEqual([]);
+    expect(problems({ ...GOOD, KX_WORKSPACE_URL_DENTAL: 'http://localhost:4700/app/' }).join(' ')).toMatch(/KX_WORKSPACE_URL_DENTAL/);
+  });
   it('rejects each missing or unsafe value', () => {
     expect(problems({ ...GOOD, ISSUER: 'http://account.dev.example.com' }).join()).toMatch(/ISSUER must be the final public https/);
     expect(problems({ ...GOOD, ISSUER: 'https://localhost:4400' }).join()).toMatch(/ISSUER must be the final public https/);

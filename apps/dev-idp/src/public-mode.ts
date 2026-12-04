@@ -39,8 +39,10 @@ export function publicModeProblems(i: PublicCheckInput): string[] {
   if (!i.env.DATABASE_URL) p.push('DATABASE_URL must be set (no default database in a public deployment)');
   const keys = (i.env.KX_COOKIE_KEYS ?? '').split(',').map((k) => k.trim()).filter(Boolean);
   if (!keys.length || keys.some((k) => k.length < 32)) p.push('KX_COOKIE_KEYS must hold one or more comma-separated random keys of at least 32 characters');
-  for (const k of ['CLINIC', 'PHARMACY', 'LAB']) {
+  // Radiology and Dental are optional (their hosted hostnames are not decided, D15): when set they must be https like the others
+  for (const k of ['CLINIC', 'PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL']) {
     const v = i.env[`KX_WORKSPACE_URL_${k}`];
+    if (!v && (k === 'RADIOLOGY' || k === 'DENTAL')) continue;
     if (!v || !/^https:\/\//.test(v) || isLoopbackIssuer(v)) p.push(`KX_WORKSPACE_URL_${k} must be the https URL of that product's DEV web app (GET /api/workspaces would otherwise hand out localhost)`);
   }
   for (const c of i.confidentialClients) if (!c.secretOverridden) p.push(`confidential client ${c.clientId} still has the committed dev secret: set clientSecret in KX_CLIENT_OVERRIDES_JSON`);

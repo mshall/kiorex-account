@@ -20,7 +20,7 @@ for (const c of cfg.clients) delete c.environments.local.backchannelLogoutUri;
 const homePort = process.env.KX_HOME_E2E_PORT ?? '5195';
 const home = cfg.clients.find((c) => c.clientId === 'kiorly-home')!.environments.local;
 home.redirectUris.push(`http://localhost:${homePort}/signin/callback`); home.postLogoutRedirectUris.push(`http://localhost:${homePort}/signin`);
-const runtime = { ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: issuer, KX_DB_SCHEMA: schema, NODE_ENV: 'test', KX_FAKE_UPSTREAM_PORT: '0' }), passkeysEnabled: false, providerSsoEnabled: false };
+const runtime = { ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: issuer, KX_DB_SCHEMA: schema, NODE_ENV: 'test', KX_FAKE_UPSTREAM_PORT: '0', ...(process.env.TEST_DATABASE_URL ? { DATABASE_URL: process.env.TEST_DATABASE_URL } : {}) }), passkeysEnabled: false, providerSsoEnabled: false };
 const pool = createPool(runtime.databaseUrl, schema);
 await dropSchema(pool, schema).catch(() => undefined);
 await pool.end();
@@ -35,6 +35,17 @@ for (const u of users) {
 for (const o of demo) {
   await q(`INSERT INTO organizations (org_id, legal_name, country, product_refs, edition, created_by) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (org_id) DO NOTHING`, [o.orgId, o.legalName, o.country, JSON.stringify(o.productRefs ?? {}), o.edition ?? 'CLINIC', o.owner]);
   for (const m of o.members) await q(`INSERT INTO memberships (id, org_id, sub, role_hint, invited_by) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING`, [`demo_mem_${o.orgId}_${m.sub.slice(-4)}`, o.orgId, m.sub, m.role, o.owner]);
+}
+// 4 Dec 2026: one synthetic person in all six Kiorly products (one Passport identity), for the six-product sign-in and switching test (e2e only, not the shared seed)
+const SIX = { sub: 'e2e_six_products', phone: '+201000009006', name: 'Sara Six (synthetic)' };
+await q(`INSERT INTO accounts (sub, phone, phone_verified, name, locale, roles) VALUES ($1,$2,true,$3,'en','[]') ON CONFLICT (sub) DO NOTHING`, [SIX.sub, SIX.phone, SIX.name]);
+for (const [id, name, refs, edition, role] of [
+  ['e2e_six_clinic', 'Six Clinic', { kiorly_clinic_tenant_id: 't_clinic' }, 'CLINIC', 'doctor'], ['e2e_six_nurse', 'Six Nursing', {}, 'NURSE', 'nurse'],
+  ['e2e_six_pharmacy', 'Six Pharmacy', { kiorly_pharmacy_tenant_id: 't_pharmacy' }, 'CLINIC', 'pharmacist'], ['e2e_six_lab', 'Six Lab', { kiorly_lab_tenant_id: 't_lab' }, 'CLINIC', 'lab_technician'],
+  ['e2e_six_radiology', 'Six Imaging', { kiorly_radiology_tenant_id: 't_radiology' }, 'CLINIC', 'radiologist'], ['e2e_six_dental', 'Six Dental', { kiorly_dental_tenant_id: 't_dental' }, 'CLINIC', 'dentist'],
+] as const) {
+  await q(`INSERT INTO organizations (org_id, legal_name, country, product_refs, edition, created_by) VALUES ($1,$2,'EG',$3,$4,$5) ON CONFLICT (org_id) DO NOTHING`, [id, name, JSON.stringify(refs), edition, SIX.sub]);
+  await q(`INSERT INTO memberships (id, org_id, sub, role_hint, invited_by) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING`, [`mem_${id}`, id, SIX.sub, role, SIX.sub]);
 }
 console.log(`[e2e] Passport dev IdP for Kiorly Home on ${issuer} (schema ${schema})`);
 const stop = async () => { try { await dropSchema(idp.pool, schema); } catch { /* ignore */ } await idp.close(); process.exit(0); };

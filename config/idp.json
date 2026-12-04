@@ -95,13 +95,22 @@
   },
   "orgs": {
     "$comment": "KA-09. Membership = hint only; products decide permissions. No clinical data in orgs, memberships or claims (ADR-013).",
-    "roleHints": ["owner", "admin", "finance", "doctor", "physiotherapist", "nurse", "dispatcher", "assistant", "front_desk", "receptionist", "pharmacist", "lab_technician", "staff"],
-    "roleHintsNote": "KX-04 Rev 2.3 KA09: owner, admin, finance, doctor, physiotherapist, nurse, dispatcher, assistant, front_desk. receptionist/pharmacist/lab_technician/staff are kept for existing memberships and Pharmacy/Lab. Strings only: profession, licence and scope of practice stay in Kiorly (ADR-029); a nursing agency owner/admin is owner/admin of an org whose edition is NURSE.",
+    "roleHints": ["owner", "admin", "finance", "doctor", "physiotherapist", "nurse", "dispatcher", "assistant", "front_desk", "receptionist", "pharmacist", "lab_technician", "staff", "radiologist", "technologist", "dentist", "hygienist"],
+    "roleHintsNote": "4 Dec 2026: radiologist and technologist (Radiology), dentist and hygienist (Dental) added; reception is front_desk, admin and assistant are shared. KX-04 Rev 2.3 KA09: owner, admin, finance, doctor, physiotherapist, nurse, dispatcher, assistant, front_desk. receptionist/pharmacist/lab_technician/staff are kept for existing memberships and Pharmacy/Lab. Strings only: profession, licence and scope of practice stay in Kiorly (ADR-029); a nursing agency owner/admin is owner/admin of an org whose edition is NURSE.",
     "editions": ["CLINIC", "NURSE"],
     "defaultEdition": "CLINIC",
     "editionsNote": "KA-14: edition (CLINIC|NURSE) is a DISPLAY HINT on the organisation (KX-04 section 03, ADR-031). One subject may hold memberships in orgs of different editions (solo nurse + agency). The token kx_orgs carries org_id + role_hint only; the product shows the edition.",
     "invitationTtlDays": 7,
-    "productRefKeys": ["kiorly_clinic_tenant_id", "kiorly_pharmacy_tenant_id", "kiorly_lab_tenant_id"]
+    "productRefKeys": ["kiorly_clinic_tenant_id", "kiorly_pharmacy_tenant_id", "kiorly_lab_tenant_id", "kiorly_radiology_tenant_id", "kiorly_dental_tenant_id"],
+    "productRoleHints": {
+      "$comment": "4 Dec 2026: the role hints each product offers when its organisation invites someone (hints only; each product's own staff links decide access, ADR-013).",
+      "clinic": ["owner", "admin", "finance", "doctor", "physiotherapist", "nurse", "assistant", "front_desk"],
+      "nurse": ["owner", "admin", "finance", "nurse", "dispatcher", "front_desk"],
+      "pharmacy": ["owner", "admin", "finance", "pharmacist", "assistant", "front_desk"],
+      "lab": ["owner", "admin", "finance", "lab_technician", "front_desk"],
+      "radiology": ["owner", "admin", "finance", "radiologist", "technologist", "front_desk"],
+      "dental": ["owner", "admin", "finance", "dentist", "hygienist", "assistant", "front_desk"]
+    }
   },
   "federation": {
     "$comment": "KA-11 dev: a second fake upstream IdP (apps/dev-idp/src/fake-upstream.ts). Production uses enterprise SAML/OIDC federation in the managed IdP (phase 4).",
@@ -308,7 +317,7 @@
       "$comment": "4 Dec 2026. Staff web at <Radiology API>/app/, OIDC authorization code + PKCE (S256), public client, same pattern as kiorly-lab-web: the browser only redirects; the Radiology API redeems the code server-side (POST /v1/auth/passport), verifies the ID token (audience = this client, nonce) and grants access only through the centre's staff links (invite by phone and role). Session is the product's own 1 h token. No back-channel logout yet (sessions end within 1 h of revoke). Hosted test and production hostnames are not decided: TODO_NEEDS_HUMAN (Docs/NEEDS_HUMAN.md). The API reads RM_PASSPORT_ISSUER (+ RM_PASSPORT_WEB_CLIENT_ID if renamed).",
       "type": "public",
       "grantTypes": ["authorization_code"],
-      "scopes": ["openid", "profile", "phone"],
+      "scopes": ["openid", "profile", "phone", "kx_org"],
       "pkce": "S256",
       "environments": {
         "local": { "redirectUris": ["http://localhost:4600/app/", "http://127.0.0.1:4600/app/"], "postLogoutRedirectUris": ["http://localhost:4600/app/", "http://127.0.0.1:4600/app/"] },
@@ -322,7 +331,7 @@
       "$comment": "4 Dec 2026. Staff web at <Dental API>/app/, OIDC authorization code + PKCE (S256), public client, same pattern as kiorly-radiology-web: the Dental API redeems the code server-side (POST /v1/auth/passport), verifies the ID token and grants access only through the practice's staff links. Hosted test and production hostnames are not decided: TODO_NEEDS_HUMAN. The API reads KD_PASSPORT_ISSUER (+ KD_PASSPORT_WEB_CLIENT_ID if renamed).",
       "type": "public",
       "grantTypes": ["authorization_code"],
-      "scopes": ["openid", "profile", "phone"],
+      "scopes": ["openid", "profile", "phone", "kx_org"],
       "pkce": "S256",
       "environments": {
         "local": { "redirectUris": ["http://localhost:4700/app/", "http://127.0.0.1:4700/app/"], "postLogoutRedirectUris": ["http://localhost:4700/app/", "http://127.0.0.1:4700/app/"] },
@@ -364,12 +373,14 @@
     }
   ],
   "workspaces": {
-    "$comment": "ADR-038 / GET /api/workspaces. Product URLs are NOT here: they come from config/domains.json per environment (override KX_WORKSPACE_URL_<PRODUCT|NURSE>). Nurse is an EDITION of Clinic (ADR-031): same app, edition NURSE, host nurse.<domain>. Source today: Passport organisation memberships (product from product_refs, default clinic); the Passport-to-staff links in the product APIs become the authoritative source (seam documented in KX-08).",
+    "$comment": "ADR-038 / GET /api/workspaces. Product URLs are NOT here: they come from config/domains.json per environment (override KX_WORKSPACE_URL_<PRODUCT|NURSE>). Nurse is an EDITION of Clinic (ADR-031): same app, edition NURSE, host nurse.<domain>. Source today: Passport organisation memberships (product from product_refs, default clinic); the Passport-to-staff links in the product APIs become the authoritative source (seam documented in KX-08). 4 Dec 2026: Kiorly Radiology and Kiorly Dental are first-class products (staff web at <origin>/app/); a product with no URL for the environment (domains.json or KX_WORKSPACE_URL_<PRODUCT>) is not offered rather than guessed.",
     "defaultProduct": "clinic",
     "products": {
       "clinic": { "refKey": "kiorly_clinic_tenant_id" },
       "pharmacy": { "refKey": "kiorly_pharmacy_tenant_id" },
-      "lab": { "refKey": "kiorly_lab_tenant_id" }
+      "lab": { "refKey": "kiorly_lab_tenant_id" },
+      "radiology": { "refKey": "kiorly_radiology_tenant_id", "path": "/app/" },
+      "dental": { "refKey": "kiorly_dental_tenant_id", "path": "/app/" }
     }
   },
   "flags": { "account.passkeys": true, "account.provider_sso": true, "account.otp_via_hub": false }

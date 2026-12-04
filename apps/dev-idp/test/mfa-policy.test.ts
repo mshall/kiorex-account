@@ -104,7 +104,7 @@ describe('MFA policy: optional by default, mandatory when ops turn it on (maker-
     const pub = await fetch(`${h.issuer}/.well-known/kiorex-mfa-policy`); // unauthenticated, no person or organisation in it
     expect(pub.status).toBe(200);
     expect(await pub.json()).toMatchObject({ enabled: false, types: { pharmacy: { mandatory: [], partial: [] }, lab: { mandatory: [], partial: [] } } });
-    expect(cur.json.options.org_types).toEqual(['clinic', 'nurse', 'pharmacy', 'lab']);
+    expect(cur.json.options.org_types).toEqual(['clinic', 'nurse', 'pharmacy', 'lab', 'radiology', 'dental']);
     expect(cur.json.options.roles).toEqual(expect.arrayContaining(['owner', 'pharmacist', 'branch_manager']));
   });
 
@@ -233,5 +233,17 @@ describe('MFA policy: optional by default, mandatory when ops turn it on (maker-
     const skip = await s3.a.b.req(`${h.issuer}/interaction/${s3.uid}/totp/skip`, { method: 'POST', form: {} });
     expect(skip.status).toBe(403);
     void seedOps;
+  });
+});
+
+describe('org types for Radiology and Dental (4 Dec 2026)', () => {
+  it('an organisation is radiology or dental by its product ref, so the MFA and step-up policy can target their clinical staff like Lab and Clinic', () => {
+    expect(orgTypesOf({ edition: 'CLINIC', product_refs: { kiorly_radiology_tenant_id: 'r1' } })).toEqual(['radiology']);
+    expect(orgTypesOf({ edition: 'CLINIC', product_refs: { kiorly_dental_tenant_id: 'd1' } })).toEqual(['dental']);
+    expect(orgTypesOf({ edition: 'CLINIC', product_refs: { kiorly_clinic_tenant_id: 'c1', kiorly_dental_tenant_id: 'd1' } }).sort()).toEqual(['clinic', 'dental']);
+    const policy = { enabled: true, rules: [{ scope: 'org_type' as const, value: 'radiology', roles: ['radiologist'] }, { scope: 'org_type' as const, value: 'dental', roles: ['dentist'] }] };
+    expect(matchPolicy(policy, [], [{ org_id: 'o', role_hint: 'radiologist', types: ['radiology'] }])).toBeTruthy();
+    expect(matchPolicy(policy, [], [{ org_id: 'o', role_hint: 'dentist', types: ['dental'] }])).toBeTruthy();
+    expect(matchPolicy(policy, [], [{ org_id: 'o', role_hint: 'front_desk', types: ['dental'] }])).toBeFalsy();
   });
 });

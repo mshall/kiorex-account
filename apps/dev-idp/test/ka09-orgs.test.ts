@@ -45,14 +45,14 @@ describe('KA-09 organisations and memberships', () => {
     // login again so a fresh token reflects the membership
     const fresh = await login(h, { phone: o.phone, scope: ORG_SCOPE });
     const c = decodeJwt(fresh.tokens.access_token);
-    expect(c.kx_orgs).toEqual([{ org_id: org, role_hint: 'owner' }]);
+    expect(c.kx_orgs).toEqual([{ org_id: org, role_hint: 'owner', products: ['clinic'] }]);
     const noScope = await login(h, { phone: o.phone, scope: 'openid profile phone kx offline_access' });
     expect(decodeJwt(noScope.tokens.access_token).kx_orgs).toBeUndefined();
     // ADR-013: only allow-listed claims, no clinical data
     const standard = new Set(['iss', 'aud', 'exp', 'iat', 'jti', 'client_id', 'scope', 'sub', 'sid', 'auth_time', 'amr', 'acr']);
     const allowed = new Set([...standard, ...cfg.accessTokenClaims]);
     for (const k of Object.keys(c)) { expect(allowed.has(k), `unexpected claim ${k}`).toBe(true); expect(cfg.forbiddenClaims).not.toContain(k); }
-    expect(Object.keys((c.kx_orgs as object[])[0]).sort()).toEqual(['org_id', 'role_hint']);
+    expect(Object.keys((c.kx_orgs as object[])[0]).sort()).toEqual(['org_id', 'products', 'role_hint']); // products = the organisation's Kiorly product types (no clinical data)
     // a user without memberships gets an empty list, not an error
     const lone = await user();
     expect(decodeJwt(lone.tokens.access_token).kx_orgs).toEqual([]);
@@ -81,7 +81,7 @@ describe('KA-09 organisations and memberships', () => {
     expect(again.status).toBe(410);
     expect(again.json.error).toBe('invitation_used');
     const fresh = await login(h, { phone: doc.phone, scope: ORG_SCOPE });
-    expect(decodeJwt(fresh.tokens.access_token).kx_orgs).toEqual([{ org_id: org, role_hint: 'doctor' }]);
+    expect(decodeJwt(fresh.tokens.access_token).kx_orgs).toEqual([{ org_id: org, role_hint: 'doctor', products: ['clinic'] }]);
   });
 
   it('invitation accept is atomic: concurrent accepts create exactly one membership', async () => {
@@ -147,7 +147,7 @@ describe('KA-09 organisations and memberships', () => {
     await call(h, doc.token, 'POST', '/api/invitations/accept', { token: (await invite(owner, org, doc, 'doctor')).token });
     expect((await call(h, owner.token, 'PATCH', `/api/orgs/${org}/members/${doc.sub}`, { role_hint: 'finance' })).status).toBe(200);
     expect((await call(h, owner.token, 'PATCH', `/api/orgs/${org}/members/${doc.sub}`, { role_hint: 'wizard' })).json.error).toBe('invalid_role_hint');
-    expect(decodeJwt((await login(h, { phone: doc.phone, scope: ORG_SCOPE })).tokens.access_token).kx_orgs).toEqual([{ org_id: org, role_hint: 'finance' }]);
+    expect(decodeJwt((await login(h, { phone: doc.phone, scope: ORG_SCOPE })).tokens.access_token).kx_orgs).toEqual([{ org_id: org, role_hint: 'finance', products: ['clinic'] }]);
 
     expect((await call(h, owner.token, 'DELETE', `/api/orgs/${org}/members/${owner.sub}`)).json.error).toBe('last_owner');
     expect((await call(h, owner.token, 'DELETE', `/api/orgs/${org}/members/${doc.sub}`)).status).toBe(200);

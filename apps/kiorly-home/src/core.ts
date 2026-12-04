@@ -1,22 +1,26 @@
 /**
  * Kiorly Home decision logic (ADR-038). Pure functions: no DOM, no network, easy to unit test.
- * A "card" is what the person sees: Clinic, Nurse (an EDITION of Clinic), Pharmacy, Lab. Organisations inside a product keep the
+ * A "card" is what the person sees: Clinic, Nurse (an EDITION of Clinic), Pharmacy, Lab, Radiology, Dental (4 Dec 2026). Organisations inside a product keep the
  * product's own organisation picker, so Home never lists them as separate choices.
  */
-export type CardKey = 'clinic' | 'nurse' | 'pharmacy' | 'lab';
-export const CARD_KEYS: CardKey[] = ['clinic', 'nurse', 'pharmacy', 'lab'];
+export type CardKey = 'clinic' | 'nurse' | 'pharmacy' | 'lab' | 'radiology' | 'dental';
+export const CARD_KEYS: CardKey[] = ['clinic', 'nurse', 'pharmacy', 'lab', 'radiology', 'dental'];
+type Product = 'clinic' | 'pharmacy' | 'lab' | 'radiology' | 'dental';
 
 export interface ApiWorkspace {
-  id: string; product: 'clinic' | 'pharmacy' | 'lab'; edition: 'CLINIC' | 'NURSE' | null; org_id: string; org_name: string; role: string; product_url: string;
+  id: string; product: Product; edition: 'CLINIC' | 'NURSE' | null; org_id: string; org_name: string; role: string; product_url: string;
 }
 export interface Card { key: CardKey; url: string; orgs: Array<{ id: string; name: string; role: string }> }
 
 /** Per product static facts: accent token, lockup file, sign-up path of the product's existing sign-up. */
-export const PRODUCTS: Record<CardKey, { product: 'clinic' | 'pharmacy' | 'lab'; edition: 'NURSE' | null; signupPath: string; lockup: string; accent: string }> = {
+/** `passportOnly`: the product has no password sign-in (Radiology, Dental sign staff in through Kiorex Passport only). */
+export const PRODUCTS: Record<CardKey, { product: Product; edition: 'NURSE' | null; signupPath: string; lockup: string; accent: string; passportOnly?: boolean }> = {
   clinic: { product: 'clinic', edition: null, signupPath: '/signup', lockup: 'clinic-lockup', accent: '#0D9488' },
   nurse: { product: 'clinic', edition: 'NURSE', signupPath: '/signup?edition=nurse', lockup: 'nurse-lockup', accent: '#E11D48' },
   pharmacy: { product: 'pharmacy', edition: null, signupPath: '/signup', lockup: 'pharmacy-lockup', accent: '#16A34A' },
   lab: { product: 'lab', edition: null, signupPath: '/onboarding', lockup: 'lab-lockup', accent: '#7C3AED' },
+  radiology: { product: 'radiology', edition: null, signupPath: '/app/', lockup: 'radiology-lockup', accent: '#2563EB', passportOnly: true },
+  dental: { product: 'dental', edition: null, signupPath: '/app/', lockup: 'dental-lockup', accent: '#0891B2', passportOnly: true },
 };
 
 export const cardKeyOf = (w: Pick<ApiWorkspace, 'product' | 'edition'>): CardKey => (w.product === 'clinic' && w.edition === 'NURSE' ? 'nurse' : w.product);
@@ -93,7 +97,8 @@ export function productEntryUrl(card: Pick<Card, 'key' | 'url'>): string {
   const q = new URLSearchParams({ sso: 'passport', from: 'kiorly-home' });
   const ed = PRODUCTS[card.key].edition;
   if (ed) q.set('edition', ed);
-  return `${card.url}/login?${q}`;
+  // Radiology and Dental are one-page staff apps at <origin>/app/ that sign in with Passport only: their page starts Passport itself on ?sso=passport
+  return PRODUCTS[card.key].passportOnly ? `${card.url}/?${q}` : `${card.url}/login?${q}`;
 }
 export const signupUrl = (key: CardKey, baseUrl: string): string => `${baseUrl.replace(/\/+$/, '')}${PRODUCTS[key].signupPath}`;
 

@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { ORG_TYPES } from './mfa-policy.js';
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server';
 import type { Account } from './accounts.js';
 import { identityClaims } from './accounts.js';
@@ -107,7 +108,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     return ok(200, {
       passkeys_enabled: d.passkeysEnabled,
       guardian: { age_of_majority: g.ageOfMajority, default_market: g.defaultMarket, evidence_types: g.evidenceTypes, relationships: ['parent', 'legal_guardian', 'grandparent', 'other_relative'], act_scopes: g.actScopes, max_dependants: g.maxDependantsPerGuardian, act_as_ttl_seconds: g.scopedTokenSeconds },
-      orgs: { role_hints: d.cfg.orgs.roleHints, editions: d.cfg.orgs.editions, default_edition: d.cfg.orgs.defaultEdition, invitation_ttl_days: d.cfg.orgs.invitationTtlDays },
+      orgs: { role_hints: d.cfg.orgs.roleHints, product_role_hints: d.cfg.orgs.productRoleHints ?? {}, product_ref_keys: d.cfg.orgs.productRefKeys, editions: d.cfg.orgs.editions, default_edition: d.cfg.orgs.defaultEdition, invitation_ttl_days: d.cfg.orgs.invitationTtlDays },
       step_up: { freshness_seconds: su.freshnessSeconds, sensitive_actions: su.sensitiveActions, acr_mfa: su.acr.mfa },
       mfa_required_roles: d.cfg.mfaPolicy.requiredForRoles,
       mfa_policy_enabled: (await svc.mfaPolicy.current()).policy.enabled,
@@ -187,7 +188,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
         impact: await mp.impact(cur.policy),
         pending: await Promise.all(changes.filter((c) => c.status === 'pending').map(async (c) => ({ ...c, impact: await mp.impact(c.policy) }))),
         changes: changes.filter((c) => c.status !== 'pending'),
-        options: { roles: mp.assignableRoles(), org_types: ['clinic', 'nurse', 'pharmacy', 'lab'], orgs: await mp.orgOptions(), baseline_roles: cfgm.requiredForRoles },
+        options: { roles: mp.assignableRoles(), org_types: [...ORG_TYPES], product_role_hints: d.cfg.orgs.productRoleHints ?? {}, orgs: await mp.orgOptions(), baseline_roles: cfgm.requiredForRoles },
         me: { sub: actor.sub, can_apply_directly: actor.roles.includes('super_admin') },
       });
     }

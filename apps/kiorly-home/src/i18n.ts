@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 export type Lang = 'ar' | 'en';
 const en = {
   appName: 'Kiorly', skip: 'Skip to content', language: 'العربية', theme: 'Theme', themeLight: 'Light', themeDark: 'Dark', themeAuto: 'System',
-  tagline: 'One sign-in for Clinic, Nurse, Pharmacy and Lab', langToggle: 'Language',
+  tagline: 'One sign-in for every Kiorly workplace', langToggle: 'Language',
   signInTitle: 'Sign in', signInLede: 'Choose your workplace product', switchNote: 'Switching workspace: choose the product you want to open.',
   nurseHint: 'Nurses, aides and dispatchers sign in with their Kiorly Clinic account; you land on today\'s home visits.',
   method: 'Sign-in method', methodPassport: 'Kiorex Passport', methodPassword: 'Password',
@@ -17,16 +17,17 @@ const en = {
   editionOf: 'Edition of Kiorly Clinic',
   opening: (p: string) => `Opening ${p}...`, openingFallback: 'Nothing happened?', openNow: 'Open now',
   signedInAs: (n: string) => `Signed in as ${n}`, signOut: 'Sign out', signingOut: 'Signing you out...',
-  product: { clinic: 'Kiorly Clinic by Kiorex', nurse: 'Kiorly Nurse by Kiorex', pharmacy: 'Kiorly Pharmacy by Kiorex', lab: 'Kiorly Lab by Kiorex' },
-  short: { clinic: 'Kiorly Clinic', nurse: 'Kiorly Nurse', pharmacy: 'Kiorly Pharmacy', lab: 'Kiorly Lab' },
-  tile: { clinic: 'Clinic', nurse: 'Nurse', pharmacy: 'Pharmacy', lab: 'Lab' },
+  product: { clinic: 'Kiorly Clinic by Kiorex', nurse: 'Kiorly Nurse by Kiorex', pharmacy: 'Kiorly Pharmacy by Kiorex', lab: 'Kiorly Lab by Kiorex', radiology: 'Kiorly Radiology by Kiorex', dental: 'Kiorly Dental by Kiorex' },
+  short: { clinic: 'Kiorly Clinic', nurse: 'Kiorly Nurse', pharmacy: 'Kiorly Pharmacy', lab: 'Kiorly Lab', radiology: 'Kiorly Radiology', dental: 'Kiorly Dental' },
+  tile: { clinic: 'Clinic', nurse: 'Nurse', pharmacy: 'Pharmacy', lab: 'Lab', radiology: 'Radiology', dental: 'Dental' },
+  passportOnlyHint: 'This product signs you in with Kiorex Passport.',
   paneHeadline: 'One sign-in for your whole workplace', paneSub: 'Open the product your team works in, with a single secure account.',
-  hl: { clinic: 'Appointments, records and billing', nurse: 'Home visits and field care', pharmacy: 'Dispensing, stock and sales', lab: 'Orders, results and reports' },
+  hl: { clinic: 'Appointments, records and billing', nurse: 'Home visits and field care', pharmacy: 'Dispensing, stock and sales', lab: 'Orders, results and reports', radiology: 'Bookings, imaging and reports', dental: 'Charts, treatment plans and billing' },
   paneTrust: 'Secure sign-in with Kiorex Passport', byKiorex: 'by Kiorex',
 };
 const ar: typeof en = {
   appName: 'كيورلي', skip: 'تخطي إلى المحتوى', language: 'English', theme: 'المظهر', themeLight: 'فاتح', themeDark: 'داكن', themeAuto: 'النظام',
-  tagline: 'تسجيل دخول واحد للعيادة والتمريض والصيدلية والمعمل', langToggle: 'اللغة',
+  tagline: 'تسجيل دخول واحد لكل أماكن العمل على كيورلي', langToggle: 'اللغة',
   signInTitle: 'تسجيل الدخول', signInLede: 'اختر منتج مكان عملك', switchNote: 'تبديل مساحة العمل: اختر المنتج الذي تريد فتحه.',
   nurseHint: 'يسجّل الممرضون والمساعدون والمنسّقون الدخول بحساب كيورلي كلينك، وتصل مباشرةً إلى زيارات اليوم المنزلية.',
   method: 'طريقة الدخول', methodPassport: 'كيوريكس باسبورت', methodPassword: 'كلمة المرور',
@@ -40,11 +41,12 @@ const ar: typeof en = {
   editionOf: 'نسخة من كيورلي للعيادات',
   opening: (p: string) => `جارٍ فتح ${p}...`, openingFallback: 'لم يحدث شيء؟', openNow: 'افتح الآن',
   signedInAs: (n: string) => `مسجّل الدخول باسم ${n}`, signOut: 'تسجيل الخروج', signingOut: 'جارٍ تسجيل خروجك...',
-  product: { clinic: 'كيورلي للعيادات من كيوريكس', nurse: 'كيورلي للتمريض من كيوريكس', pharmacy: 'كيورلي للصيدليات من كيوريكس', lab: 'كيورلي لاب من كيوريكس' },
-  short: { clinic: 'كيورلي للعيادات', nurse: 'كيورلي للتمريض', pharmacy: 'كيورلي للصيدليات', lab: 'كيورلي لاب' },
-  tile: { clinic: 'العيادة', nurse: 'التمريض', pharmacy: 'الصيدلية', lab: 'المعمل' },
+  product: { clinic: 'كيورلي للعيادات من كيوريكس', nurse: 'كيورلي للتمريض من كيوريكس', pharmacy: 'كيورلي للصيدليات من كيوريكس', lab: 'كيورلي لاب من كيوريكس', radiology: 'كيورلي للأشعة من كيوريكس', dental: 'كيورلي لطب الأسنان من كيوريكس' },
+  short: { clinic: 'كيورلي للعيادات', nurse: 'كيورلي للتمريض', pharmacy: 'كيورلي للصيدليات', lab: 'كيورلي لاب', radiology: 'كيورلي للأشعة', dental: 'كيورلي لطب الأسنان' },
+  tile: { clinic: 'العيادة', nurse: 'التمريض', pharmacy: 'الصيدلية', lab: 'المعمل', radiology: 'الأشعة', dental: 'الأسنان' },
+  passportOnlyHint: 'يسجّل هذا المنتج دخولك عبر كيوريكس باسبورت.',
   paneHeadline: 'تسجيل دخول واحد لكل مكان عملك', paneSub: 'افتح المنتج الذي يعمل به فريقك بحساب واحد آمن.',
-  hl: { clinic: 'المواعيد والملفات والفواتير', nurse: 'الزيارات المنزلية والرعاية الميدانية', pharmacy: 'الصرف والمخزون والمبيعات', lab: 'الطلبات والنتائج والتقارير' },
+  hl: { clinic: 'المواعيد والملفات والفواتير', nurse: 'الزيارات المنزلية والرعاية الميدانية', pharmacy: 'الصرف والمخزون والمبيعات', lab: 'الطلبات والنتائج والتقارير', radiology: 'الحجوزات والتصوير والتقارير', dental: 'المخططات وخطط العلاج والفواتير' },
   paneTrust: 'تسجيل دخول آمن عبر كيوريكس باسبورت', byKiorex: 'من كيوريكس',
 };
 export const DICT = { en, ar };

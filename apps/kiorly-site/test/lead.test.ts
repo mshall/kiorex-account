@@ -62,11 +62,11 @@ describe('payload', () => {
 });
 
 describe('embedded form defaults', () => {
-  it('cover every provider type with its fields, Egypt with 27 governorates, the six modules, and ask for no price or fee', () => {
-    expect(cfg.providerTypes.map((t) => t.key)).toEqual(['CLINIC', 'INDEPENDENT_DOCTOR', 'CHAIN', 'HOSPITAL', 'NURSE', 'PHYSICIAN', 'LAB', 'PHARMACY', 'OTHER']);
+  it('cover every provider type with its fields, Egypt with 27 governorates, the eight modules (Radiology and Dental since 4 Dec 2026), and ask for no price or fee', () => {
+    expect(cfg.providerTypes.map((t) => t.key)).toEqual(['CLINIC', 'INDEPENDENT_DOCTOR', 'CHAIN', 'HOSPITAL', 'NURSE', 'PHYSICIAN', 'LAB', 'PHARMACY', 'RADIOLOGY_CENTRE', 'DENTAL_PRACTICE', 'OTHER']);
     for (const t of cfg.providerTypes) { expect(cfg.typeFields[t.key], t.key).toBeTruthy(); expect(t.ar.length).toBeGreaterThan(1); expect(t.en.length).toBeGreaterThan(1); }
     expect(cfg.markets).toHaveLength(1); expect(cfg.markets[0]).toMatchObject({ key: 'EG', dialCode: '+20' }); expect(cfg.markets[0]!.governorates).toHaveLength(27);
-    expect(cfg.modules.map((m) => m.key)).toEqual(['CLINIC', 'PHARMACY', 'LAB', 'NURSE', 'STAFF_APP', 'ENTERPRISE']);
+    expect(cfg.modules.map((m) => m.key)).toEqual(['CLINIC', 'PHARMACY', 'LAB', 'NURSE', 'RADIOLOGY', 'DENTAL', 'STAFF_APP', 'ENTERPRISE']);
     expect(JSON.stringify(cfg)).not.toMatch(/\b(price|pricing|egp|usd|fee|tariff)\b/i);
     expect(cfg.typeFields.CHAIN!.minBranches).toBe(2);
   });

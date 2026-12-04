@@ -9,6 +9,35 @@ const SCOPE = 'openid profile phone kx kx_org';
 beforeAll(async () => { h = await startHarness(); });
 afterAll(async () => { await h.stop(); });
 
+describe('Radiology and Dental are first-class products (4 Dec 2026)', () => {
+  it('workspaces for a radiology centre and a dental practice open their staff web at /app/; one person sees all six products under one identity', () => {
+    const rows = [
+      { org_id: 'o_r', legal_name: 'Delta Imaging', edition: 'CLINIC', product_refs: { kiorly_radiology_tenant_id: 'rad_1' }, role_hint: 'radiologist' },
+      { org_id: 'o_d', legal_name: 'Nile Dental', edition: 'CLINIC', product_refs: { kiorly_dental_tenant_id: 'den_1' }, role_hint: 'dentist' },
+      { org_id: 'o_c', legal_name: 'Nile Clinic', edition: 'CLINIC', product_refs: { kiorly_clinic_tenant_id: 'c1' }, role_hint: 'doctor' },
+      { org_id: 'o_n', legal_name: 'Home Nursing', edition: 'NURSE', product_refs: {}, role_hint: 'nurse' },
+      { org_id: 'o_p', legal_name: 'Delta Pharmacy', edition: 'CLINIC', product_refs: { kiorly_pharmacy_tenant_id: 'p1' }, role_hint: 'pharmacist' },
+      { org_id: 'o_l', legal_name: 'Cairo Lab', edition: 'CLINIC', product_refs: { kiorly_lab_tenant_id: 'l1' }, role_hint: 'lab_technician' },
+    ];
+    const ws = deriveWorkspaces(rows as never, cfg, {} as NodeJS.ProcessEnv, 'local');
+    expect(ws.map((w) => `${w.product}:${w.edition ?? '-'}`)).toEqual(['radiology:-', 'dental:-', 'clinic:CLINIC', 'clinic:NURSE', 'pharmacy:-', 'lab:-']);
+    expect(ws.find((w) => w.product === 'radiology')).toMatchObject({ product_url: 'http://localhost:4600/app', product_ref: 'rad_1', role: 'radiologist' });
+    expect(ws.find((w) => w.product === 'dental')).toMatchObject({ product_url: 'http://localhost:4700/app', product_ref: 'den_1', role: 'dentist' });
+  });
+  it('where the environment has no Radiology or Dental web app yet (hosted hostnames undecided), the workspace is not offered, never guessed; an explicit URL turns it on', () => {
+    const rows = [{ org_id: 'o_r', legal_name: 'Delta Imaging', edition: 'CLINIC', product_refs: { kiorly_radiology_tenant_id: 'rad_1' }, role_hint: 'radiologist' }];
+    expect(deriveWorkspaces(rows, cfg, {} as NodeJS.ProcessEnv, 'staging')).toEqual([]);
+    expect(deriveWorkspaces(rows, cfg, { KX_WORKSPACE_URL_RADIOLOGY: 'https://radiology.example/app/' } as NodeJS.ProcessEnv, 'staging')[0]!.product_url).toBe('https://radiology.example/app');
+  });
+  it('role hints per product include the radiology and dental roles; both web clients ask for the kx_org scope', () => {
+    const prh = cfg.orgs.productRoleHints as Record<string, string[]>;
+    expect(prh.radiology).toEqual(expect.arrayContaining(['radiologist', 'technologist', 'front_desk', 'admin']));
+    expect(prh.dental).toEqual(expect.arrayContaining(['dentist', 'hygienist', 'assistant', 'front_desk', 'admin']));
+    for (const r of [...prh.radiology!, ...prh.dental!]) expect(cfg.orgs.roleHints).toContain(r);
+    expect(cfg.orgs.productRefKeys).toEqual(expect.arrayContaining(['kiorly_radiology_tenant_id', 'kiorly_dental_tenant_id']));
+  });
+});
+
 describe('ADR-038 GET /api/workspaces', () => {
   it('requires a bearer token', async () => {
     const r = await fetch(`${h.issuer}/api/workspaces`);

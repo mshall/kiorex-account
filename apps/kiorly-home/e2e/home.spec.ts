@@ -57,19 +57,19 @@ async function passportSignIn(page: Page, phone: string, path = '/signin') {
 }
 
 test.describe('layout parity with the Kiorly mobile sign-in', () => {
-  test('header (lockup, AR/EN toggle, tagline), card, four tiles in the mobile order, Passport preselected and primary', async ({ page }) => {
+  test('header (lockup, AR/EN toggle, tagline), card, six tiles in the mobile order (Radiology and Dental since 4 Dec 2026), Passport preselected and primary', async ({ page }) => {
     const calls: string[] = [];
     page.on('request', (r) => calls.push(r.url()));
     await page.goto('/signin');
     await expect(page.getByTestId('brand-lockup')).toHaveAttribute('aria-label', 'Kiorly');
     await expect(page.getByTestId('brand-lockup').locator('img').first()).toHaveAttribute('src', /kiorly-lockup\.svg/); // Indigo + Periwinkle Kiorly lockup
     await expect(page.getByTestId('lang-menu')).toBeVisible(); await expect(page.getByTestId('lang-menu')).toHaveAttribute('aria-label', 'Language: EN · English'); await expect(page.getByTestId('lang-ar')).toHaveCount(0); // ONE control, options only in the menu
-    await expect(page.getByTestId('brand-tagline')).toHaveText('One sign-in for Clinic, Nurse, Pharmacy and Lab'); // shown on phone and tablet
+    await expect(page.getByTestId('brand-tagline')).toHaveText('One sign-in for every Kiorly workplace'); // shown on phone and tablet
     await expect(page.getByTestId('brand-pane').getByRole('heading', { level: 2 })).toHaveText('One sign-in for your whole workplace'); // desktop split panel (1280 default viewport)
     await expect(page.getByTestId('brand-pane')).toContainText('Secure sign-in with Kiorex Passport');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
     await expect(page.getByText('Choose your workplace product')).toBeVisible();
-    await expect(page.locator('[data-tile]')).toHaveText(['Clinic', 'Nurse', 'Pharmacy', 'Lab']);
+    await expect(page.locator('[data-tile]')).toHaveText(['Clinic', 'Nurse', 'Pharmacy', 'Lab', 'Radiology', 'Dental']);
     await expect(tile(page, 'clinic')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('signin-method-passport')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('signin-method-password')).toHaveText('Password');
@@ -260,8 +260,8 @@ test.describe('Arabic, theme, accessibility, responsive', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('تسجيل الدخول');
     await expect(page.getByTestId('brand-pane').getByRole('heading', { level: 2 })).toHaveText('تسجيل دخول واحد لكل مكان عملك');
-    await expect(page.getByTestId('brand-tagline')).toHaveText('تسجيل دخول واحد للعيادة والتمريض والصيدلية والمعمل');
-    await expect(page.locator('[data-tile]')).toHaveText(['العيادة', 'التمريض', 'الصيدلية', 'المعمل']);
+    await expect(page.getByTestId('brand-tagline')).toHaveText('تسجيل دخول واحد لكل أماكن العمل على كيورلي');
+    await expect(page.locator('[data-tile]')).toHaveText(['العيادة', 'التمريض', 'الصيدلية', 'المعمل', 'الأشعة', 'الأسنان']);
     await expect(page.getByTestId('signin-passport')).toHaveText('الدخول عبر كيوريكس باسبورت');
     await page.reload(); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); // remembered
   });
@@ -284,7 +284,7 @@ test.describe('Arabic, theme, accessibility, responsive', () => {
 
   test.describe('phone width 360px', () => {
     test.use({ viewport: { width: 360, height: 740 } });
-    test('no horizontal scroll, tiles in two columns, targets at least 44px', async ({ page }) => {
+    test('no horizontal scroll, tiles in three columns (two rows), targets at least 44px', async ({ page }) => {
       await page.goto('/signin');
       for (const m of ['passport', 'password']) {
         await page.getByTestId(`signin-method-${m}`).click();

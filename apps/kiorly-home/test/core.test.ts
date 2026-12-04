@@ -3,7 +3,21 @@ import { handoffRedirect, initialTile, needsOrg, parseMethod, parseTo, productEn
 import { DICT } from '../src/i18n';
 
 const w = (product: ApiWorkspace['product'], edition: ApiWorkspace['edition'], org: string, role = 'owner'): ApiWorkspace =>
-  ({ id: `${org}:${product}`, product, edition, org_id: org, org_name: org, role, product_url: { clinic: 'http://localhost:5174', pharmacy: 'http://localhost:5192/', lab: 'http://localhost:5193' }[product] });
+  ({ id: `${org}:${product}`, product, edition, org_id: org, org_name: org, role, product_url: ({ clinic: 'http://localhost:5174', pharmacy: 'http://localhost:5192/', lab: 'http://localhost:5193', radiology: 'http://localhost:4600/app', dental: 'http://localhost:4700/app' } as Record<ApiWorkspace['product'], string>)[product] });
+
+describe('Radiology and Dental (4 Dec 2026)', () => {
+  it('are cards of their own, Passport-only, after Lab in the grid; their workspaces group like any product', () => {
+    expect(CARD_KEYS).toEqual(['clinic', 'nurse', 'pharmacy', 'lab', 'radiology', 'dental']);
+    expect(PRODUCTS.radiology).toMatchObject({ product: 'radiology', passportOnly: true }); expect(PRODUCTS.dental).toMatchObject({ product: 'dental', passportOnly: true });
+    const cards = toCards([w('dental', null, 'd1'), w('radiology', null, 'r1'), w('clinic', 'CLINIC', 'c1'), w('dental', null, 'd2')]);
+    expect(cards.map((c) => c.key)).toEqual(['clinic', 'radiology', 'dental']);
+    expect(cards.find((c) => c.key === 'dental')!.orgs.map((o) => o.id)).toEqual(['d1', 'd2']);
+    expect(productEntryUrl({ key: 'radiology', url: 'http://localhost:4600/app' })).toBe('http://localhost:4600/app/?sso=passport&from=kiorly-home');
+    expect(productEntryUrl({ key: 'dental', url: 'http://localhost:4700/app' })).toBe('http://localhost:4700/app/?sso=passport&from=kiorly-home');
+    expect(parseTo('?to=radiology')).toBe('radiology'); expect(parseTo('', '/signin/dental')).toBe('dental');
+    for (const l of ['en', 'ar'] as const) for (const k of ['radiology', 'dental'] as const) { expect(DICT[l].tile[k]).toBeTruthy(); expect(DICT[l].short[k]).toBeTruthy(); expect(DICT[l].hl[k]).toBeTruthy(); }
+  });
+});
 
 describe('toCards', () => {
   it('groups orgs inside a product (the product keeps its own org picker); Nurse is its own card of the Clinic app', () => {
