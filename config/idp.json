@@ -314,7 +314,7 @@
     {
       "clientId": "kiorly-radiology-web",
       "name": "Kiorly Radiology staff web",
-      "$comment": "4 Dec 2026. Staff web at <Radiology API>/app/, OIDC authorization code + PKCE (S256), public client, same pattern as kiorly-lab-web: the browser only redirects; the Radiology API redeems the code server-side (POST /v1/auth/passport), verifies the ID token (audience = this client, nonce) and grants access only through the centre's staff links (invite by phone and role). Session is the product's own 1 h token. No back-channel logout yet (sessions end within 1 h of revoke). Hosted test and production hostnames are not decided: TODO_NEEDS_HUMAN (Docs/NEEDS_HUMAN.md). The API reads RM_PASSPORT_ISSUER (+ RM_PASSPORT_WEB_CLIENT_ID if renamed).",
+      "$comment": "4 Dec 2026. Staff web at <Radiology API>/app/, OIDC authorization code + PKCE (S256), public client, same pattern as kiorly-lab-web: the browser only redirects; the Radiology API redeems the code server-side (POST /v1/auth/passport), verifies the ID token (audience = this client, nonce) and grants access only through the centre's staff links (invite by phone and role). Session is the product's own 1 h token. No back-channel logout yet (sessions end within 1 h of revoke). kx-test redirects come from the workspace service URL registry (oidc_clients, KX_CLIENT_OVERRIDES_JSON via scripts/emit-client-overrides.ts); staging and production hostnames are not decided: TODO_NEEDS_HUMAN (D15). The API reads RM_PASSPORT_ISSUER (+ RM_PASSPORT_WEB_CLIENT_ID if renamed).",
       "type": "public",
       "grantTypes": ["authorization_code"],
       "scopes": ["openid", "profile", "phone", "kx_org"],
@@ -328,7 +328,7 @@
     {
       "clientId": "kiorly-dental-web",
       "name": "Kiorly Dental staff web",
-      "$comment": "4 Dec 2026. Staff web at <Dental API>/app/, OIDC authorization code + PKCE (S256), public client, same pattern as kiorly-radiology-web: the Dental API redeems the code server-side (POST /v1/auth/passport), verifies the ID token and grants access only through the practice's staff links. Hosted test and production hostnames are not decided: TODO_NEEDS_HUMAN. The API reads KD_PASSPORT_ISSUER (+ KD_PASSPORT_WEB_CLIENT_ID if renamed).",
+      "$comment": "4 Dec 2026. Staff web at <Dental API>/app/, OIDC authorization code + PKCE (S256), public client, same pattern as kiorly-radiology-web: the Dental API redeems the code server-side (POST /v1/auth/passport), verifies the ID token and grants access only through the practice's staff links. kx-test redirects come from the workspace service URL registry (oidc_clients, KX_CLIENT_OVERRIDES_JSON via scripts/emit-client-overrides.ts); staging and production hostnames are not decided: TODO_NEEDS_HUMAN (D15). The API reads KD_PASSPORT_ISSUER (+ KD_PASSPORT_WEB_CLIENT_ID if renamed).",
       "type": "public",
       "grantTypes": ["authorization_code"],
       "scopes": ["openid", "profile", "phone", "kx_org"],

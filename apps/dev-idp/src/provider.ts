@@ -112,7 +112,9 @@ export function createProvider(deps: ProviderDeps): Provider {
     findAccount: async (_ctx, id) => {
       const a = await accounts.findBySub(id);
       if (!a) return undefined;
-      return { accountId: a.sub, claims: async () => identityClaims(a) as never };
+      // ID token and userinfo: identity claims, plus the organisation hints (kx_orgs with product types) when scope kx_org was granted, so a product that
+      // verifies only the ID token (Kiorly Radiology and Dental, staff app) sees them too; oidc-provider still filters every claim by the granted scopes
+      return { accountId: a.sub, claims: async (_use: string, scope: string) => ({ ...identityClaims(a), ...(orgClaims && String(scope ?? '').split(' ').includes('kx_org') ? { kx_orgs: await orgClaims(a.sub) } : {}) }) as never };
     },
     extraTokenClaims: async (_ctx, token) => {
       // G-XP-01: a service token says how it was granted; the Radiology partner API (contracts 1.35.0) accepts only client-credentials tokens

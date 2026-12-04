@@ -20,6 +20,7 @@ export type ClientOverrides = Record<string, ClientOverride>;
 export const REGISTRY_TO_PASSPORT_CLIENT: Readonly<Record<string, string | null>> = {
   'kiorex-web': 'kiorex-web', 'kiorex-ops': 'kiorex-ops', 'kiorex-ops-kiorly': 'kiorex-ops', 'kiorex-widget': 'kiorex-widget', 'kiorly-home': 'kiorly-home',
   'kiorly-clinic': 'kiorly-clinic', 'kiorly-clinic-nurse': 'kiorly-clinic', 'kiorly-pharmacy-web': 'kiorly-pharmacy-web', 'kiorly-lab-web': 'kiorly-lab-web',
+  'kiorly-radiology-web': 'kiorly-radiology-web', 'kiorly-dental-web': 'kiorly-dental-web', // 4 Dec 2026 (kx-test only until their hostnames are decided)
   'passport-account': null,
 };
 export const NATIVE_TO_PASSPORT_CLIENT: Readonly<Record<string, string>> = { kiorex: 'kiorex-mobile', kiorly: 'kiorly' };
