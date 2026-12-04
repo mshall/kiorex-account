@@ -106,7 +106,7 @@ describe('Ops MFA policy page', () => {
     const hist = [change({ id: 'H1', status: 'applied', decided_by_name: 'Sara', decided_at: new Date().toISOString(), applied_directly: true })];
     const { container } = renderApp(<OpsMfaPage />, { lang: 'ar', api: fakeApi({ account: async () => ops, opsMfaPolicy: async () => state({ changes: hist, pending: [change()] }) }) });
     expect(await screen.findByText('سياسة التحقق بخطوتين')).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(translate('ar', 'mfa.direct')))).toBeInTheDocument();
+    expect(await screen.findByText(new RegExp(translate('ar', 'mfa.direct')))).toBeInTheDocument(); // the history row renders after the page title: wait for it (was a 1-in-3 race)
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
     expect(await a11yViolations(container)).toEqual([]);
   });
