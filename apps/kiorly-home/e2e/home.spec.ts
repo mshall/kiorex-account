@@ -123,8 +123,10 @@ test.describe('password method = secure handoff (the product API answers with a 
       await page.goto('/signin'); await tile(page, k).click();
       await page.getByTestId('signin-method-password').click();
       await page.getByTestId('signin-email').fill(email);
-      if (k === 'lab') { await expect(page.getByTestId('signin-password')).toHaveCount(0); await page.getByTestId('signin-org').fill(org); }
-      else { await expect(page.getByTestId('signin-org')).toHaveCount(0); await page.getByTestId('signin-password').fill('Demo@12345'); }
+      // Lab has e-mail + password too since 28 Nov 2026 (cebe15b), plus an OPTIONAL organisation slug; the other products show no organisation field
+      if (k === 'lab') await page.getByTestId('signin-org').fill(org);
+      else await expect(page.getByTestId('signin-org')).toHaveCount(0);
+      await page.getByTestId('signin-password').fill('Demo@12345');
       await expect(page.getByTestId('signin-submit')).toHaveText('Sign in');
       await page.getByTestId('signin-submit').click();
       await page.waitForURL(new RegExp(`${WEB[product].replace(/[.:/]/g, '\\$&')}/login`));
@@ -132,7 +134,7 @@ test.describe('password method = secure handoff (the product API answers with a 
       expect(u.origin).toBe(WEB[product]); expect(u.searchParams.get('handoff')).toBe(CODE); expect(u.searchParams.get('from')).toBe('kiorly-home'); expect(u.searchParams.get('edition')).toBe(edition);
       expect(calls).toHaveLength(1);
       expect(calls[0]!.url).toBe(`${API[product]}/api/v1/auth/handoff/login`); expect(calls[0]!.origin).toBe(HOME_ORIGIN);
-      expect(calls[0]!.body).toEqual(k === 'lab' ? { orgSlug: org, email } : { email, password: 'Demo@12345', ...(edition ? { edition } : {}) });
+      expect(calls[0]!.body).toEqual({ email, password: 'Demo@12345', ...(k === 'lab' ? { orgSlug: org } : {}), ...(edition ? { edition } : {}) });
     });
   }
 
@@ -159,7 +161,7 @@ test.describe('password method = secure handoff (the product API answers with a 
     expect(u.searchParams.get('reason')).toBe('mfa'); expect(u.searchParams.get('handoff')).toBeNull(); expect(u.searchParams.get('from')).toBe('kiorly-home');
   });
 
-  test('wrong password shows an inline error and keeps the form; Lab says organisation or e-mail', async ({ page }) => {
+  test('wrong password shows an inline error and keeps the form, for the Lab too (e-mail + password, optional organisation)', async ({ page }) => {
     await stubApi(page, 'clinic', { status: 401, body: { message: 'Invalid credentials' } });
     await stubApi(page, 'lab', { status: 401, body: { code: 'LOGIN_FAILED' } });
     await page.goto('/signin'); await fillPassword(page, 'owner.na@demo.kiorex.test', 'nope');
@@ -167,8 +169,8 @@ test.describe('password method = secure handoff (the product API answers with a 
     await expect(page.getByTestId('signin-error')).toHaveText('Wrong email or password');
     await expect(page.getByTestId('signin-email')).toHaveValue('owner.na@demo.kiorex.test');
     await tile(page, 'lab').click(); await expect(page.getByTestId('signin-error')).toHaveCount(0); // a tile change clears the old attempt's error
-    await page.getByTestId('signin-org').fill('nope-lab'); await page.getByTestId('signin-submit').click();
-    await expect(page.getByTestId('signin-error')).toHaveText('Unknown organisation or email');
+    await page.getByTestId('signin-org').fill('nope-lab'); await page.getByTestId('signin-password').fill('nope'); await page.getByTestId('signin-submit').click();
+    await expect(page.getByTestId('signin-error')).toHaveText('Wrong email or password');
   });
 
   test('rate limit, offline and a product that only accepts Passport are explained', async ({ page }) => {
