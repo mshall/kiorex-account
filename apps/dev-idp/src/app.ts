@@ -9,6 +9,7 @@ import { loadIdpConfig, loadSeedUsers, BRAND_FILES, brandBytes, REPO_ROOT, type 
 import { createPool, migrate, type Pool } from './db.js';
 import { Accounts } from './accounts.js';
 import { Audit } from './audit.js';
+import { requestStats } from '@kiorex/engines';
 import { loadOrCreateSigningKey, type SigningKey } from './keys.js';
 import { OtpService } from './otp.js';
 import { Passkeys } from './passkeys.js';
@@ -50,6 +51,10 @@ export interface DevIdp {
   testNumbers: string[];
   seedUsers: SeedUser[];
   key: SigningKey;
+  /** E48: the auth event log, sealed by the engines auditChain. */
+  audit: Audit;
+  /** E50: this process's per-route request statistics (engines requestStats). */
+  stats: requestStats.ApiStats;
   close(): Promise<void>;
 }
 
@@ -168,10 +173,11 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   });
   provider.on('server_error', (_ctx, err) => { if (!o.quiet) console.error('[dev-idp] server_error', err); });
 
+  const stats = new requestStats.ApiStats();
   const apiDeps: ApiDeps = {
     provider, pool, accounts, dispatcher, passkeys, audit, key, issuer: rt.issuer,
     audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, suppressedSessions,
-    cfg, svc, ctx, trustProxy: rt.trustProxy, now,
+    cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats,
   };
   hooks.revokeSessions = (sub) => revokeAllSessions(apiDeps, sub);
   const iDeps = { provider, accounts, otp, passkeys, audit, passkeysEnabled: rt.passkeysEnabled, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
@@ -184,6 +190,9 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
     void (async () => {
       const url = new URL(req.url ?? '/', rt.issuer);
       const p = url.pathname;
+      // E50: per-route latency and 5xx counts for the availability SLO (probes and the operator SLO and audit routes themselves are not counted)
+      const t0 = performance.now();
+      if (p !== '/healthz' && !p.startsWith('/api/ops/')) res.once('finish', () => stats.record(req.method ?? 'GET', p, res.statusCode, performance.now() - t0));
       res.setHeader('x-robots-tag', 'noindex, nofollow'); // Passport is never indexed (every response, also the provider's own pages)
       try {
         if (p === '/robots.txt') { res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-robots-tag': 'noindex, nofollow' }); return void res.end('User-agent: *\nDisallow: /\n'); }
@@ -270,11 +279,11 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
     server.listen(rt.port, rt.host ?? '127.0.0.1', resolve);
   });
   const port = (server.address() as { port: number }).port;
-  const purge = setInterval(() => { void purgeExpired(pool).catch(() => undefined); void svc.guardian.expireDue().catch(() => undefined); }, 10 * 60_000);
+  const purge = setInterval(() => { void purgeExpired(pool).catch(() => undefined); void svc.guardian.expireDue().catch(() => undefined); void audit.seal().catch(() => undefined); }, 10 * 60_000); // E48 verify-then-seal every 10 minutes
   purge.unref();
 
   return {
-    server, provider, pool, issuer: rt.issuer, port, otpChannel, otp, inbox, events, upstream: [...upstreams.values()][0], ctx, testNumbers, seedUsers, key,
+    server, provider, pool, issuer: rt.issuer, port, otpChannel, otp, inbox, events, upstream: [...upstreams.values()][0], ctx, testNumbers, seedUsers, key, audit, stats,
     close: async () => {
       clearInterval(purge);
       for (const u of upstreams.values()) await u.stop();

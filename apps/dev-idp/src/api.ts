@@ -9,6 +9,7 @@ import { identityClaims } from './accounts.js';
 import type { LogoutDelivery, LogoutDispatcher } from './logout.js';
 import type { Passkeys } from './passkeys.js';
 import type { Audit } from './audit.js';
+import type { requestStats } from '@kiorex/engines';
 import type { SigningKey } from './keys.js';
 import { readBody, send } from './http.js';
 import type { IdpConfig } from './config.js';
@@ -30,6 +31,7 @@ export interface ApiDeps {
   audit: Audit; key: SigningKey; issuer: string; audience: string; passkeysEnabled: boolean;
   suppressedSessions: Set<string>;
   cfg: IdpConfig; svc: Services; ctx: Ctx; trustProxy: boolean; now: () => number;
+  stats: requestStats.ApiStats;
 }
 
 export interface Caller {

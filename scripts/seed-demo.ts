@@ -94,9 +94,11 @@ for (const sub of demo.passkeys ?? []) {
 }
 for (const e of demo.securityEvents ?? []) {
   if ((await q(`SELECT 1 FROM audit_events WHERE data->>'demoKey' = $1`, [`${e.sub}:${e.type}`])).rowCount) continue;
-  const prev = (await q(`SELECT hash FROM audit_events ORDER BY seq DESC LIMIT 1`)).rows[0]?.hash ?? 'GENESIS';
-  const at = new Date(Date.now() - e.agoMinutes * 60_000).toISOString(); const data = { demo: true, demoKey: `${e.sub}:${e.type}` };
-  await q(`INSERT INTO audit_events (at, type, sub, data, prev_hash, hash) VALUES ($1,$2,$3,$4,$5,$6)`, [at, e.type, e.sub, JSON.stringify(data), prev, createHash('sha256').update(JSON.stringify([prev, at, e.type, e.sub, data])).digest('hex')]);
+  // E48: rows are sealed by the engines auditChain, so a back-dated row may never land inside an already sealed range (it would read as tampering)
+  const sealedTo = (await q(`SELECT max(up_to_at) AS t FROM audit_checkpoints`)).rows[0]?.t as Date | null;
+  const wanted = Date.now() - e.agoMinutes * 60_000;
+  const at = new Date(sealedTo && wanted <= sealedTo.getTime() ? Date.now() : wanted); const data = { demo: true, demoKey: `${e.sub}:${e.type}` };
+  await q(`INSERT INTO audit_events (at, type, sub, data) VALUES ($1,$2,$3,$4)`, [at, e.type, e.sub, JSON.stringify(data)]);
 }
 // a few sessions / security events so "Security" pages are not empty
 for (const sub of ['01HZKXD0000000000000001001', '01HZKXD0000000000000001005']) {

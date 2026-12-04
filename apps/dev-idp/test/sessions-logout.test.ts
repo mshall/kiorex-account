@@ -105,10 +105,12 @@ describe('sessions API and back-channel logout (KA-05)', () => {
     expect((await api(h, 'garbage', '/api/sessions')).status).toBe(401);
   });
 
-  it('audit log is hash-chained', async () => {
-    const rows = (await h.idp.pool.query(`SELECT seq, prev_hash, hash, data::text AS d FROM audit_events ORDER BY seq`)).rows;
+  it('audit log is sealed by the engines chain and verifies (E48)', async () => {
+    const rows = (await h.idp.pool.query(`SELECT seq, data::text AS d FROM audit_events ORDER BY seq`)).rows;
     expect(rows.length).toBeGreaterThan(5);
-    for (let i = 1; i < rows.length; i++) expect(rows[i].prev_hash).toBe(rows[i - 1].hash);
+    const sealed = await h.idp.audit.seal(() => new Date(Date.now() + 120_000));
+    expect(sealed.sealed).toBe(true);
+    expect((await h.idp.audit.integrity()).ok).toBe(true);
     expect(rows.map((r) => r.d).join()).not.toMatch(/\+2010\d{8}/); // no raw phone numbers in audit data
   });
 });

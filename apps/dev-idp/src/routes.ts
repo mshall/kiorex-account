@@ -8,6 +8,10 @@ import { HttpError } from './services.js';
 import { readBody, send, clientIp } from './http.js';
 import { signAccessToken } from './tokens.js';
 import { KiorlyRoles, KIORLY_ROLES } from './kiorly-roles.js';
+import { requestStats, slo } from '@kiorex/engines';
+
+/** E50: Passport availability objective (sign-in is on every product's critical path). Measured per process; fleet availability needs the load balancer. */
+export const PASSPORT_SLO = { name: 'passport-availability', target: 0.999 };
 
 const seg = (p: string) => p.split('/').filter(Boolean);
 
@@ -237,6 +241,31 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     if (s.length === 3 && m === 'GET') return ok(200, { ...(await kr.list()), roles: KIORLY_ROLES, me: { sub: actor.sub } });
     if (s.length === 3 && m === 'POST') return ok(201, await kr.grant(actor, await json(req)));
     if (s.length === 5 && s[4] === 'revoke' && m === 'POST') return ok(200, await kr.revoke(actor, s[3]!, await json(req)));
+    throw new HttpError(404, 'not_found');
+  }
+
+  // ---------------- E48 audit integrity (engines auditChain) and E50 SLO (engines requestStats + slo): ops_admin / super_admin + fresh MFA step-up ----------------
+  if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'audit') {
+    const actor = await opsReviewer(d, caller);
+    if (s.length === 4 && s[3] === 'integrity' && m === 'GET') return ok(200, await d.audit.integrity());
+    if (s.length === 4 && s[3] === 'seal' && m === 'POST') {
+      const r = await d.audit.seal();
+      await d.audit.record('audit.seal.requested', actor.sub, { sealed: r.sealed, ...(r.sealed ? { seq: r.seq } : { reason: r.reason }) });
+      return ok(r.sealed || r.reason === 'NOTHING_TO_SEAL' ? 200 : 409, r);
+    }
+    throw new HttpError(404, 'not_found');
+  }
+  if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'slo') {
+    await opsReviewer(d, caller);
+    if (s.length === 3 && m === 'GET') {
+      const now = Date.now();
+      const hour = requestStats.availabilityCounts(d.stats, 60, now);
+      return ok(200, {
+        ...requestStats.availabilityReport(d.stats, PASSPORT_SLO, now),
+        budgetRemaining: slo.remainingBudget({ ...PASSPORT_SLO, windowDays: 30 }, hour), sli: slo.sli(hour),
+        routes: d.stats.routeKeys().slice(0, 100).map((route) => ({ route, ...d.stats.summary((k) => k === route, 60, now) })),
+      });
+    }
     throw new HttpError(404, 'not_found');
   }
 
