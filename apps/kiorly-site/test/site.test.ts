@@ -68,27 +68,24 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       expect(h.match(/<h2[ >]/g)!.length).toBeGreaterThanOrEqual(SECTIONS.length);
     }
   });
-  it('Kiorly Dental is shown as beta (pilot), has no price, and points to the join form (both languages)', () => {
+  it('Kiorly Dental and Kiorly Radiology are available like the other products (founder, 4 Dec 2026): no beta or pilot claim, no invented price, a join link, in the structured data (both languages)', () => {
     for (const l of ['ar', 'en'] as const) {
       const h = read(out, `${l}/index.html`);
-      const panel = /<div role="tabpanel" id="panel-dental"[\s\S]*?<\/figure>[\s\S]*?href="#join"[^>]*>/.exec(h)?.[0] ?? '';
-      expect(panel, l).not.toBe('');
-      expect(h).toContain(MODULES.dental[l].status!.badge);
-      expect(panel).toContain(MODULES.dental[l].status!.note);
-      const text = JSON.stringify(MODULES.dental[l]);
-      expect(text).not.toMatch(/\d\s*(EGP|جنيه|USD|\$)|ج\.م|certified|validated|approved|معتمد|مرخص/i); // no price, no legal or clinical claim
-    }
-    expect(MODULES.dental.en.status!.badge).toBe('Beta (pilot)');
-    expect(MODULES.dental.en.benefits.join(' ')).toMatch(/Odontogram|odontogram/);
-  });
-  it('Kiorly Radiology is beta (pilot), no price, no legal claim, no self-booking, and eRx is never called integrated or legally valid', () => {
-    for (const l of ['ar', 'en'] as const) {
-      const h = read(out, `${l}/index.html`);
-      expect(h).toContain(MODULES.radiology[l].status!.badge);
-      expect(h).toContain('id="panel-radiology"');
-      expect(JSON.stringify(MODULES.radiology[l])).not.toMatch(/\d\s*(EGP|جنيه|USD|\$)|ج\.م|certified|validated|approved|معتمد|مرخص/i);
+      for (const id of ['dental', 'radiology'] as const) {
+        expect(MODULES[id][l].status, `${l} ${id}`).toBeUndefined();
+        const panel = new RegExp(`<div role="tabpanel" id="panel-${id}"[\\s\\S]*?</figure>[\\s\\S]*?href="#join"[^>]*>`).exec(h)?.[0] ?? '';
+        expect(panel, `${l} ${id}`).not.toBe('');
+        expect(panel).not.toMatch(/beta|pilot|تجريبي|مرحلة تجريبية/i);
+        const text = JSON.stringify(MODULES[id][l]);
+        expect(text).not.toMatch(/\d\s*(EGP|جنيه|USD|\$)|ج\.م|certified|validated|approved|معتمد|مرخص/i); // no price, no legal or clinical claim
+      }
+      expect(h).not.toMatch(/Beta \(pilot\)|تجريبي \(Beta\)|in beta, as pilots/i);
+      const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]).join(' ');
+      expect(ld).toContain(MODULES.dental[l].name); expect(ld).toContain(MODULES.radiology[l].name);
       expect(h).not.toMatch(/legally valid|legally binding|fully integrated|صالحة قانونيا|ملزمة قانونيا/i);
     }
+    expect(MODULES.dental.en.benefits.join(' ')).toMatch(/Odontogram|odontogram/);
+    expect(JSON.stringify(MODULES.radiology.en)).toMatch(/cannot self-book/); // patients still cannot self-book imaging: not advertised
   });
   it('shows every product with benefits, standalone and connected, a flow and a screenshot mock-up (both languages)', () => {
     for (const l of ['ar', 'en'] as const) {
@@ -188,7 +185,7 @@ describe('built site (production, live lead endpoint, live plans endpoint)', () 
       const html = read(out, f); const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)!; const g = JSON.parse(m[1]);
       const types = g['@graph'].map((n: { '@type': string }) => n['@type']);
       expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'WebPage', 'FAQPage', 'SoftwareApplication']));
-      expect(JSON.stringify(g)).not.toMatch(/"(offers|price|aggregateRating|review|telephone|email|SearchAction|potentialAction)"|Dental|Radiology/);
+      expect(JSON.stringify(g)).not.toMatch(/"(offers|price|aggregateRating|review|telephone|email|SearchAction|potentialAction)"/); // Dental and Radiology are available since 4 Dec 2026, so they are applications too
     }
   });
 

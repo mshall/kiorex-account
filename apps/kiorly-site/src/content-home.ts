@@ -123,10 +123,10 @@ export const TRUST_NOTE = t(
 );
 
 export const EXTRA_FAQ = t([
-  { q: 'ما المنتجات المتاحة اليوم؟', a: 'كيورلي كلينيك وفارماسي ولاب والتمريض متاحة عبر الانضمام. كيورلي للأسنان وكيورلي راديولوجي في مرحلة تجريبية (Beta) مع عدد محدود من مقدمي الخدمة، والسعر لم يحدد بعد.' },
+  { q: 'ما المنتجات المتاحة اليوم؟', a: 'كيورلي كلينيك وفارماسي ولاب والتمريض وكيورلي للأسنان وكيورلي راديولوجي متاحة كلها عبر الانضمام. الأسعار المعلنة تظهر في قسم الباقات، وما لم يعلن سعره بعد نوضحه لك عند الانضمام.' },
   { q: 'ما الوضع القانوني للوصفة الإلكترونية؟', a: 'مسار الوصفة الإلكترونية مسودة تشغيلية قيد المراجعة القانونية. لا ندّعي له أي وضع قانوني قبل تأكيد كتابي.' },
 ], [
-  { q: 'Which products are available today?', a: 'Kiorly Clinic, Pharmacy, Lab and Nurse are available through onboarding. Kiorly Dental and Kiorly Radiology are in beta, as pilots with a small number of providers, and their price is not set yet.' },
+  { q: 'Which products are available today?', a: 'Kiorly Clinic, Pharmacy, Lab, Nurse, Dental and Radiology are all available through onboarding. Published prices are in the plans section; where a price is not published yet, we explain it when you join.' },
   { q: 'What is the legal status of electronic prescriptions?', a: 'The electronic prescription flow is an operational draft under legal review. We claim no legal standing for it until we have written confirmation.' },
 ]);
 
