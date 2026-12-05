@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { devTierFromEnv } from './dev-tier';
 import { kiorlyAppLinks } from './app-links';
 
-type Env = { passport: string; patient?: string; home: string; clinic: string; nurse: string; pharmacy: string; lab: string; api: { clinic: string; pharmacy: string; lab: string } };
+type Env = { passport: string; patient?: string; home: string; clinic: string; nurse: string; pharmacy: string; lab: string; radiology?: string; dental?: string; api: { clinic: string; pharmacy: string; lab: string; radiology?: string; dental?: string } };
 const domains = JSON.parse(readFileSync(fileURLToPath(new URL('../../config/domains.json', import.meta.url)), 'utf8')).environments as Record<string, Env>;
 
 /**

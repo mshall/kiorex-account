@@ -14,9 +14,21 @@ describe('kiorly-home dev tier (KX_ENV=dev)', () => {
     expect(devTierFromEnv({ ...E, KX_PRODUCT_URL_NURSE: 'https://nurse.dev.example.com' }).nurse).toBe('https://nurse.dev.example.com');
     expect(JSON.stringify(d)).not.toMatch(/localhost|127\.0\.0\.1/);
   });
+  it('adds optional Radiology and Dental product tiles when their https origins are set (kx-test)', () => {
+    const d = devTierFromEnv({
+      ...E,
+      KX_PRODUCT_URL_RADIOLOGY: 'https://radiology.test.example.com/',
+      KX_PRODUCT_URL_DENTAL: 'https://dental.test.example.com',
+    });
+    expect(d.radiology).toBe('https://radiology.test.example.com');
+    expect(d.dental).toBe('https://dental.test.example.com');
+    expect(d.api.radiology).toBe('https://radiology.test.example.com');
+    expect(d.api.dental).toBe('https://dental.test.example.com');
+  });
   it('fails the build when a value is missing, not https, or localhost', () => {
     for (const k of Object.keys(E)) expect(() => devTierFromEnv({ ...E, [k]: undefined } as never), k).toThrow(new RegExp(k));
     expect(() => devTierFromEnv({ ...E, KX_API_LAB: 'http://api.lab.dev.example.com' })).toThrow(/KX_API_LAB/);
     expect(() => devTierFromEnv({ ...E, KX_HOME_ORIGIN: 'https://localhost:5194' })).toThrow(/KX_HOME_ORIGIN/);
+    expect(() => devTierFromEnv({ ...E, KX_PRODUCT_URL_RADIOLOGY: 'http://radiology.test.example.com' })).toThrow(/KX_PRODUCT_URL_RADIOLOGY/);
   });
 });

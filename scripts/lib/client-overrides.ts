@@ -25,7 +25,7 @@ export const REGISTRY_TO_PASSPORT_CLIENT: Readonly<Record<string, string | null>
 };
 export const NATIVE_TO_PASSPORT_CLIENT: Readonly<Record<string, string>> = { kiorex: 'kiorex-mobile', kiorly: 'kiorly' };
 /** Product web clients whose post-logout list also accepts Kiorly Home's sign-in page (the local idp.json does the same). */
-const RETURN_TO_HOME = new Set(['kiorly-clinic', 'kiorly-pharmacy-web', 'kiorly-lab-web']);
+const RETURN_TO_HOME = new Set(['kiorly-clinic', 'kiorly-pharmacy-web', 'kiorly-lab-web', 'kiorly-radiology-web', 'kiorly-dental-web']);
 const PRODUCTION_CLASS = new Set(['prod', 'pilot']);
 
 export interface BuildOptions {
