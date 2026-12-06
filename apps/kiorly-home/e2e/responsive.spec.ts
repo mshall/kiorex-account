@@ -45,10 +45,9 @@ for (const [w, h] of MATRIX) {
         await expect(page.getByTestId('brand-tagline')).toBeVisible({ visible: !split });
         await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
         expect(await noOverflow(page)).toBe('');
-        // tiles: 3x2 in the card on phone and desktop, a single row of six on tablet and wide desktops
+        // tiles: stacked list on phones; 2×3 from tablet width up (readable names + one-line blurbs)
         const ys = await page.locator('[data-tile]').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().y))).size);
-        expect([1, 2]).toContain(ys);
-        if (w === 768 || w >= 1800) expect(ys).toBe(1); else expect(ys).toBe(2);
+        if (w < 640) expect(ys).toBe(6); else expect(ys).toBe(3);
         // the card has a comfortable width on desktop
         if (split) { const bw = (await page.locator('.signcard').boundingBox())!.width; expect(bw).toBeGreaterThanOrEqual(430); expect(bw).toBeLessThanOrEqual(570); }
         // theme and language controls live in the top bar from tablet width up; in the footer on phones

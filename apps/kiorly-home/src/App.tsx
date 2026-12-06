@@ -239,7 +239,10 @@ function Shell({ lang, setLang, theme, setTheme, dark }: { lang: Lang; setLang: 
               <h1 id="h1" ref={heading} tabIndex={-1}>{t.signInTitle}</h1>
               <p className="sub">{t.signInLede}</p>
               {switching ? <p className="note" data-testid="switch-note">{t.switchNote}{name ? ` ${t.signedInAs(name)}.` : ''}</p> : null}
-              <TileGrid tile={tile} onChoose={choose} />
+              <div className="chooser">
+                <p className="chooser-label" id="product-chooser-label">{t.productChooser}</p>
+                <TileGrid tile={tile} onChoose={choose} labelledBy="product-chooser-label" />
+              </div>
               {tile === 'nurse' ? <p className="note" data-testid="nurse-hint">{t.nurseHint}</p> : null}
               {PRODUCTS[tile].passportOnly ? <p className="note" data-testid="passport-only-hint">{t.passportOnlyHint}</p> : <MethodTabs method={method} onChange={(m, byPointer) => { chooseMethod(m); if (byPointer && m === 'password') setFocusEmail(true); }} />}
               {error ? <p className="error" id="signin-err" role="alert" data-testid="signin-error">{error}</p> : null}
@@ -275,22 +278,37 @@ function Shell({ lang, setLang, theme, setTheme, dark }: { lang: Lang; setLang: 
   );
 }
 
-function TileGrid({ tile, onChoose }: { tile: CardKey; onChoose: (k: CardKey) => void }) {
+function TileGrid({ tile, onChoose, labelledBy }: { tile: CardKey; onChoose: (k: CardKey) => void; labelledBy?: string }) {
   const { t } = useT();
-  // radiogroup: arrow keys move the choice, Tab enters the checked tile only
+  // 2-col grid from 640px up — ArrowDown/Up move by column stride so keyboard matches visual layout
+  const cols = useMedia('(min-width: 640px)') ? 2 : 1;
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = AVAILABLE_CARDS.indexOf(tile); const rtl = document.documentElement.dir === 'rtl';
-    const d = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : e.key === 'ArrowDown' ? 2 : e.key === 'ArrowUp' ? -2 : 0;
-    if (!d) return; e.preventDefault();
-    const next = AVAILABLE_CARDS[Math.min(AVAILABLE_CARDS.length - 1, Math.max(0, i + d))]!; onChoose(next);
+    const i = AVAILABLE_CARDS.indexOf(tile); const rtl = document.documentElement.dir === 'rtl'; const n = AVAILABLE_CARDS.length;
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight') nextIdx = Math.min(n - 1, i + (rtl ? -1 : 1));
+    else if (e.key === 'ArrowLeft') nextIdx = Math.max(0, i + (rtl ? 1 : -1));
+    else if (e.key === 'ArrowDown') nextIdx = Math.min(n - 1, i + cols);
+    else if (e.key === 'ArrowUp') nextIdx = Math.max(0, i - cols);
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = n - 1;
+    if (nextIdx < 0 || nextIdx === i) return;
+    const next = AVAILABLE_CARDS[nextIdx]!;
+    e.preventDefault(); onChoose(next);
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-testid="product-${next}"]`)?.focus());
   };
   return (
-    <div className="tiles" role="radiogroup" aria-label={t.signInLede} data-testid="product-grid" onKeyDown={onKey}>
+    <div className="tiles" role="radiogroup" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : t.signInLede} data-testid="product-grid" onKeyDown={onKey}>
       {AVAILABLE_CARDS.map((k) => (
         <button key={k} type="button" role="radio" aria-checked={tile === k} tabIndex={tile === k ? 0 : -1} data-testid={`product-${k}`} data-tile={k} className={tile === k ? 'tile on' : 'tile'}
           style={{ ['--accent' as string]: PRODUCTS[k].accent, ['--accent-text' as string]: `var(--kx-product-${k}-text)` }} onClick={() => onChoose(k)}>
-          <span className="ico"><Icon k={k} /></span><span className="tname">{t.tile[k]}</span>
+          <span className="ico" aria-hidden="true"><Icon k={k} /></span>
+          <span className="tmeta">
+            <span className="tname">{t.tile[k]}</span>
+            <span className="tdesc">{t.hl[k]}</span>
+          </span>
+          <span className="tick" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L19 7" /></svg>
+          </span>
         </button>
       ))}
     </div>

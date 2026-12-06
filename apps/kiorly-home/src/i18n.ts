@@ -4,7 +4,7 @@ export type Lang = 'ar' | 'en';
 const en = {
   appName: 'Kiorly', skip: 'Skip to content', language: 'العربية', theme: 'Theme', themeLight: 'Light', themeDark: 'Dark', themeAuto: 'System',
   tagline: 'One sign-in for every Kiorly workplace', langToggle: 'Language',
-  signInTitle: 'Sign in', signInLede: 'Choose your workplace product', switchNote: 'Switching workspace: choose the product you want to open.',
+  signInTitle: 'Sign in', signInLede: 'Select the product your team works in', productChooser: 'Workplace', switchNote: 'Switching workspace: choose the product you want to open.',
   nurseHint: 'Nurses, aides and dispatchers sign in with their Kiorly Clinic account; you land on today\'s home visits.',
   method: 'Sign-in method', methodPassport: 'Kiorex Passport', methodPassword: 'Password',
   signInBtn: 'Sign in with Kiorex Passport', passportHint: 'Uses your verified phone number. Your owner links it to your staff account.',
@@ -28,7 +28,7 @@ const en = {
 const ar: typeof en = {
   appName: 'كيورلي', skip: 'تخطي إلى المحتوى', language: 'English', theme: 'المظهر', themeLight: 'فاتح', themeDark: 'داكن', themeAuto: 'النظام',
   tagline: 'تسجيل دخول واحد لكل أماكن العمل على كيورلي', langToggle: 'اللغة',
-  signInTitle: 'تسجيل الدخول', signInLede: 'اختر منتج مكان عملك', switchNote: 'تبديل مساحة العمل: اختر المنتج الذي تريد فتحه.',
+  signInTitle: 'تسجيل الدخول', signInLede: 'اختر المنتج الذي يعمل به فريقك', productChooser: 'مكان العمل', switchNote: 'تبديل مساحة العمل: اختر المنتج الذي تريد فتحه.',
   nurseHint: 'يسجّل الممرضون والمساعدون والمنسّقون الدخول بحساب كيورلي كلينك، وتصل مباشرةً إلى زيارات اليوم المنزلية.',
   method: 'طريقة الدخول', methodPassport: 'كيوريكس باسبورت', methodPassword: 'كلمة المرور',
   signInBtn: 'الدخول عبر كيوريكس باسبورت', passportHint: 'يستخدم رقم هاتفك الموثّق. يربطه المالك بحساب الموظف الخاص بك.',

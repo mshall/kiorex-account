@@ -68,8 +68,9 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
     await expect(page.getByTestId('brand-pane').getByRole('heading', { level: 2 })).toHaveText('One sign-in for your whole workplace'); // desktop split panel (1280 default viewport)
     await expect(page.getByTestId('brand-pane')).toContainText('Secure sign-in with Kiorex Passport');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
-    await expect(page.getByText('Choose your workplace product')).toBeVisible();
-    await expect(page.locator('[data-tile]')).toHaveText(['Clinic', 'Nurse', 'Pharmacy', 'Lab', 'Radiology', 'Dental']);
+    await expect(page.getByText('Select the product your team works in')).toBeVisible();
+    await expect(page.locator('[data-tile] .tname')).toHaveText(['Clinic', 'Nurse', 'Pharmacy', 'Lab', 'Radiology', 'Dental']);
+    await expect(page.locator('[data-tile] .tdesc').first()).toBeVisible();
     await expect(tile(page, 'clinic')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('signin-method-passport')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('signin-method-password')).toHaveText('Password');
@@ -80,11 +81,15 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
     expect(calls.filter((u) => /\/idp\/|\/api\/workspaces|:3010|:3100|:3200/.test(u))).toEqual([]);
   });
 
-  test('selected tile is ringed in Indigo, the founder product colour only tints the icon; Nurse shows the home-visit hint', async ({ page }) => {
+  test('selected tile uses the product accent ring; Nurse shows the home-visit hint', async ({ page }) => {
     await page.goto('/signin');
-    for (const k of ['clinic', 'nurse', 'pharmacy', 'lab'] as const) {
+    // border is color-mix(accent 70%, border); assert the selected tile carries its --accent and is marked on
+    const accents = { clinic: '--accent', nurse: '--accent', pharmacy: '--accent', lab: '--accent' } as const;
+    for (const k of Object.keys(accents) as Array<keyof typeof accents>) {
       await tile(page, k).click();
-      await expect(tile(page, k)).toHaveCSS('border-top-color', 'rgb(55, 48, 163)');
+      await expect(tile(page, k)).toHaveClass(/on/);
+      const accent = await tile(page, k).evaluate((el) => getComputedStyle(el).getPropertyValue('--accent').trim());
+      expect(accent).toMatch(/^#/);
     }
     await tile(page, 'nurse').click();
     await expect(page.getByTestId('nurse-hint')).toContainText('home visits');
@@ -95,6 +100,7 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
     await tile(page, 'clinic').focus();
     await page.keyboard.press('ArrowRight');
     await expect(tile(page, 'nurse')).toHaveAttribute('aria-checked', 'true');
+    // 2-col grid at desktop: ArrowDown from nurse jumps a full row to lab
     await page.keyboard.press('ArrowDown');
     await expect(tile(page, 'lab')).toHaveAttribute('aria-checked', 'true');
   });
@@ -263,7 +269,7 @@ test.describe('Arabic, theme, accessibility, responsive', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('تسجيل الدخول');
     await expect(page.getByTestId('brand-pane').getByRole('heading', { level: 2 })).toHaveText('تسجيل دخول واحد لكل مكان عملك');
     await expect(page.getByTestId('brand-tagline')).toHaveText('تسجيل دخول واحد لكل أماكن العمل على كيورلي');
-    await expect(page.locator('[data-tile]')).toHaveText(['العيادة', 'التمريض', 'الصيدلية', 'المعمل', 'الأشعة', 'الأسنان']);
+    await expect(page.locator('[data-tile] .tname')).toHaveText(['العيادة', 'التمريض', 'الصيدلية', 'المعمل', 'الأشعة', 'الأسنان']);
     await expect(page.getByTestId('signin-passport')).toHaveText('الدخول عبر كيوريكس باسبورت');
     await page.reload(); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); // remembered
   });
@@ -286,14 +292,14 @@ test.describe('Arabic, theme, accessibility, responsive', () => {
 
   test.describe('phone width 360px', () => {
     test.use({ viewport: { width: 360, height: 740 } });
-    test('no horizontal scroll, tiles in three columns (two rows), targets at least 44px', async ({ page }) => {
+    test('no horizontal scroll, product list stacked (readable names), targets at least 44px', async ({ page }) => {
       await page.goto('/signin');
       for (const m of ['passport', 'password']) {
         await page.getByTestId(`signin-method-${m}`).click();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       }
       const boxes = await page.locator('[data-tile]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), h: r.height }; }));
-      expect(new Set(boxes.map((b) => b.y)).size).toBe(2); expect(boxes.every((b) => b.h >= 44)).toBe(true);
+      expect(new Set(boxes.map((b) => b.y)).size).toBe(6); expect(boxes.every((b) => b.h >= 44)).toBe(true);
       for (const sel of ['[data-testid=signin-method-passport]', '[data-testid=signin-submit]']) expect((await page.locator(sel).boundingBox())!.height).toBeGreaterThanOrEqual(44);
       for (const sel of ['[data-testid=lang-menu]', '[data-testid=theme-dark]']) expect((await page.locator(sel).boundingBox())!.height).toBeGreaterThanOrEqual(40);
     });

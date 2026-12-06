@@ -10,3 +10,4 @@ coverage/
 tsconfig.tsbuildinfo
 .local/
 apps/kiorly-home/.results/
+apps/kiorly-home/e2e/.results/
