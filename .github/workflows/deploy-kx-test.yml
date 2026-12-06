@@ -110,7 +110,9 @@ jobs:
           npm ci --no-audit --no-fund
           export KX_REGISTRY_VALIDATOR="$GITHUB_WORKSPACE/_kx_workspace/_docs/registry/validate-registry.mjs"
           export KX_REGISTRY_FILE="$GITHUB_WORKSPACE/_kx_workspace/_docs/registry/service-url-registry.yaml"
-          bash apps/kiorly-home/scripts/build-for-env.sh test apps/kiorly-home/dist-test
+          # outDir is relative to apps/kiorly-home (script cds there before vite).
+          bash apps/kiorly-home/scripts/build-for-env.sh test dist-test
+          test -d apps/kiorly-home/dist-test
           aws s3 sync apps/kiorly-home/dist-test/assets "s3://$HOME_BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
           aws s3 sync apps/kiorly-home/dist-test "s3://$HOME_BUCKET" --delete --exclude "assets/*" --cache-control "no-cache"
           aws cloudfront create-invalidation --distribution-id "$HOME_DISTRIBUTION_ID" --paths '/index.html' '/' '/signin' '/signin/*'
