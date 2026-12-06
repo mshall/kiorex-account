@@ -26,14 +26,18 @@ env:
   KX_ECR_REGISTRY: 990597228737.dkr.ecr.eu-central-1.amazonaws.com/kx-test
   HOME_BUCKET: kx-test-site-kiorly-app-990597228737
   HOME_DISTRIBUTION_ID: E1OVD4ZLIWAK4P
+  MARKETING_BUCKET: kx-test-site-kiorly-marketing-990597228737
+  MARKETING_DISTRIBUTION_ID: E15BCBE1TTZP1L
 
 jobs:
   build-push:
+    # Deploy when manually dispatched, or when CI on main finished green.
+    # (workflow_run.event is usually push; also allow workflow_dispatch of CI.)
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main')
+       github.event.workflow_run.head_branch == 'main' &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     outputs:
@@ -79,7 +83,7 @@ jobs:
           cache: npm
 
       - name: Configure AWS (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -100,15 +104,23 @@ jobs:
           provenance: false
           tags: ${{ env.KX_ECR_REGISTRY }}/passport:${{ steps.meta.outputs.short_sha }}
 
-      - name: Build and sync Kiorly Home
+      - name: Build and sync Kiorly Home + marketing site
         run: |
           set -euo pipefail
           npm ci --no-audit --no-fund
           export KX_REGISTRY_VALIDATOR="$GITHUB_WORKSPACE/_kx_workspace/_docs/registry/validate-registry.mjs"
+          export KX_REGISTRY_FILE="$GITHUB_WORKSPACE/_kx_workspace/_docs/registry/service-url-registry.yaml"
           bash apps/kiorly-home/scripts/build-for-env.sh test apps/kiorly-home/dist-test
           aws s3 sync apps/kiorly-home/dist-test/assets "s3://$HOME_BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
           aws s3 sync apps/kiorly-home/dist-test "s3://$HOME_BUCKET" --delete --exclude "assets/*" --cache-control "no-cache"
           aws cloudfront create-invalidation --distribution-id "$HOME_DISTRIBUTION_ID" --paths '/index.html' '/' '/signin' '/signin/*'
+          npm run build -w @kiorex/kiorly-site -- --env test
+          # marketing: hashed assets immutable; HTML no-cache (no build-id.json helper)
+          if [ -d apps/kiorly-site/dist/assets ]; then
+            aws s3 sync apps/kiorly-site/dist/assets "s3://$MARKETING_BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
+          fi
+          aws s3 sync apps/kiorly-site/dist "s3://$MARKETING_BUCKET" --exclude "assets/*" --cache-control "no-cache"
+          aws cloudfront create-invalidation --distribution-id "$MARKETING_DISTRIBUTION_ID" --paths '/index.html' '/' '/en/' '/en/index.html' '/ar/' '/ar/index.html' '/404.html'
 
   release:
     needs: build-push
