@@ -115,7 +115,7 @@ function BrandPane() {
           {CARD_KEYS.map((k) => (
             <li key={k} style={{ ['--acc' as string]: HL_ACCENT[k] }}>
               <span className="hico"><Icon k={k} /></span>
-              <span className="htxt"><strong>{t.short[k]}</strong><span className="hdesc">{t.hl[k]}</span></span>
+              <span className="htxt"><strong>{t.short[k]}</strong></span>
             </li>
           ))}
         </ul>
