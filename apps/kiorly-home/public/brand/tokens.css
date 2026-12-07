@@ -213,8 +213,8 @@
   --kx-border-strong: #6B6B6B;
   --kx-hairline: rgba(244,244,245,0.12);
   --kx-text: #F4F4F5;
-  --kx-text-muted: #D4D4D8;
-  --kx-text-subtle: #A1A1AA;
+  --kx-text-muted: #E4E4E7;
+  --kx-text-subtle: #D4D4D8;
   --kx-text-inverse: #2A2A2A;
   --kx-primary: #8B85F0;
   --kx-primary-hover: #A29DF5;
@@ -226,7 +226,7 @@
   --kx-accent: #F08A75;
   --kx-accent-soft: #3A211F;
   --kx-link: #38BDF8;
-  --kx-input: #A1A1AA;
+  --kx-input: #D4D4D8;
   --kx-focus: #A5B4FC;
   --kx-overlay: rgba(0,0,0,0.48);
   --kx-success: #4ADE80;
@@ -255,8 +255,8 @@
     --kx-border-strong: #6B6B6B;
     --kx-hairline: rgba(244,244,245,0.12);
     --kx-text: #F4F4F5;
-    --kx-text-muted: #D4D4D8;
-    --kx-text-subtle: #A1A1AA;
+    --kx-text-muted: #E4E4E7;
+    --kx-text-subtle: #D4D4D8;
     --kx-text-inverse: #2A2A2A;
     --kx-primary: #8B85F0;
     --kx-primary-hover: #A29DF5;
@@ -268,7 +268,7 @@
     --kx-accent: #F08A75;
     --kx-accent-soft: #3A211F;
     --kx-link: #38BDF8;
-    --kx-input: #A1A1AA;
+    --kx-input: #D4D4D8;
     --kx-focus: #A5B4FC;
     --kx-overlay: rgba(0,0,0,0.48);
     --kx-success: #4ADE80;
