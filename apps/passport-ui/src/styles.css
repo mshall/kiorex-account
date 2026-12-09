@@ -258,3 +258,16 @@ input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) { 
   .toolbar select#kx-theme { min-width: 0; width: 5.2rem; }
   .topbar .btn-ghost { font-size: .875rem; }
 }
+
+/* Home cards in the shared paper style (workspace _brand/cards; founder reference, 9 Dec 2026). Presentation only. */
+.grid.home > .card { --tile: #f8f7f4; border: 0; border-radius: 24px; padding: 1.625rem; background: var(--tile); box-shadow: 0 0 0 1px rgba(20,20,22,.05), inset 0 1px 0 #fff, 0 28px 46px -30px rgba(40,34,20,.35), 0 2px 4px rgba(40,34,20,.04); animation: none; }
+:root[data-theme="dark"] .grid.home > .card { --tile: var(--kx-surface); box-shadow: 0 0 0 1px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.07), 0 28px 46px -30px rgba(0,0,0,.8); }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .grid.home > .card { --tile: var(--kx-surface); box-shadow: 0 0 0 1px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.07), 0 28px 46px -30px rgba(0,0,0,.8); } }
+.grid.home > .card h2 { display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 500; color: var(--kx-text-muted); }
+.grid.home > .card h2::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--kx-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .grid.home > .card { animation: kc-in 650ms cubic-bezier(.65,0,.35,1) both; }
+  .grid.home > .card:nth-child(2) { animation-delay: 80ms; } .grid.home > .card:nth-child(3) { animation-delay: 160ms; } .grid.home > .card:nth-child(n+4) { animation-delay: 240ms; }
+}
+.grid.home > .card:has([role="alert"]) { animation: none; }
+@keyframes kc-in { from { transform: translateY(22px) scale(.955); } }

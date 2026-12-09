@@ -35,7 +35,7 @@ export function HomePage() {
   return (
     <>
       <h1>{account.name ? t('home.hello', { name: account.name }) : t('home.helloAnon')}</h1>
-      <div className="grid">
+      <div className="grid home">
         <Card title={t('home.profile')}>
           <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
             <Field label={t('home.name')} hint={t('home.nameHint')}>{(p) => <input {...p} name="name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
