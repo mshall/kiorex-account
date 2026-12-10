@@ -103,6 +103,13 @@ export const ASSISTANT = {
   skip: t('تخط الحركة', 'Skip animation'),
 };
 
+export const HAND_ATLAS = {
+  title: t('أطلس اليد: طبقة بعد طبقة', 'Hand atlas: one layer at a time'),
+  group: t('اختر الطبقة التشريحية', 'Choose an anatomy layer'),
+  layers: t(['الهيكل العظمي', 'الأربطة', 'الأوعية والأعصاب', 'الشبكة الكاملة'], ['Skeleton', 'Ligaments', 'Vessels and nerves', 'Full network']),
+  note: t('رسم توضيحي، وليس صورة طبية لأي مريض', 'Illustration, not a medical image of any patient'),
+};
+
 export const ANATOMY = {
   eyebrow: t('التوضيح البصري', 'Clinical visualisation'),
   title: t('شرح مرئي يساعد المريض على الفهم', 'Visual explanations that help a patient follow'),

@@ -5,7 +5,7 @@ import type { PlansLabels } from './plans';
 import { graphFilter, isNoindexPath } from './seo-settings';
 import { AUDIENCE, EXTRA_FAQ, FEED, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VERTICALS_COPY } from './content-home';
 import { DAYS, WORKSPACE } from './content-workspace';
-import { ANATOMY, ASSISTANT, DEMO, FINAL, INTELLIGENCE, NETWORK, SURGICAL } from './content-landing';
+import { ANATOMY, ASSISTANT, DEMO, FINAL, HAND_ATLAS, INTELLIGENCE, NETWORK, SURGICAL } from './content-landing';
 import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
 export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -122,6 +122,12 @@ function anatomy(l: Lang): string {
 <div class="anatomy reveal"><figure data-kxm-track><div class="kxm-scene kxm-grain" data-scene="grain" role="img" aria-label="${esc(ANATOMY.body[l])}"></div><figcaption>${esc(ANATOMY.body[l])}</figcaption></figure><figure><div class="kxm-scene kxm-iris" data-scene="iris" role="img" aria-label="${esc(ANATOMY.eye[l])}"></div><figcaption>${esc(ANATOMY.eye[l])}</figcaption><p class="kxm-controls js-only"><button type="button" class="kxm-ctl" data-iris-replay>${esc(ANATOMY.replay[l])}</button></p></figure></div></div></section>`;
 }
 
+/** Shown by the script only when the licensed viewer is present and can run. */
+function handAtlas(l: Lang): string {
+  const options = JSON.stringify({ layers: HAND_ATLAS.layers[l], note: HAND_ATLAS.note[l], groupLabel: HAND_ATLAS.group[l] });
+  return `<section class="sec alt" id="hand-atlas" aria-labelledby="hand-atlas-h" data-hand-atlas="${esc(options)}" hidden><div class="wrap"><div class="sec-head"><h2 id="hand-atlas-h">${esc(HAND_ATLAS.title[l])}</h2></div><div data-hand-atlas-host></div></div></section>`;
+}
+
 function verticals(cfg: SiteConfig, l: Lang): string {
   const C = VERTICALS_COPY;
   const cards = VERTICALS.map((id) => {
@@ -215,7 +221,7 @@ function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: 
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
-  const main = [hero(cfg, l), verticals(cfg, l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), modes(cfg, l), intelligence(l), assistant(l), anatomy(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
+  const main = [hero(cfg, l), verticals(cfg, l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), modes(cfg, l), intelligence(l), assistant(l), anatomy(l), handAtlas(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
   return shell(cfg, l, cfg.seo?.text[l]?.title ?? HERO.title[l], cfg.seo?.text[l]?.description ?? HERO.description[l], a, main);
 }
 

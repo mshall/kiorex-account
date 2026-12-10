@@ -3,6 +3,7 @@ import defaults from './form-defaults.json';
 import { mountJoinForm } from './form';
 import { mountPlans, type PlansLabels } from './plans';
 import { bindTabs } from './tabs';
+import { mountHandAtlas } from './premium';
 import { storeLang, switchTarget } from './lang-pref';
 import type { FormConfig } from './lead';
 
@@ -93,6 +94,9 @@ document.addEventListener('click', (e) => {
   const b = (e.target as Element | null)?.closest<HTMLElement>('[data-join-mode],[data-join-module]');
   if (b) join?.prefill({ mode: b.dataset.joinMode, module: b.dataset.joinModule, type: b.dataset.joinType });
 });
+
+const atlas = document.getElementById('hand-atlas');
+if (atlas) void mountHandAtlas(atlas);
 
 // the live plans: read from the platform when the page loads; the static text stays when that fails
 const plansHost = document.querySelector<HTMLElement>('[data-plans]');

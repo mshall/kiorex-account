@@ -45,6 +45,8 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   put('assets/fonts/PlusJakartaSans-SemiBold-latin.woff2', readFileSync(path.join(VENDOR_DIR, 'PlusJakartaSans-SemiBold-latin.woff2')));
   put('assets/fonts/OFL.txt', readFileSync(path.join(VENDOR_DIR, 'OFL.txt')));
   for (const p of renderPages(cfg, assets)) put(p.path, unmarked(p.body));
+  // an empty premium manifest, so a build without the private package asks for nothing that is missing; the deploy replaces it
+  put('premium/manifest.json', '{"families":{}}\n');
   put('robots.txt', robotsTxt(cfg));
   if (cfg.indexable) put('sitemap.xml', sitemapXml(cfg));
   // A static bucket cannot answer 301/410: the approved redirect rules go to the deploy step (edge function input), never into a page
