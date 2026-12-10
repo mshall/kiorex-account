@@ -60,13 +60,24 @@ test.describe('language, layout and navigation', () => {
     test(`no horizontal scroll at ${width}px (${lang}); the phone menu opens and closes with Escape`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 }); await page.goto(`/${lang}/`); await settle(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      if (width < 992) {
+      if (width < 1120) {
         const btn = page.locator('[data-menu-toggle]'); await expect(btn).toBeVisible(); await btn.click(); await expect(btn).toHaveAttribute('aria-expanded', 'true');
         await expect(page.locator('#site-nav').getByRole('link', { name: lang === 'ar' ? 'الباقات' : 'Plans' })).toBeVisible();
         await page.keyboard.press('Escape'); await expect(btn).toHaveAttribute('aria-expanded', 'false');
       }
     });
   }
+  test('header labels stay on one line at every width that shows the full navigation', async ({ page }) => {
+    for (const lang of ['en', 'ar']) {
+      await page.goto(`/${lang}/`);
+      for (const width of [1120, 1180, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect(page.locator('[data-menu-toggle]')).toBeHidden();
+        const tall = await page.locator('#site-nav a').evaluateAll((links) => links.filter((a) => a.getBoundingClientRect().height > 52).map((a) => a.textContent?.trim()));
+        expect(tall, `${lang} ${width}px`).toEqual([]);
+      }
+    }
+  });
   test('in-page navigation reaches the sections and marks the one being read', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/en/');
     await page.locator('#site-nav').getByRole('link', { name: 'Security' }).click(); await expect(page.locator('#security-h')).toBeInViewport();

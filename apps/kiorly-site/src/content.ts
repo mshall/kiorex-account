@@ -260,7 +260,7 @@ export const JOIN = {
 };
 
 export const FOOT = {
-  line: t('كيورلي من كيوريكس', 'Kiorly by Kiorex'), blurb: t('منتجات كيورلي: كيورلي كلينيك وكيورلي فارماسي وكيورلي لاب وكيورلي للتمريض، من كيوريكس.', 'Kiorly Clinic, Kiorly Pharmacy, Kiorly Lab and Kiorly Nurse, by Kiorex.'),
+  line: t('كيورلي من كيوريكس', 'Kiorly by Kiorex'), blurb: t('منتجات كيورلي: كيورلي كلينيك وكيورلي للأسنان وكيورلي فارماسي وكيورلي لاب وكيورلي راديولوجي وكيورلي للتمريض، من كيوريكس.', 'Kiorly Clinic, Kiorly Dental, Kiorly Pharmacy, Kiorly Lab, Kiorly Radiology and Kiorly Nurse, by Kiorex.'),
   contact: t('تواصل', 'Contact'), sections: t('الأقسام', 'Sections'), preview: t('نسخة تجريبية: الصياغة قيد المراجعة.', 'Preview build: copy under review.'),
   needs: t('محتوى مبدئي', 'Draft content'),
 };
