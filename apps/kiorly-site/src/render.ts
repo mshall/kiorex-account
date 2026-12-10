@@ -1,4 +1,5 @@
 /** Static HTML rendering of the Kiorly page (one single-page experience per language) and its 404. Pure functions: config in, strings out (the build script writes the files). */
+import { PREMIUM } from './content-premium';
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
 import type { PlansLabels } from './plans';
@@ -122,11 +123,15 @@ function anatomy(l: Lang): string {
 <div class="anatomy reveal"><figure data-kxm-track><div class="kxm-scene kxm-grain" data-scene="grain" role="img" aria-label="${esc(ANATOMY.body[l])}"></div><figcaption>${esc(ANATOMY.body[l])}</figcaption></figure><figure><div class="kxm-scene kxm-iris" data-scene="iris" role="img" aria-label="${esc(ANATOMY.eye[l])}"></div><figcaption>${esc(ANATOMY.eye[l])}</figcaption><p class="kxm-controls js-only"><button type="button" class="kxm-ctl" data-iris-replay>${esc(ANATOMY.replay[l])}</button></p></figure></div></div></section>`;
 }
 
-/** Shown by the script only when the licensed viewer is present and can run. */
-function handAtlas(l: Lang): string {
-  const options = JSON.stringify({ layers: HAND_ATLAS.layers[l], note: HAND_ATLAS.note[l], groupLabel: HAND_ATLAS.group[l] });
-  return `<section class="sec alt" id="hand-atlas" aria-labelledby="hand-atlas-h" data-hand-atlas="${esc(options)}" hidden><div class="wrap"><div class="sec-head"><h2 id="hand-atlas-h">${esc(HAND_ATLAS.title[l])}</h2></div><div data-hand-atlas-host></div></div></section>`;
+/** A section for a licensed visual: shown by the script only when the private package is present and the visual can run. */
+function premium(id: string, family: string, title: string, options: object, alt = false): string {
+  return `<section class="sec${alt ? ' alt' : ''}" id="${id}" aria-labelledby="${id}-h" data-premium="${family}" data-options="${esc(JSON.stringify(options))}" hidden><div class="wrap"><div class="sec-head"><h2 id="${id}-h">${esc(title)}</h2></div><div data-premium-host></div></div></section>`;
 }
+
+const handAtlas = (l: Lang): string => premium('hand-atlas', 'hand-atlas', HAND_ATLAS.title[l], { layers: HAND_ATLAS.layers[l], note: HAND_ATLAS.note[l], groupLabel: HAND_ATLAS.group[l] }, true);
+const orbit = (l: Lang): string => premium('platform-orbit', 'your-sphere', PREMIUM.orbit.title[l], { label: PREMIUM.orbit.label[l], bodies: PREMIUM.orbit.bodies[l] });
+const eye = (l: Lang): string => premium('clear-view', 'iris-vision', PREMIUM.eye.title[l], { note: PREMIUM.eye.note[l] }, true);
+const wholePerson = (l: Lang): string => premium('whole-person', 'knowsugar', PREMIUM.body.title[l], { note: PREMIUM.body.note[l] });
 
 function verticals(cfg: SiteConfig, l: Lang): string {
   const C = VERTICALS_COPY;
@@ -221,7 +226,7 @@ function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: 
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
-  const main = [hero(cfg, l), verticals(cfg, l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), modes(cfg, l), intelligence(l), assistant(l), anatomy(l), handAtlas(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
+  const main = [hero(cfg, l), verticals(cfg, l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), orbit(l), modes(cfg, l), intelligence(l), eye(l), assistant(l), anatomy(l), handAtlas(l), wholePerson(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
   return shell(cfg, l, cfg.seo?.text[l]?.title ?? HERO.title[l], cfg.seo?.text[l]?.description ?? HERO.description[l], a, main);
 }
 
