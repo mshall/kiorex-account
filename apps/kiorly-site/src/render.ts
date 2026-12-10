@@ -4,12 +4,13 @@ import { connectionDiagram, icon, mockup, sprite } from './art';
 import type { PlansLabels } from './plans';
 import { graphFilter, isNoindexPath } from './seo-settings';
 import { AUDIENCE, EXTRA_FAQ, FEED, HERO_FACTS, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VERTICALS_COPY } from './content-home';
+import { ANATOMY, ASSISTANT, DEMO, FINAL, INTELLIGENCE, NETWORK, SURGICAL } from './content-landing';
 import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
 export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-export interface Assets { css: string; js: string; langJs: string; bootJs: string }
+export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string }
 export interface OutFile { path: string; body: string }
-export const SECTIONS = ['verticals', 'how', 'modules', 'audience', 'platform', 'connected', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
+export const SECTIONS = ['verticals', 'modules', 'surgical', 'connected', 'intelligence', 'assistant', 'anatomy', 'how', 'audience', 'platform', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
 
 const dir = (l: Lang) => (l === 'ar' ? 'rtl' : 'ltr');
 export const urlPath = (l: Lang): string => `/${l}/`;
@@ -53,7 +54,7 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
 }
 
 function header(cfg: SiteConfig, l: Lang, base = ''): string {
-  const links = [['verticals', NAV.products], ['how', UI.nav.how], ['platform', UI.nav.platform], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq]] as const;
+  const links = [['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq]] as const;
   return `<a class="skip" href="#main">${esc(NAV.skip[l])}</a><div class="scroll-progress" aria-hidden="true"></div>${cfg.previewBanner ? `<aside class="preview" aria-label="${esc(COMMON.previewBanner[l])}">${esc(COMMON.previewBanner[l])}</aside>` : ''}
 <header class="top"><div class="wrap bar">
 <a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}">${logoPair(l, 156, 37, BRAND[l])}</a>
@@ -64,19 +65,56 @@ function header(cfg: SiteConfig, l: Lang, base = ''): string {
 
 function footer(cfg: SiteConfig, l: Lang, base = ''): string {
   return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(l, 150, 36, BRAND[l])}<span class="by">${esc(l === 'ar' ? 'من' : 'by')}</span><img src="${KIOREX_FULL}" width="140" height="41" alt="Kiorex"></div><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
-<nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav></div></footer>`;
+<nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav></div></footer>`;
 }
 
 const sectionHead = (id: string, eyebrow: string, title: string, lead: string) => `<div class="sec-head reveal"><p class="eyebrow">${esc(eyebrow)}</p><h2 id="${id}-h">${esc(title)}</h2><p class="lead">${esc(lead)}</p></div>`;
 const needsHuman = (cfg: SiteConfig, text: string) => (cfg.previewBanner ? `<p class="nh" data-needs-human><span class="nh-tag">${esc(FOOT.needs.en)}</span> ${esc(text)}</p>` : '');
 
+function demoWorkspace(l: Lang): string {
+  const stat = (label: string, n: number) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(label)}</p><p class="kc-stat kc-stat--dense"><span data-kc-count="${n}">${n}</span></p></div>`;
+  const rows = DEMO.rows[l].map((r) => `<li class="kc-row"><span class="kc-row-main"><span class="kc-row-title">${esc(r.name)}</span><span class="kc-row-sub">${esc(r.sub)}</span></span><span class="kc-chip kc-chip--quiet">${esc(r.chip)}</span></li>`).join('');
+  return `<aside class="demo-frame" aria-label="${esc(DEMO.region[l])}"><div class="demo-tilt" data-tilt><div class="demo-head"><span class="demo-title">${esc(DEMO.title[l])}</span><span class="kxm-demo-tag">${esc(DEMO.tag[l])}</span></div><div class="demo-stats">${stat(DEMO.appointments[l], 12)}${stat(DEMO.review[l], 3)}</div><div class="kc-card"><p class="kc-label">${esc(DEMO.queue[l])}</p><ul class="kc-list">${rows}</ul></div></div></aside>`;
+}
+
 function hero(cfg: SiteConfig, l: Lang): string {
-  const rows = FEED.rows[l].map((r, i) => `<li class="feed-row f${i + 1}" data-acc="${r.id}"><span class="feed-ic">${icon(r.id)}</span><span class="feed-tx"><strong>${esc(r.name)}</strong><small>${esc(r.text)}</small></span><span class="feed-dot" aria-hidden="true"></span></li>`).join('');
-  return `<section class="hero" id="top" aria-labelledby="hero-h"><div class="hero-bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div><div class="wrap hero-grid">
+  return `<section class="hero" id="top" aria-labelledby="hero-h"><div class="hero-bg" aria-hidden="true"></div><div class="kxm-scene kxm-backdrop" data-scene="light" aria-hidden="true"></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow pill">${esc(HERO.eyebrow[l])}</p><h1 id="hero-h">${esc(HERO.h1[l])}</h1><p class="lead">${esc(HERO.lead[l])}</p>
-<p class="row"><a class="btn big" href="#join" data-join-mode="">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#verticals">${esc(HERO.ctaSecondary[l])}</a></p>
+<p class="row"><a class="btn big" href="#join" data-join-mode="">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#verticals">${esc(HERO.ctaSecondary[l])}</a><a class="text-link" href="#plans">${esc(DEMO.pricing[l])}</a></p>
 <ul class="facts">${HERO_FACTS[l].map((f) => `<li><strong>${esc(f.n)}</strong><span>${esc(f.l)}</span></li>`).join('')}</ul></div>
-<aside class="feed" aria-label="${esc(HERO.alt[l])}"><div class="feed-head"><span class="feed-title">${esc(FEED.title[l])}</span><span class="feed-sub">${esc(FEED.sub[l])}</span></div><ol class="feed-list">${rows}</ol><p class="feed-foot">${icon('consent')}<span>${esc(FEED.foot[l])}</span></p></aside></div></section>`;
+${demoWorkspace(l)}</div></section>`;
+}
+
+function surgical(cfg: SiteConfig, l: Lang): string {
+  const cols = SURGICAL.stages[l].map((s, i) => `<div class="kxm-col" data-kxm-col="${esc(s.name)}"><h4>${esc(s.name)}<small>${esc(s.owner)}</small></h4><ul>${i === 0 ? `<li data-kxm-card="${esc(SURGICAL.card[l])}">${esc(SURGICAL.card[l])}</li>` : ''}</ul></div>`).join('');
+  return `<section class="sec alt" id="surgical" aria-labelledby="surgical-h"><div class="wrap">${sectionHead('surgical', SURGICAL.eyebrow[l], SURGICAL.title[l], SURGICAL.lead[l])}
+<p class="preview-note reveal">${icon('surgical')}<span class="vstat is-beta">${esc(SURGICAL.preview[l])}</span><span>${esc(SURGICAL.previewNote[l])}</span></p>
+<div class="board-wrap reveal" data-board><div class="board-head"><h3>${esc(SURGICAL.boardTitle[l])}</h3><span class="kxm-demo-tag">${esc(DEMO.tag[l])}</span></div><div class="kxm-board">${cols}</div><p class="board-actions"><button type="button" class="btn ghost js-only" data-kxm-advance>${esc(SURGICAL.advance[l])}</button></p><p class="sr" aria-live="polite" data-kxm-live></p></div>
+<ul class="cards three stagger">${SURGICAL.owners[l].map((o) => `<li class="card reveal"><span class="ico">${icon(o.k)}</span><h3>${esc(o.t)}</h3><p>${esc(o.x)}</p></li>`).join('')}</ul>
+<p class="center-text surgical-cta reveal"><a class="btn big" href="#join" data-join-mode="CONNECTED">${esc(SURGICAL.cta[l])}</a></p></div></section>`;
+}
+
+function network(l: Lang): string {
+  const nodes = NETWORK.nodes[l];
+  return `<div class="eco reveal" data-eco><div class="kxm-scene kxm-eco" data-scene="orbit" role="group" aria-label="${esc(NETWORK.region[l])}"><p class="eco-center">${esc(NETWORK.center[l])}</p><ul class="kxm-eco-nodes">${nodes.map((n, i) => `<li><button type="button" class="kxm-node" data-kxm-node="${n.id}" aria-pressed="${i === 0}">${icon(n.id)}<span>${esc(n.name)}</span></button></li>`).join('')}</ul></div>
+<ul class="eco-details" aria-live="polite">${nodes.map((n) => `<li data-eco-detail="${n.id}"><strong>${esc(n.name)}</strong> <span>${esc(n.x)}</span></li>`).join('')}</ul><p class="muted center-text">${esc(NETWORK.hint[l])}</p></div>`;
+}
+
+function intelligence(l: Lang): string {
+  const rows = FEED.rows[l].map((r, i) => `<li class="feed-row f${i + 1}" data-acc="${r.id}"><span class="feed-ic">${icon(r.id)}</span><span class="feed-tx"><strong>${esc(r.name)}</strong><small>${esc(r.text)}</small></span><span class="feed-dot" aria-hidden="true"></span></li>`).join('');
+  return `<section class="sec" id="intelligence" aria-labelledby="intelligence-h"><div class="wrap">${sectionHead('intelligence', INTELLIGENCE.nav[l], INTELLIGENCE.title[l], INTELLIGENCE.lead[l])}
+<div class="intel"><div class="intel-flow"><div class="kxm-scene beam" data-scene="beam" aria-hidden="true"></div><aside class="feed reveal" aria-label="${esc(HERO.alt[l])}"><div class="feed-head"><span class="feed-title">${esc(FEED.title[l])}</span><span class="feed-sub">${esc(FEED.sub[l])}</span></div><ol class="feed-list">${rows}</ol><p class="feed-foot">${icon('consent')}<span>${esc(FEED.foot[l])}</span></p></aside></div>
+<ul class="cards tiles stagger">${INTELLIGENCE.tiles[l].map((c) => `<li class="card reveal"><span class="ico">${icon(c.k)}</span><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p></li>`).join('')}</ul></div></div></section>`;
+}
+
+function assistant(l: Lang): string {
+  return `<section class="sec alt" id="assistant" aria-labelledby="assistant-h"><div class="wrap">${sectionHead('assistant', ASSISTANT.eyebrow[l], ASSISTANT.title[l], ASSISTANT.lead[l])}
+<div class="assist reveal" data-assistant><div class="kxm-scene kxm-orb" data-scene="orb" aria-hidden="true"></div><div class="assist-chat"><p class="kxm-demo-tag">${esc(ASSISTANT.note[l])}</p><ul class="kxm-chat">${ASSISTANT.lines[l].map((x) => `<li data-kxm-line="${x.s}">${esc(x.x)}</li>`).join('')}</ul><p class="kxm-controls js-only"><button type="button" class="kxm-ctl" data-kxm-replay>${esc(ASSISTANT.replay[l])}</button><button type="button" class="kxm-ctl" data-kxm-skip>${esc(ASSISTANT.skip[l])}</button></p></div></div></div></section>`;
+}
+
+function anatomy(l: Lang): string {
+  return `<section class="sec" id="anatomy" aria-labelledby="anatomy-h"><div class="wrap">${sectionHead('anatomy', ANATOMY.eyebrow[l], ANATOMY.title[l], ANATOMY.lead[l])}
+<div class="anatomy reveal"><figure data-kxm-track><div class="kxm-scene kxm-grain" data-scene="grain" role="img" aria-label="${esc(ANATOMY.body[l])}"></div><figcaption>${esc(ANATOMY.body[l])}</figcaption></figure><figure><div class="kxm-scene kxm-iris" data-scene="iris" role="img" aria-label="${esc(ANATOMY.eye[l])}"></div><figcaption>${esc(ANATOMY.eye[l])}</figcaption><p class="kxm-controls js-only"><button type="button" class="kxm-ctl" data-iris-replay>${esc(ANATOMY.replay[l])}</button></p></figure></div></div></section>`;
 }
 
 function verticals(cfg: SiteConfig, l: Lang): string {
@@ -128,6 +166,7 @@ function modes(cfg: SiteConfig, l: Lang): string {
 
 function connected(cfg: SiteConfig, l: Lang): string {
   return `<section class="sec" id="connected" aria-labelledby="connected-h"><div class="wrap">${sectionHead('connected', NAV.connected[l], CONNECTED.title[l], CONNECTED.lead[l])}
+${network(l)}
 <figure class="diagram reveal">${connectionDiagram(l, CONNECTED.diagramAlt[l])}<figcaption class="by-line"><img src="${KIOREX_FULL}" width="180" height="53" alt="Kiorex"></figcaption></figure>
 <ul class="cards">${CONNECTED.items[l].map((it) => `<li class="card reveal"><span class="ico">${icon(it.k)}</span><h3>${esc(it.title)}</h3><p>${esc(clean(cfg, it.text))}</p></li>`).join('')}</ul></div></section>`;
 }
@@ -156,7 +195,8 @@ function plans(cfg: SiteConfig, l: Lang): string {
 }
 
 function faq(cfg: SiteConfig, l: Lang): string {
-  return `<section class="sec" id="faq" aria-labelledby="faq-h"><div class="wrap narrow">${sectionHead('faq', NAV.faq[l], FAQ.title[l], '')}<div class="faq reveal">${faqItems(l).map((f) => `<details><summary>${esc(f.q)}${icon('plus', 'ic plus')}</summary><p>${esc(clean(cfg, f.a))}</p></details>`).join('')}</div></div></section>`;
+  return `<section class="sec" id="faq" aria-labelledby="faq-h"><div class="wrap narrow">${sectionHead('faq', NAV.faq[l], FAQ.title[l], '')}<div class="faq reveal">${faqItems(l).map((f) => `<details><summary>${esc(f.q)}${icon('plus', 'ic plus')}</summary><p>${esc(clean(cfg, f.a))}</p></details>`).join('')}</div>
+<div class="final-cta reveal"><h3>${esc(FINAL.title[l])}</h3><p>${esc(FINAL.lead[l])}</p><p><a class="btn big kxm-glow" href="#join" data-join-mode="">${esc(FINAL.cta[l])}</a></p></div></div></section>`;
 }
 
 function join(cfg: SiteConfig, l: Lang): string {
@@ -166,11 +206,11 @@ ${cfg.leadEndpoint ? '' : `<div class="alert" role="note" data-mock-banner>${esc
 }
 
 function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string } = {}): string {
-  return `<!doctype html><html lang="${l}" dir="${dir(l)}"><head>${head(cfg, l, title, description, a, opts.noindex)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base)}<main id="main" tabindex="-1">${main}</main>${footer(cfg, l, opts.base)}${opts.script === false ? '' : `<script src="${a.js}" defer></script>`}</body></html>`;
+  return `<!doctype html><html lang="${l}" dir="${dir(l)}"><head>${head(cfg, l, title, description, a, opts.noindex)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base)}<main id="main" tabindex="-1">${main}</main>${footer(cfg, l, opts.base)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>`}</body></html>`;
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
-  const main = [hero(cfg, l), verticals(cfg, l), how(cfg, l), modules(cfg, l), audience(cfg, l), platform(cfg, l), modes(cfg, l), connected(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
+  const main = [hero(cfg, l), verticals(cfg, l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), modes(cfg, l), intelligence(l), assistant(l), anatomy(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
   return shell(cfg, l, cfg.seo?.text[l]?.title ?? HERO.title[l], cfg.seo?.text[l]?.description ?? HERO.description[l], a, main);
 }
 
