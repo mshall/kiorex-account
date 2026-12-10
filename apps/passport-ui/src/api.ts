@@ -42,6 +42,8 @@ export interface ActAsResult { access_token: string; expires_in: number; scope: 
 export interface Conflict { code: string; severity: 'blocking' | 'info'; detail: Record<string, unknown> }
 export interface LinkView { link_id: string; status: string; primary_sub: string; secondary_sub: string; conflicts: Conflict[]; resolution: unknown; requested_at: string; verified_at: string | null; reviewed_by: string | null; reviewed_at: string | null; review_note: string | null }
 export interface Resolution { name?: 'primary' | 'secondary'; membership_roles?: Record<string, string> }
+export interface Workspace { id: string; product: string; edition: string | null; org_id: string; org_name: string; role: string; product_url: string; membership_id: string }
+export interface WorkspaceContext { context_id: string; workspace: Workspace; expires_at: string }
 export interface Membership { org_id: string; legal_name: string; country: string; edition?: string; membership_id: string; role_hint: string; status: string; effective_from: string }
 export interface OrgMember { membership_id: string; sub: string; name: string | null; role_hint: string; status: string; effective_from: string }
 export interface PendingInvitation { invitation_id: string; org_id: string; legal_name: string; role_hint: string; expires_at: string; invited_by_name: string | null }
@@ -110,6 +112,8 @@ export interface Api {
   createScimToken(orgId: string, label: string): Promise<ScimTokenCreated>;
   revokeScimToken(orgId: string, tokenId: string): Promise<void>;
   connectedApps(): Promise<ConnectedApp[]>;
+  workspaces(): Promise<Workspace[]>;
+  selectWorkspace(workspaceId: string): Promise<WorkspaceContext>;
   revokeApp(clientId: string): Promise<void>;
   exportData(): Promise<Record<string, unknown>>;
   deleteAccount(): Promise<void>;
@@ -202,6 +206,8 @@ export function createApi(baseUrl: string, auth: AuthLike, doFetch: typeof fetch
     scimTokens: async (id) => (await call<{ tokens: ScimToken[] }>('GET', `/api/orgs/${enc(id)}/scim-tokens`)).tokens,
     createScimToken: (id, label) => call('POST', `/api/orgs/${enc(id)}/scim-tokens`, { label }),
     revokeScimToken: async (id, tid) => { await call('DELETE', `/api/orgs/${enc(id)}/scim-tokens/${enc(tid)}`); },
+    workspaces: async () => (await call<{ workspaces: Workspace[] }>('GET', '/api/workspaces')).workspaces,
+    selectWorkspace: (id) => call<WorkspaceContext>('POST', '/api/workspaces/select', { workspace_id: id }),
     connectedApps: async () => (await call<{ apps: ConnectedApp[] }>('GET', '/api/connected-apps')).apps,
     revokeApp: async (id) => { await call('DELETE', `/api/connected-apps/${enc(id)}`); },
     exportData: () => call('GET', '/api/account/export'),

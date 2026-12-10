@@ -83,11 +83,34 @@ export class Orgs {
   /** ADR-038 Kiorly Home: workspaces from ACTIVE, unexpired memberships of active organisations (no pending/ended; never reveals other people's orgs). */
   async workspaces(sub: string): Promise<Workspace[]> {
     const r = await this.c.pool.query(
-      `SELECT o.org_id, o.legal_name, o.edition, o.product_refs, m.role_hint
+      `SELECT o.org_id, o.legal_name, o.edition, o.product_refs, m.role_hint, m.id AS membership_id
          FROM memberships m JOIN organizations o ON o.org_id=m.org_id
         WHERE m.sub=$1 AND m.status='active' AND o.status='active' AND m.effective_from <= $2 AND (m.expires_at IS NULL OR m.expires_at > $2) ORDER BY m.created_at`,
       [sub, new Date(this.c.now() * 1000)]);
     return deriveWorkspaces(r.rows, this.c.cfg);
+  }
+
+  /** Establishes a new context for one workspace the person holds now. Roles are never combined across organisations. */
+  async selectWorkspace(sub: string, workspaceId: unknown) {
+    const w = (await this.workspaces(sub)).find((x) => x.id === workspaceId);
+    if (!w) throw new HttpError(404, 'workspace_not_found');
+    const now = new Date(this.c.now() * 1000);
+    const expires = new Date(now.getTime() + 12 * 3600_000);
+    const id = ulid();
+    await this.c.pool.query(`DELETE FROM workspace_contexts WHERE sub=$1 AND expires_at <= $2`, [sub, now]);
+    await this.c.pool.query(`INSERT INTO workspace_contexts (context_id, sub, workspace_id, membership_id, role_hint, created_at, expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [id, sub, w.id, w.membership_id, w.role, now, expires]);
+    await this.c.audit.record('workspace.selected', sub, { org: w.org_id, product: w.product });
+    return { context_id: id, workspace: w, expires_at: expires.toISOString() };
+  }
+
+  /** Is that context still good? Stale once the membership ended, expired, was re-created or changed role, or the product went away. */
+  async workspaceContext(sub: string, contextId: string) {
+    const row = (await this.c.pool.query(`SELECT workspace_id, membership_id, role_hint, expires_at FROM workspace_contexts WHERE context_id=$1 AND sub=$2`, [contextId, sub])).rows[0] as
+      undefined | { workspace_id: string; membership_id: string; role_hint: string; expires_at: Date };
+    if (!row) throw new HttpError(404, 'workspace_context_not_found');
+    const w = (await this.workspaces(sub)).find((x) => x.id === row.workspace_id);
+    if (!w || w.membership_id !== row.membership_id || w.role !== row.role_hint || row.expires_at.getTime() <= this.c.now() * 1000) throw new HttpError(409, 'workspace_context_stale');
+    return { context_id: contextId, workspace: w, expires_at: row.expires_at.toISOString() };
   }
 
   private async myRole(orgId: string, sub: string): Promise<string> {

@@ -12,12 +12,12 @@ afterAll(async () => { await h.stop(); });
 describe('Radiology and Dental are first-class products (4 Dec 2026)', () => {
   it('workspaces for a radiology centre and a dental practice open their staff web at /app/; one person sees all six products under one identity', () => {
     const rows = [
-      { org_id: 'o_r', legal_name: 'Delta Imaging', edition: 'CLINIC', product_refs: { kiorly_radiology_tenant_id: 'rad_1' }, role_hint: 'radiologist' },
-      { org_id: 'o_d', legal_name: 'Nile Dental', edition: 'CLINIC', product_refs: { kiorly_dental_tenant_id: 'den_1' }, role_hint: 'dentist' },
-      { org_id: 'o_c', legal_name: 'Nile Clinic', edition: 'CLINIC', product_refs: { kiorly_clinic_tenant_id: 'c1' }, role_hint: 'doctor' },
-      { org_id: 'o_n', legal_name: 'Home Nursing', edition: 'NURSE', product_refs: {}, role_hint: 'nurse' },
-      { org_id: 'o_p', legal_name: 'Delta Pharmacy', edition: 'CLINIC', product_refs: { kiorly_pharmacy_tenant_id: 'p1' }, role_hint: 'pharmacist' },
-      { org_id: 'o_l', legal_name: 'Cairo Lab', edition: 'CLINIC', product_refs: { kiorly_lab_tenant_id: 'l1' }, role_hint: 'lab_technician' },
+      { org_id: 'o_r', legal_name: 'Delta Imaging', edition: 'CLINIC', product_refs: { kiorly_radiology_tenant_id: 'rad_1' }, role_hint: 'radiologist', membership_id: 'm1' },
+      { org_id: 'o_d', legal_name: 'Nile Dental', edition: 'CLINIC', product_refs: { kiorly_dental_tenant_id: 'den_1' }, role_hint: 'dentist', membership_id: 'm1' },
+      { org_id: 'o_c', legal_name: 'Nile Clinic', edition: 'CLINIC', product_refs: { kiorly_clinic_tenant_id: 'c1' }, role_hint: 'doctor', membership_id: 'm1' },
+      { org_id: 'o_n', legal_name: 'Home Nursing', edition: 'NURSE', product_refs: {}, role_hint: 'nurse', membership_id: 'm1' },
+      { org_id: 'o_p', legal_name: 'Delta Pharmacy', edition: 'CLINIC', product_refs: { kiorly_pharmacy_tenant_id: 'p1' }, role_hint: 'pharmacist', membership_id: 'm1' },
+      { org_id: 'o_l', legal_name: 'Cairo Lab', edition: 'CLINIC', product_refs: { kiorly_lab_tenant_id: 'l1' }, role_hint: 'lab_technician', membership_id: 'm1' },
     ];
     const ws = deriveWorkspaces(rows as never, cfg, {} as NodeJS.ProcessEnv, 'local');
     expect(ws.map((w) => `${w.product}:${w.edition ?? '-'}`)).toEqual(['radiology:-', 'dental:-', 'clinic:CLINIC', 'clinic:NURSE', 'pharmacy:-', 'lab:-']);
@@ -25,7 +25,7 @@ describe('Radiology and Dental are first-class products (4 Dec 2026)', () => {
     expect(ws.find((w) => w.product === 'dental')).toMatchObject({ product_url: 'http://localhost:4700/app', product_ref: 'den_1', role: 'dentist' });
   });
   it('where the environment has no Radiology or Dental web app yet (hosted hostnames undecided), the workspace is not offered, never guessed; an explicit URL turns it on', () => {
-    const rows = [{ org_id: 'o_r', legal_name: 'Delta Imaging', edition: 'CLINIC', product_refs: { kiorly_radiology_tenant_id: 'rad_1' }, role_hint: 'radiologist' }];
+    const rows = [{ org_id: 'o_r', legal_name: 'Delta Imaging', edition: 'CLINIC', product_refs: { kiorly_radiology_tenant_id: 'rad_1' }, role_hint: 'radiologist', membership_id: 'm1' }];
     expect(deriveWorkspaces(rows, cfg, {} as NodeJS.ProcessEnv, 'staging')).toEqual([]);
     expect(deriveWorkspaces(rows, cfg, { KX_WORKSPACE_URL_RADIOLOGY: 'https://radiology.example/app/' } as NodeJS.ProcessEnv, 'staging')[0]!.product_url).toBe('https://radiology.example/app');
   });
@@ -68,7 +68,7 @@ describe('ADR-038 GET /api/workspaces', () => {
 });
 
 describe('workspace URL derivation (config/domains.json, no code change per environment)', () => {
-  const row = (edition: string) => [{ org_id: 'o1', legal_name: 'X', edition, product_refs: {}, role_hint: 'owner' }];
+  const row = (edition: string) => [{ org_id: 'o1', legal_name: 'X', edition, product_refs: {}, role_hint: 'owner', membership_id: 'm1' }];
   it('production hosts', () => {
     const env = { KX_ENV: 'production' };
     expect(deriveWorkspaces(row('CLINIC'), cfg, env)[0]!.product_url).toBe('https://clinic.kiorly.com');
