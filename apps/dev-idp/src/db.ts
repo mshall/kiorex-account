@@ -127,6 +127,12 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS memberships_sub ON memberships (sub);
     CREATE INDEX IF NOT EXISTS memberships_org ON memberships (org_id);
+    -- Workspace switching: one row per selection (so each browser tab holds its own); re-checked against the live membership on every use.
+    CREATE TABLE IF NOT EXISTS workspace_contexts (
+      context_id text PRIMARY KEY, sub text NOT NULL, workspace_id text NOT NULL, membership_id text NOT NULL, role_hint text NOT NULL,
+      created_at timestamptz NOT NULL, expires_at timestamptz NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS workspace_contexts_sub ON workspace_contexts (sub);
     CREATE TABLE IF NOT EXISTS invitations (
       id text PRIMARY KEY, org_id text NOT NULL REFERENCES organizations(org_id), role_hint text NOT NULL, invitee_phone text NOT NULL,
       token_hash text NOT NULL UNIQUE, invited_by text NOT NULL, expires_at timestamptz NOT NULL, consumed_at timestamptz,

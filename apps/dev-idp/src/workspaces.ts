@@ -12,9 +12,9 @@ export type WorkspaceProduct = 'clinic' | 'pharmacy' | 'lab' | 'radiology' | 'de
 export const WORKSPACE_PRODUCTS: readonly WorkspaceProduct[] = ['clinic', 'pharmacy', 'lab', 'radiology', 'dental'];
 export interface Workspace {
   id: string; product: WorkspaceProduct; edition: 'CLINIC' | 'NURSE' | null; org_id: string; org_name: string; role: string;
-  product_url: string; product_ref: string | null; source: 'passport_membership';
+  product_url: string; product_ref: string | null; source: 'passport_membership'; membership_id: string;
 }
-interface Row { org_id: string; legal_name: string; edition: string; product_refs: Record<string, string> | null; role_hint: string }
+interface Row { org_id: string; legal_name: string; edition: string; product_refs: Record<string, string> | null; role_hint: string; membership_id: string }
 
 /** The product's web URL for this environment, or null when the environment has none (Radiology and Dental hosted hostnames are not decided yet: never guessed). */
 export function workspaceUrl(product: WorkspaceProduct, edition: string | null, env: NodeJS.ProcessEnv = process.env, tier: Tier = tierFromEnv(env.KX_ENV), path = ''): string {
@@ -42,6 +42,7 @@ export function deriveWorkspaces(rows: Row[], cfg: IdpConfig, env: NodeJS.Proces
       out.push({
         id: `${r.org_id}:${product}`, product, edition, org_id: r.org_id, org_name: r.legal_name, role: r.role_hint,
         product_url: url, product_ref: w?.products[product] ? refs[w.products[product]!.refKey] ?? null : null, source: 'passport_membership',
+        membership_id: r.membership_id,
       });
     }
   }

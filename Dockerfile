@@ -16,6 +16,7 @@ COPY apps/passport-ui/package.json apps/passport-ui/
 COPY apps/kiorly-home/package.json apps/kiorly-home/
 COPY packages/backchannel/package.json packages/backchannel/
 COPY packages/otp-sender/package.json packages/otp-sender/
+COPY packages/workspace-context/package.json packages/workspace-context/
 # vendored tarballs referenced by file: dependencies (apps/dev-idp: @kiorex/engines) must be present before npm ci
 COPY vendor ./vendor
 # Dev dependencies are needed at run time on purpose: tsx runs the TypeScript sources and esbuild + react bundle the Passport UI at start-up.
