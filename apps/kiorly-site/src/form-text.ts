@@ -25,7 +25,7 @@ export const FORM = {
   modules: t('المنتجات التي تهمك', 'Products you are interested in'), goLive: t('متى تريد البدء؟', 'When would you like to start?'),
   language: t('لغة التواصل', 'Preferred language'), contactChannel: t('وسيلة التواصل المفضلة', 'Preferred contact channel'), contactTime: t('أفضل وقت للتواصل', 'Best time to contact you'), note: t('ملاحظة (اختياري)', 'Note (optional)'),
   consent: t('أوافق على أن تحتفظ كيورلي بالبيانات التي أدخلتها وتستخدمها للتواصل معي بخصوص الانضمام إلى كيورلي، وفق سياسة الخصوصية.', 'I agree that Kiorly keeps the details I entered and uses them to contact me about joining Kiorly, under the privacy policy.'),
-  consentDraft: t('صياغة مبدئية بانتظار المراجعة القانونية (TODO_NEEDS_HUMAN).', 'Draft wording, pending legal review (TODO_NEEDS_HUMAN).'),
+  consentDraft: t('صياغة مبدئية بانتظار المراجعة القانونية.', 'Draft wording, pending legal review.'),
   answers: {
     rooms: t('عدد الغرف', 'Number of rooms'), practiceSetting: t('مكان الممارسة', 'Where you practise'), centralBilling: t('فوترة مركزية للفروع', 'Central billing across branches'), citiesCount: t('عدد المدن', 'Number of cities'),
     beds: t('عدد الأسرة', 'Number of beds'), departments: t('عدد الأقسام', 'Number of departments'), currentHis: t('لدينا نظام مستشفى حاليا', 'We have a hospital system today'), homeVisits: t('أقدم زيارات منزلية', 'I do home visits'),

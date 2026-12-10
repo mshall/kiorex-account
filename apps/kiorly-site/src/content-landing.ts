@@ -9,20 +9,6 @@ const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
 
 export const DEMO = {
   tag: t('بيانات تجريبية', 'Demo data'),
-  title: t('يوم العيادة', 'The clinic day'),
-  region: t('مثال توضيحي للوحة العمل، دون بيانات حقيقية', 'Illustrative workspace, no real data'),
-  appointments: t('مواعيد اليوم', 'Appointments today'),
-  review: t('نتائج بانتظار المراجعة', 'Results awaiting review'),
-  queue: t('قائمة الانتظار', 'Patient queue'),
-  rows: t([
-    { name: 'مريض تجريبي أ', sub: 'متابعة', chip: 'وصل' },
-    { name: 'مريض تجريبي ب', sub: 'زيارة أولى', chip: 'في الكشف' },
-    { name: 'مريض تجريبي ج', sub: 'طلب تحليل', chip: 'محجوز' },
-  ], [
-    { name: 'Demo patient A', sub: 'Follow-up', chip: 'Arrived' },
-    { name: 'Demo patient B', sub: 'First visit', chip: 'In consultation' },
-    { name: 'Demo patient C', sub: 'Lab order', chip: 'Booked' },
-  ]),
   pricing: t('الباقات والأسعار', 'See pricing'),
 };
 
@@ -115,6 +101,13 @@ export const ASSISTANT = {
   ]),
   replay: t('أعد العرض', 'Replay'),
   skip: t('تخط الحركة', 'Skip animation'),
+};
+
+export const HAND_ATLAS = {
+  title: t('أطلس اليد: طبقة بعد طبقة', 'Hand atlas: one layer at a time'),
+  group: t('اختر الطبقة التشريحية', 'Choose an anatomy layer'),
+  layers: t(['الهيكل العظمي', 'الأربطة', 'الأوعية والأعصاب', 'الشبكة الكاملة'], ['Skeleton', 'Ligaments', 'Vessels and nerves', 'Full network']),
+  note: t('رسم توضيحي، وليس صورة طبية لأي مريض', 'Illustration, not a medical image of any patient'),
 };
 
 export const ANATOMY = {

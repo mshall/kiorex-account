@@ -20,10 +20,13 @@ const SHARE_FILES = ['og-image.jpg', 'apple-touch-icon.png', 'favicon-32.png', '
 const FONT_FILES = ['Jost_400Regular.woff2', 'Jost_600SemiBold.woff2', 'IBMPlexSansArabic_400Regular.woff2', 'IBMPlexSansArabic_600SemiBold.woff2'];
 const VENDOR_DIR = path.resolve(APP_DIR, 'assets/vendor');
 
+/** Source copy marks unresolved human decisions with TODO_NEEDS_HUMAN. The marker never ships, in any build; the sentence around it stays. */
+const unmarked = (s: string): string => s.replace(/\s*\(TODO_NEEDS_HUMAN\)/g, '').replace(/TODO_NEEDS_HUMAN:\s*/g, '');
+
 const hash = (b: string | Buffer) => createHash('sha256').update(b).digest('hex').slice(0, 10);
 async function bundle(entry: string): Promise<string> {
   const r = await esbuild({ entryPoints: [path.join(APP_DIR, 'src', entry)], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none' });
-  return r.outputFiles[0]!.text;
+  return unmarked(r.outputFiles[0]!.text);
 }
 
 export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'dist')): Promise<void> {
@@ -41,7 +44,9 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   for (const f of FONT_FILES) put(`assets/fonts/${f}`, readFileSync(path.join(VENDOR_DIR, f)));
   put('assets/fonts/PlusJakartaSans-SemiBold-latin.woff2', readFileSync(path.join(VENDOR_DIR, 'PlusJakartaSans-SemiBold-latin.woff2')));
   put('assets/fonts/OFL.txt', readFileSync(path.join(VENDOR_DIR, 'OFL.txt')));
-  for (const p of renderPages(cfg, assets)) put(p.path, p.body);
+  for (const p of renderPages(cfg, assets)) put(p.path, unmarked(p.body));
+  // an empty premium manifest, so a build without the private package asks for nothing that is missing; the deploy replaces it
+  put('premium/manifest.json', '{"families":{}}\n');
   put('robots.txt', robotsTxt(cfg));
   if (cfg.indexable) put('sitemap.xml', sitemapXml(cfg));
   // A static bucket cannot answer 301/410: the approved redirect rules go to the deploy step (edge function input), never into a page

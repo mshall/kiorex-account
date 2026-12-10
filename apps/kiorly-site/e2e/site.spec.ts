@@ -49,7 +49,7 @@ test.describe('language, layout and navigation', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await page.getByRole('link', { name: 'العربية' }).click();
     await expect(page).toHaveURL(/\/ar\/$/); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('الرعاية الصحية');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('منشأتك الصحية');
     expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
     // the logo sits at the right edge and the CTA at the left in RTL
     const [logo, cta] = await Promise.all([page.locator('.logo').boundingBox(), page.locator('#site-nav .btn.small').last().boundingBox()]);
@@ -212,7 +212,7 @@ test.describe('join form (mock mode: validates, sends nothing)', () => {
     await page.locator('#f-phone').fill('٠١٠٠١٢٣٤٥٦٧'); await page.locator('#f-email').fill('a@b.co'); await next(page);
     await page.locator('#f-licences-taxCard').fill('<bad>'); await next(page); await expect(page.locator('#e-licences-taxCard')).toBeVisible();
     await page.locator('#f-licences-taxCard').fill('555-444'); await page.locator('input[name=modules][value=LAB]').check({ force: true }); await next(page);
-    await page.locator('[data-submit]').click(); await expect(page.locator('#e-consent')).toContainText('must agree'); await expect(page.locator('[data-needs-human=consent]')).toContainText('TODO_NEEDS_HUMAN');
+    await page.locator('[data-submit]').click(); await expect(page.locator('#e-consent')).toContainText('must agree'); await expect(page.locator('label[for=f-consent] ~ p, .consent p').first()).toContainText('legal review');
   });
   test('the honeypot is invisible, unreachable by keyboard, and a filled one still looks like a success but shows no real reference', async ({ page }) => {
     const hp = page.locator('#jf-website'); await expect(hp).not.toBeInViewport(); expect(await hp.evaluate((e) => (e as HTMLInputElement).tabIndex)).toBe(-1);
