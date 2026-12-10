@@ -9,20 +9,6 @@ const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
 
 export const DEMO = {
   tag: t('بيانات تجريبية', 'Demo data'),
-  title: t('يوم العيادة', 'The clinic day'),
-  region: t('مثال توضيحي للوحة العمل، دون بيانات حقيقية', 'Illustrative workspace, no real data'),
-  appointments: t('مواعيد اليوم', 'Appointments today'),
-  review: t('نتائج بانتظار المراجعة', 'Results awaiting review'),
-  queue: t('قائمة الانتظار', 'Patient queue'),
-  rows: t([
-    { name: 'مريض تجريبي أ', sub: 'متابعة', chip: 'وصل' },
-    { name: 'مريض تجريبي ب', sub: 'زيارة أولى', chip: 'في الكشف' },
-    { name: 'مريض تجريبي ج', sub: 'طلب تحليل', chip: 'محجوز' },
-  ], [
-    { name: 'Demo patient A', sub: 'Follow-up', chip: 'Arrived' },
-    { name: 'Demo patient B', sub: 'First visit', chip: 'In consultation' },
-    { name: 'Demo patient C', sub: 'Lab order', chip: 'Booked' },
-  ]),
   pricing: t('الباقات والأسعار', 'See pricing'),
 };
 

@@ -56,11 +56,6 @@ export const FEED = {
   ]),
 };
 
-export const HERO_FACTS = t([
-  { n: '6', l: 'منتجات للرعاية' }, { n: 'AR + EN', l: 'مع دعم كامل لليمين إلى اليسار' }, { n: '1', l: 'هوية واحدة عبر كيوريكس باسبورت' },
-], [
-  { n: '6', l: 'care products' }, { n: 'AR + EN', l: 'with full right-to-left support' }, { n: '1', l: 'sign-in through Kiorex Passport' },
-]);
 
 export const HOW = {
   title: t('من الطلب إلى يوم عمل كامل', 'From request to a full working day'),

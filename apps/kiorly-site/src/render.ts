@@ -3,7 +3,8 @@ import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
 import type { PlansLabels } from './plans';
 import { graphFilter, isNoindexPath } from './seo-settings';
-import { AUDIENCE, EXTRA_FAQ, FEED, HERO_FACTS, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VERTICALS_COPY } from './content-home';
+import { AUDIENCE, EXTRA_FAQ, FEED, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VERTICALS_COPY } from './content-home';
+import { DAYS, WORKSPACE } from './content-workspace';
 import { ANATOMY, ASSISTANT, DEMO, FINAL, INTELLIGENCE, NETWORK, SURGICAL } from './content-landing';
 import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
@@ -20,9 +21,8 @@ const lockupInv = (l: Lang) => `/assets/brand/kiorly-lockup${l === 'ar' ? '-ar' 
 const logoPair = (l: Lang, w: number, h: number, alt: string) => `<img class="lg-l" src="${lockup(l)}" width="${w}" height="${h}" alt="${esc(alt)}"><img class="lg-d" src="${lockupInv(l)}" width="${w}" height="${h}" alt="">`;
 const KIOREX_FULL = '/assets/brand/kiorex-logo-full.svg';
 
-/** The platform marks unresolved human decisions with TODO_NEEDS_HUMAN. Preview builds show them; a production build drops the marker and keeps the neutral sentence. */
+
 const faqItems = (l: Lang) => [EXTRA_FAQ[l][0]!, ...FAQ.items[l].slice(0, 5), EXTRA_FAQ[l][1]!, ...FAQ.items[l].slice(5)];
-const clean = (cfg: SiteConfig, s: string): string => (cfg.previewBanner ? s : s.replace(/\s*\(TODO_NEEDS_HUMAN\)/g, '').replace(/^TODO_NEEDS_HUMAN:\s*/, ''));
 
 const SHARE_DESC = { en: 'Software for clinics, pharmacies, labs, imaging centres and dental practices. Works on its own, or connected to Kiorex patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان. يعمل وحده، أو متصلا بمرضى كيوريكس. بالعربية والإنجليزية.' } as const;
 const SHARE_ALT = { en: 'Kiorly: clinic, pharmacy, lab, imaging and dental on one system', ar: 'كيورلي: عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد' } as const;
@@ -37,7 +37,7 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   const robots = cfg.indexable && !noindex && !seoNoindex ? 'index,follow' : 'noindex,nofollow';
   const connect = ["'self'", ...new Set([cfg.leadEndpoint, cfg.plansEndpoint].filter((u): u is string => !!u).map((u) => new URL(u).origin))].join(' ');
   const csp = `default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; manifest-src 'none'`;
-  const faq = FAQ.items[l].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: clean(cfg, f.a) } }));
+  const faq = FAQ.items[l].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }));
   const org = { '@type': 'Organization', '@id': `${cfg.origin}/#organization`, name: 'Kiorly', alternateName: 'كيورلي', url: `${cfg.origin}/`, logo: `${cfg.origin}/assets/brand/kiorly-mark.svg`, parentOrganization: { '@type': 'Organization', name: 'Kiorex' } };
   const site = { '@type': 'WebSite', '@id': `${cfg.origin}/#website`, name: 'Kiorly', url: `${cfg.origin}/`, inLanguage: ['ar', 'en'], publisher: { '@id': `${cfg.origin}/#organization` } };
   // Only products that are available are described as applications. Coming-soon products, prices, ratings and reviews are never marked up. No SearchAction: the site has no search.
@@ -58,8 +58,9 @@ function header(cfg: SiteConfig, l: Lang, base = ''): string {
   return `<a class="skip" href="#main">${esc(NAV.skip[l])}</a><div class="scroll-progress" aria-hidden="true"></div>${cfg.previewBanner ? `<aside class="preview" aria-label="${esc(COMMON.previewBanner[l])}">${esc(COMMON.previewBanner[l])}</aside>` : ''}
 <header class="top"><div class="wrap bar">
 <a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}">${logoPair(l, 156, 37, BRAND[l])}</a>
+<span class="bar-tools"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button><a class="lang" href="${urlPath(other(l))}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a></span>
 <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="site-nav"><span class="sr">${esc(NAV.menu[l])}</span>${icon('menu', 'ic open-ic')}${icon('close', 'ic close-ic')}</button>
-<nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${base}#${id}">${esc(label[l])}</a>`).join('')}<span class="nav-end"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button><a class="lang" href="${urlPath(other(l))}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.signIn[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
+<nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${base}#${id}">${esc(label[l])}</a>`).join('')}<span class="nav-end"><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.signIn[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
 </div></header>`;
 }
 
@@ -69,19 +70,23 @@ function footer(cfg: SiteConfig, l: Lang, base = ''): string {
 }
 
 const sectionHead = (id: string, eyebrow: string, title: string, lead: string) => `<div class="sec-head reveal"><p class="eyebrow">${esc(eyebrow)}</p><h2 id="${id}-h">${esc(title)}</h2><p class="lead">${esc(lead)}</p></div>`;
-const needsHuman = (cfg: SiteConfig, text: string) => (cfg.previewBanner ? `<p class="nh" data-needs-human><span class="nh-tag">${esc(FOOT.needs.en)}</span> ${esc(text)}</p>` : '');
 
 function demoWorkspace(l: Lang): string {
-  const stat = (label: string, n: number) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(label)}</p><p class="kc-stat kc-stat--dense"><span data-kc-count="${n}">${n}</span></p></div>`;
-  const rows = DEMO.rows[l].map((r) => `<li class="kc-row"><span class="kc-row-main"><span class="kc-row-title">${esc(r.name)}</span><span class="kc-row-sub">${esc(r.sub)}</span></span><span class="kc-chip kc-chip--quiet">${esc(r.chip)}</span></li>`).join('');
-  return `<aside class="demo-frame" aria-label="${esc(DEMO.region[l])}"><div class="demo-tilt" data-tilt><div class="demo-head"><span class="demo-title">${esc(DEMO.title[l])}</span><span class="kxm-demo-tag">${esc(DEMO.tag[l])}</span></div><div class="demo-stats">${stat(DEMO.appointments[l], 12)}${stat(DEMO.review[l], 3)}</div><div class="kc-card"><p class="kc-label">${esc(DEMO.queue[l])}</p><ul class="kc-list">${rows}</ul></div></div></aside>`;
+  const tabs = VERTICALS.map((id, i) => `<button type="button" role="tab" class="ws-tab ws-${id}" id="ws-tab-${id}" aria-controls="ws-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${icon(id)}<span>${esc(DAYS[id][l].tab)}</span></button>`).join('');
+  const panels = VERTICALS.map((id, i) => {
+    const d = DAYS[id][l];
+    const stats = d.stats.map(([n, label]) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(label)}</p><p class="kc-stat kc-stat--dense">${n}</p></div>`).join('');
+    const rows = d.rows.map(([at, what, chip]) => `<li class="kc-row"><bdi class="ws-at">${esc(at)}</bdi><span class="kc-row-main"><span class="kc-row-title">${esc(what)}</span></span><span class="kc-chip kc-chip--quiet">${esc(chip)}</span></li>`).join('');
+    return `<div role="tabpanel" class="ws-panel ws-${id}" id="ws-${id}" aria-labelledby="ws-tab-${id}"${i ? ' hidden' : ''}><p class="ws-title">${esc(d.title)}</p><div class="ws-stats">${stats}</div><div class="ws-cols"><div class="kc-card"><p class="kc-label">${esc(d.listTitle)}</p><ul class="kc-list">${rows}</ul></div><div class="ws-side"><div class="kc-card"><p class="kc-label">${esc(d.todoTitle)}</p><ul class="ws-todo">${d.todos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="kc-card ws-draft"><p class="kc-label">${esc(WORKSPACE.draftLabel[l])}</p><p>${esc(d.draft)}</p></div></div></div></div>`;
+  }).join('');
+  return `<aside class="demo-frame" aria-label="${esc(WORKSPACE.region[l])}"><div class="demo-tilt" data-tilt><div class="demo-head"><div class="ws-tabs" role="tablist" aria-label="${esc(WORKSPACE.tabs[l])}">${tabs}</div><span class="kxm-demo-tag">${esc(DEMO.tag[l])}</span></div>${panels}</div></aside>`;
 }
 
 function hero(cfg: SiteConfig, l: Lang): string {
   return `<section class="hero" id="top" aria-labelledby="hero-h"><div class="hero-bg" aria-hidden="true"></div><div class="kxm-scene kxm-backdrop" data-scene="light" aria-hidden="true"></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow pill">${esc(HERO.eyebrow[l])}</p><h1 id="hero-h">${esc(HERO.h1[l])}</h1><p class="lead">${esc(HERO.lead[l])}</p>
 <p class="row"><a class="btn big" href="#join" data-join-mode="">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#verticals">${esc(HERO.ctaSecondary[l])}</a><a class="text-link" href="#plans">${esc(DEMO.pricing[l])}</a></p>
-<ul class="facts">${HERO_FACTS[l].map((f) => `<li><strong>${esc(f.n)}</strong><span>${esc(f.l)}</span></li>`).join('')}</ul></div>
+</div>
 ${demoWorkspace(l)}</div></section>`;
 }
 
@@ -151,7 +156,7 @@ function modules(cfg: SiteConfig, l: Lang): string {
 <figure class="mshot">${mockup(id, l, m.mock)}</figure>
 <div class="mtext"><h3>${esc(m.name)}${m.status ? ` <span class="mbadge">${esc(m.status.badge)}</span>` : ''}</h3>${m.status ? `<p class="mstatus" role="note">${esc(m.status.note)}</p>` : ''}<p class="lead">${esc(m.pitch)}</p>
 <h4>${esc(MODULE_UI.benefits[l])}</h4><ul class="ticks">${m.benefits.map((b) => `<li>${icon('check')}<span>${esc(b)}</span></li>`).join('')}</ul>
-<div class="duo"><div class="duo-card"><h4>${esc(MODULE_UI.standalone[l])}</h4><ul>${m.standalone.map((b) => `<li>${esc(clean(cfg, b))}</li>`).join('')}</ul></div><div class="duo-card is-connected"><h4>${esc(MODULE_UI.connected[l])}</h4><ul>${m.connected.map((b) => `<li>${esc(clean(cfg, b))}</li>`).join('')}</ul></div></div>
+<div class="duo"><div class="duo-card"><h4>${esc(MODULE_UI.standalone[l])}</h4><ul>${m.standalone.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div><div class="duo-card is-connected"><h4>${esc(MODULE_UI.connected[l])}</h4><ul>${m.connected.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div></div>
 <h4>${esc(MODULE_UI.flow[l])}</h4><ol class="flow-mini">${m.flow.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol>
 <p><a class="btn" href="#join" data-join-mode="" data-join-module="${id === 'enterprise' ? 'ENTERPRISE' : id === 'staff' ? 'STAFF_APP' : id.toUpperCase()}"${id === 'clinic' ? ' data-join-type="CLINIC"' : id === 'pharmacy' ? ' data-join-type="PHARMACY"' : id === 'lab' ? ' data-join-type="LAB"' : id === 'nurse' ? ' data-join-type="NURSE"' : id === 'enterprise' ? ' data-join-type="CHAIN"' : id === 'radiology' ? ' data-join-type="RADIOLOGY_CENTRE"' : id === 'dental' ? ' data-join-type="DENTAL_PRACTICE"' : ''}>${esc(MODULE_UI.join[l])}</a></p></div></div></div>`;
   }).join('');
@@ -161,14 +166,14 @@ function modules(cfg: SiteConfig, l: Lang): string {
 
 function modes(cfg: SiteConfig, l: Lang): string {
   const card = (kind: 'standalone' | 'connected', mode: string) => { const m = MODES[kind]; return `<article class="mode-card ${kind === 'connected' ? 'is-connected' : ''} reveal"><h3>${esc(m.title[l])}</h3><p>${esc(m.text[l])}</p><ul class="ticks">${m.points[l].map((p) => `<li>${icon('check')}<span>${esc(p)}</span></li>`).join('')}</ul><p><a class="btn ${kind === 'connected' ? '' : 'ghost'}" href="#join" data-join-mode="${mode}">${esc(JOIN.title[l])}: ${esc(m.title[l])}</a></p></article>`; };
-  return `<section class="sec alt" id="modes" aria-labelledby="modes-h"><div class="wrap">${sectionHead('modes', NAV.connected[l], MODES.title[l], MODES.lead[l])}<div class="mode-grid">${card('standalone', 'STANDALONE')}${card('connected', 'CONNECTED')}</div><p class="muted center-text reveal">${esc(clean(cfg, MODES.note[l]))}</p></div></section>`;
+  return `<section class="sec alt" id="modes" aria-labelledby="modes-h"><div class="wrap">${sectionHead('modes', NAV.connected[l], MODES.title[l], MODES.lead[l])}<div class="mode-grid">${card('standalone', 'STANDALONE')}${card('connected', 'CONNECTED')}</div><p class="muted center-text reveal">${esc(MODES.note[l])}</p></div></section>`;
 }
 
 function connected(cfg: SiteConfig, l: Lang): string {
   return `<section class="sec" id="connected" aria-labelledby="connected-h"><div class="wrap">${sectionHead('connected', NAV.connected[l], CONNECTED.title[l], CONNECTED.lead[l])}
 ${network(l)}
 <figure class="diagram reveal">${connectionDiagram(l, CONNECTED.diagramAlt[l])}<figcaption class="by-line"><img src="${KIOREX_FULL}" width="180" height="53" alt="Kiorex"></figcaption></figure>
-<ul class="cards">${CONNECTED.items[l].map((it) => `<li class="card reveal"><span class="ico">${icon(it.k)}</span><h3>${esc(it.title)}</h3><p>${esc(clean(cfg, it.text))}</p></li>`).join('')}</ul></div></section>`;
+<ul class="cards">${CONNECTED.items[l].map((it) => `<li class="card reveal"><span class="ico">${icon(it.k)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('')}</ul></div></section>`;
 }
 
 function flows(cfg: SiteConfig, l: Lang): string {
@@ -195,7 +200,7 @@ function plans(cfg: SiteConfig, l: Lang): string {
 }
 
 function faq(cfg: SiteConfig, l: Lang): string {
-  return `<section class="sec" id="faq" aria-labelledby="faq-h"><div class="wrap narrow">${sectionHead('faq', NAV.faq[l], FAQ.title[l], '')}<div class="faq reveal">${faqItems(l).map((f) => `<details><summary>${esc(f.q)}${icon('plus', 'ic plus')}</summary><p>${esc(clean(cfg, f.a))}</p></details>`).join('')}</div>
+  return `<section class="sec" id="faq" aria-labelledby="faq-h"><div class="wrap narrow">${sectionHead('faq', NAV.faq[l], FAQ.title[l], '')}<div class="faq reveal">${faqItems(l).map((f) => `<details><summary>${esc(f.q)}${icon('plus', 'ic plus')}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
 <div class="final-cta reveal"><h3>${esc(FINAL.title[l])}</h3><p>${esc(FINAL.lead[l])}</p><p><a class="btn big kxm-glow" href="#join" data-join-mode="">${esc(FINAL.cta[l])}</a></p></div></div></section>`;
 }
 

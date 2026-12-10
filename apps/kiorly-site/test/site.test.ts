@@ -107,15 +107,16 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     for (const f of walk(out).filter((x) => x.endsWith('.html'))) expect(readFileSync(f, 'utf8'), f).toContain('<meta name="robots" content="noindex,nofollow">');
     expect(read(out, 'robots.txt')).toBe('User-agent: *\nDisallow: /\n'); expect(existsSync(path.join(out, 'sitemap.xml'))).toBe(false);
     expect(cfg.previewBanner).toBe(true); expect(read(out, 'en/index.html')).toContain('class="preview"');
+    for (const f of walk(out).filter((x) => /\.(html|js)$/.test(x))) expect(readFileSync(f, 'utf8'), f).not.toContain('TODO_NEEDS_HUMAN');
   });
   it('plans: only the neutral fallback text, no endpoint, never a price, a figure or a plan name of our own', () => {
     for (const l of ['ar', 'en']) { const h = read(out, `${l}/index.html`); expect(h).toContain('data-plans-fallback'); expect(h).not.toContain('data-plans-live'); expect(h).not.toContain('data-plan-placeholder'); expect(h).not.toContain('data-endpoint="https://api.example/api/v1/public/plans"'); }
     expect(read(out, 'en/index.html')).toContain('Plans are being finalised');
     for (const f of ['ar/index.html', 'en/index.html']) expect(read(out, f)).not.toMatch(/\b(EGP|USD|E£)\b|ج\.م|جنيه|\$\s?\d|\d\s?(EGP|جنيه)|\d+\s?%/);
   });
-  it('the consent text is a draft marked TODO_NEEDS_HUMAN in the form script, with a version', () => {
+  it('the consent text says it is a draft and carries a version, with no internal marker', () => {
     const js = read(out, 'assets/' + readdirSync(path.join(out, 'assets')).find((n) => /^site\..*\.js$/.test(n))!);
-    expect(js).toContain('TODO_NEEDS_HUMAN'); expect(js).toContain('draft-2');
+    expect(js).toContain('pending legal review'); expect(js).not.toContain('TODO_NEEDS_HUMAN'); expect(js).toContain('draft-2');
   });
   it('sign-in links go to the Home origin from the build environment', () => { expect(read(out, 'en/index.html')).toContain('href="https://home.example/signin"'); });
   it('contains no localhost or hardcoded host: every absolute URL is one the build was given', () => {
