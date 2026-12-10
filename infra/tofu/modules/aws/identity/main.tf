@@ -76,6 +76,8 @@ locals {
     EOT
     "pre-token-generation"  = <<-EOT
       // Adds kx_roles + identity claims to access and ID tokens (Pre token generation V2_0).
+      // NEEDS_HUMAN: no acr/amr yet. Cognito does not tell this trigger which factor was used, so step-up routes refuse Cognito
+      // tokens (fail closed). Never set acr=mfa here without a server-side record of the second factor.
       // NOTE: Cognito access tokens carry client_id (not aud); the audience claim 'kiorex-api' of INTEGRATION.md is
       // enforced via the resource-server scope - Kiorex API must validate scope/client_id (NEEDS_HUMAN, see README).
       exports.handler = async (event) => {

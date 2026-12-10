@@ -24,11 +24,20 @@ async function json(req: IncomingMessage): Promise<Record<string, unknown>> {
   } catch { throw new HttpError(400, 'invalid_json'); }
 }
 
+/** Clock difference tolerated for an `auth_time` slightly ahead of now. */
+export const STEP_UP_CLOCK_SKEW_S = 60;
+
+/** Same rule as the Kiorex API guard: MFA acr, `mfa` in amr, and `auth_time` in epoch seconds neither older than the window nor in the future. */
+export function isFreshStepUp(c: { acr?: string; amr?: string[]; authTime?: number }, su: { freshnessSeconds: number; acr: { mfa: string } }, now: number): boolean {
+  if (c.acr !== su.acr.mfa || !c.amr?.includes('mfa') || typeof c.authTime !== 'number' || !Number.isFinite(c.authTime) || c.authTime <= 0) return false;
+  const age = now - c.authTime;
+  return age <= su.freshnessSeconds && age >= -STEP_UP_CLOCK_SKEW_S;
+}
+
 /** RFC 9470 style: the token's assurance is too low or too old for this action. */
 export function stepUpChallenge(d: ApiDeps, caller: Caller): HttpError | undefined {
   const su = d.cfg.stepUp;
-  const fresh = caller.authTime !== undefined && d.now() - caller.authTime <= su.freshnessSeconds;
-  if (caller.acr === su.acr.mfa && fresh) return undefined;
+  if (isFreshStepUp(caller, su, d.now())) return undefined;
   return new HttpError(403, 'step_up_required', { acr_values: su.acr.mfa, max_age: su.freshnessSeconds });
 }
 
