@@ -205,3 +205,28 @@ describe('CSP: no inline style attributes (CloudFront serves style-src self)', (
     expect(bad).toEqual([]);
   });
 });
+
+describe('landing chapters', () => {
+  let out = '';
+  beforeAll(async () => { ({ out } = await make(ENV)); });
+
+  it('six verticals, surgical care labelled a preview with no booking claim, the assistant labelled a scripted demo (both languages)', () => {
+    for (const l of ['ar', 'en'] as const) {
+      const h = read(out, `${l}/index.html`);
+      expect(h.match(/<li class="vcard /g)).toHaveLength(6);
+      const surgical = /<section class="sec alt" id="surgical"[\s\S]*?<\/section>/.exec(h)![0];
+      expect(surgical).toContain(l === 'ar' ? 'معاينة' : 'Preview');
+      expect(surgical).not.toMatch(/book surgery|احجز عمليت/i);
+      expect(h).toContain(l === 'ar' ? 'المساعد غير متاح للعموم بعد' : 'The assistant is not generally available yet');
+      expect(h).toContain(l === 'ar' ? 'بيانات تجريبية' : 'Demo data');
+    }
+  });
+  it('motion is a separate deferred script, self-hosted, with every chapter readable without it', () => {
+    const name = readdirSync(path.join(out, 'assets')).find((n) => /^scenes\..*\.js$/.test(n))!;
+    expect(statSync(path.join(out, 'assets', name)).size).toBeLessThan(60_000);
+    const h = read(out, 'en/index.html');
+    expect(h).toContain(`<script src="/assets/${name}" defer></script>`);
+    expect(h).not.toMatch(/\sstyle="/); // the policy is style-src 'self'
+    for (const line of ['Summarise this morning', 'Inquiry', 'Surgical partners']) expect(h).toContain(line);
+  });
+});

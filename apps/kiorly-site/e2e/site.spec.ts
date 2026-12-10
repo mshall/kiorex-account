@@ -49,7 +49,7 @@ test.describe('language, layout and navigation', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await page.getByRole('link', { name: 'العربية' }).click();
     await expect(page).toHaveURL(/\/ar\/$/); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('رحلة المريض');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('الرعاية الصحية');
     expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
     // the logo sits at the right edge and the CTA at the left in RTL
     const [logo, cta] = await Promise.all([page.locator('.logo').boundingBox(), page.locator('#site-nav .btn.small').last().boundingBox()]);
@@ -115,7 +115,7 @@ test.describe('content and interaction', () => {
     const ok = await browser.newContext({ reducedMotion: 'no-preference' }); const p2 = await ok.newPage(); await p2.goto('/en/');
     expect(await p2.evaluate(() => getComputedStyle(document.querySelector('.feed-row')!).animationName)).toContain('feedin');
     expect(await p2.evaluate(() => getComputedStyle(document.querySelector('#faq .reveal')!).opacity)).toBe('0'); // below the fold: waits to be revealed
-    await p2.locator('#faq').scrollIntoViewIfNeeded(); await expect(p2.locator('#faq .reveal').first()).toHaveCSS('opacity', '1'); await ok.close();
+    await p2.locator('#faq .reveal').first().scrollIntoViewIfNeeded(); await expect(p2.locator('#faq .reveal').first()).toHaveCSS('opacity', '1'); await ok.close();
   });
   test('without JavaScript the content is visible and every product panel is shown', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false }); const page = await ctx.newPage(); await page.goto('/en/');

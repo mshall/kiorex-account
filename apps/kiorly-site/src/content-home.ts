@@ -7,12 +7,12 @@ import type { L10n } from './config';
 
 const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
 
-/** Order of the five verticals on the page. Nurse, the staff app and hospitals and chains stay in the detail section below. */
-export const VERTICALS = ['clinic', 'pharmacy', 'lab', 'radiology', 'dental'] as const;
+/** Order of the six verticals on the page. The staff app and hospitals and chains stay in the detail section below. */
+export const VERTICALS = ['clinic', 'dental', 'pharmacy', 'lab', 'radiology', 'nurse'] as const;
 export type VerticalId = (typeof VERTICALS)[number];
 
 export const VERTICALS_COPY = {
-  title: t('خمسة منتجات لكل حلقات الرعاية', 'Five products for every link in care'),
+  title: t('ستة منتجات لكل حلقات الرعاية', 'Six products for every link in care'),
   lead: t('كل منتج يعمل وحده، وتجمعها جميعا بحساب كيورلي واحد وهوية واحدة. اختر ما يناسب عملك اليوم وأضف غيره لاحقا.', 'Each product works on its own, and they share one Kiorly account and one identity. Start with what your work needs today and add more later.'),
   explore: t('التفاصيل', 'See details'),
   statusLabel: t('الحالة', 'Status'),
@@ -24,12 +24,14 @@ export const VERTICALS_COPY = {
     pharmacy: { who: 'للصيدليات', line: 'طلبات المرضى والمخزون والصرف والتوصيل بلا ورق.', pts: ['طابور طلبات واضح من الجديد إلى المصروف', 'كتالوج وأسعار ومخزون تحدّثها بنفسك', 'صرف جزئي ورد جزئي مسجلان بوضوح'] },
     lab: { who: 'للمعامل', line: 'حجوزات التحاليل وسحب العينات ونشر النتائج بإشراف المريض.', pts: ['من الطلب إلى العينة إلى النتيجة', 'مراجعة النتائج قبل نشرها للمريض', 'يستقبل طلبات الأطباء من كيورلي كلينيك'] },
     radiology: { who: 'لمراكز الأشعة', line: 'إحالات الأشعة وجدولة الفحوصات والتقارير لمركزك.', pts: ['استقبال إحالات الأطباء بموافقة المريض', 'جدولة حسب الجهاز والغرفة والسعة', 'تتبع الفحص من الحجز حتى التقرير النهائي'] },
+    nurse: { who: 'للتمريض والرعاية المنزلية', line: 'زيارات منزلية منظمة بنطاق ممارسة واضح لكل مهنة.', pts: ['زيارات بخط سير وتسجيل وصول', 'سجل زيارة ومتابعة لكل مريض', 'للممرض المستقل أو للوكالة'] },
     dental: { who: 'لعيادات الأسنان', line: 'مخطط الأسنان وخطط العلاج ومعمل الأسنان والتعقيم.', pts: ['مخطط الأسنان ومخطط اللثة', 'خطط علاج بمراحل وبنود واضحة', 'طلبات معمل الأسنان وسجلات التعقيم'] },
   }, {
     clinic: { who: 'For clinics', line: 'Appointments, patient records, billing and your team in one place.', pts: ['Doctor and room schedule with patient reminders', 'A file per patient, with access by role', 'Lab orders and imaging referrals from inside the visit'] },
     pharmacy: { who: 'For pharmacies', line: 'Patient orders, stock, dispensing and delivery without paper.', pts: ['A clear order queue from new to dispensed', 'A catalogue, prices and stock you keep up to date', 'Partial dispensing and refunds recorded clearly'] },
     lab: { who: 'For laboratories', line: 'Test bookings, sample collection and results published under the patient\'s control.', pts: ['From order to sample to result', 'Results reviewed before they reach the patient', 'Receives orders from doctors in Kiorly Clinic'] },
     radiology: { who: 'For imaging centres', line: 'Imaging referrals, exam scheduling and reports for your centre.', pts: ['Referrals from doctors, with patient consent', 'Scheduling by modality, room and capacity', 'Track an exam from booking to the final report'] },
+    nurse: { who: 'For nurses and home care', line: 'Organised home visits, with a clear scope of practice for each profession.', pts: ['Visits with a route and arrival check-in', 'A visit and follow-up record for each patient', 'For a solo nurse or an agency'] },
     dental: { who: 'For dental practices', line: 'Odontogram, treatment plans, dental lab work and sterilization records.', pts: ['Odontogram and periodontal chart', 'Treatment plans in phases with clear items', 'Dental lab work orders and sterilization logs'] },
   }),
 };
@@ -55,9 +57,9 @@ export const FEED = {
 };
 
 export const HERO_FACTS = t([
-  { n: '5', l: 'منتجات للرعاية' }, { n: 'AR + EN', l: 'مع دعم كامل لليمين إلى اليسار' }, { n: '1', l: 'هوية واحدة عبر كيوريكس باسبورت' },
+  { n: '6', l: 'منتجات للرعاية' }, { n: 'AR + EN', l: 'مع دعم كامل لليمين إلى اليسار' }, { n: '1', l: 'هوية واحدة عبر كيوريكس باسبورت' },
 ], [
-  { n: '5', l: 'care products' }, { n: 'AR + EN', l: 'with full right-to-left support' }, { n: '1', l: 'sign-in through Kiorex Passport' },
+  { n: '6', l: 'care products' }, { n: 'AR + EN', l: 'with full right-to-left support' }, { n: '1', l: 'sign-in through Kiorex Passport' },
 ]);
 
 export const HOW = {

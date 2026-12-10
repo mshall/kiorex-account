@@ -4,6 +4,7 @@
  * Colours are the Kiorly palette (indigo and periwinkle chevrons, coral pulse) and the product accents; coral is used for graphics only, never for small text.
  */
 import type { Lang } from './config';
+import { SURGICAL_PATH, TOOTH_PATH } from './marketing/care-icons';
 
 const C = { indigo: '#3730A3', peri: '#818CF8', coral: '#E8735E', ocean: '#0369A1', ground: '#F4F6FC', ink: '#1A1D36', muted: '#535B7B', line: '#DDE1EF', white: '#FFFFFF', teal: '#0D9488', violet: '#7C3AED', green: '#16A34A', rose: '#E11D48', amber: '#B45309' };
 export const ACCENT: Record<string, string> = { clinic: C.teal, pharmacy: C.green, lab: C.violet, nurse: C.rose, dental: '#0E7490', radiology: '#475569', staff: C.indigo, enterprise: C.ocean };
@@ -16,7 +17,8 @@ const ICONS: Record<string, string> = {
   pharmacy: '<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',
   lab: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
   nurse: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 10v9.5h13V10"/><path d="M12 12.5v4M10 14.5h4"/>',
-  dental: '<path d="M7.5 4c-2.200 0-3.500 1.800-3.500 4 0 2 1 3.500 1.600 6 .6 2.600 1 6 2.400 6 1.300 0 1.200-3.500 2-4.500.8 1 .7 4.500 2 4.500 1.400 0 1.800-3.400 2.400-6C16 11.500 17 10 17 8c0-2.200-1.300-4-3.500-4-1.200 0-1.700.7-3 .7S8.700 4 7.500 4z"/>',
+  dental: `<path d="${TOOTH_PATH}"/>`,
+  surgical: `<path d="${SURGICAL_PATH}"/>`,
   radiology: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>',
   staff: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3M10 6.5h4"/>',
   enterprise: '<rect x="4" y="3.5" width="9" height="17" rx="1.5"/><path d="M13 9.5h5.5a1.5 1.5 0 0 1 1.5 1.5v9.5H13M7.5 7.5h2M7.5 11h2M7.5 14.5h2M16 13h1M16 16.5h1"/>',

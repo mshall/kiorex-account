@@ -29,10 +29,12 @@ async function bundle(entry: string): Promise<string> {
 export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'dist')): Promise<void> {
   rmSync(outDir, { recursive: true, force: true });
   const put = (rel: string, body: string | Buffer) => { const f = path.join(outDir, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, body); };
-  const css = (await transform(readFileSync(path.join(APP_DIR, 'assets/site.css'), 'utf8'), { loader: 'css', minify: true, legalComments: 'none', target: ['chrome100', 'safari15', 'firefox100'] })).code;
-  const js = await bundle('client.ts'); const langJs = await bundle('client-lang.ts'); const bootJs = await bundle('boot.ts');
-  const assets = { css: `/assets/site.${hash(css)}.css`, js: `/assets/site.${hash(js)}.js`, langJs: `/assets/lang.${hash(langJs)}.js`, bootJs: `/assets/boot.${hash(bootJs)}.js` };
-  put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs);
+  // shared kits first, so the page's own rules win; both are vendored copies (never edited here)
+  const sheet = ['src/cards/kiorly-cards.css', 'src/marketing/marketing.css', 'assets/site.css'].map((f) => readFileSync(path.join(APP_DIR, f), 'utf8')).join('\n');
+  const css = (await transform(sheet, { loader: 'css', minify: true, legalComments: 'none', target: ['chrome100', 'safari15', 'firefox100'] })).code;
+  const js = await bundle('client.ts'); const scenesJs = await bundle('scenes.ts'); const langJs = await bundle('client-lang.ts'); const bootJs = await bundle('boot.ts');
+  const assets = { css: `/assets/site.${hash(css)}.css`, js: `/assets/site.${hash(js)}.js`, scenesJs: `/assets/scenes.${hash(scenesJs)}.js`, langJs: `/assets/lang.${hash(langJs)}.js`, bootJs: `/assets/boot.${hash(bootJs)}.js` };
+  put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.scenesJs.slice(1), scenesJs); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs);
   for (const f of BRAND_FILES) { const src = path.join(BRAND_DIR, f); if (!existsSync(src)) throw new Error(`Kiorly brand file missing: ${src}`); put(`assets/brand/${f}`, readFileSync(src)); }
   for (const f of KIOREX_FILES) put(`assets/brand/${f}`, readFileSync(path.join(VENDOR_DIR, f)));
   for (const f of SHARE_FILES) put(`assets/share/${f}`, readFileSync(path.join(APP_DIR, 'assets/share', f)));

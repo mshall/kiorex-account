@@ -14,6 +14,17 @@ Illustrations and "screenshots" are inline SVG generated in `src/art.ts` (illust
 
 New information architecture and visual system: light and dark theme (system preference first, button remembers the choice in `kiorly-theme`, set before first paint by `src/boot.ts`), self-hosted WOFF2 fonts (format conversion of the same OFL files), minified CSS, scroll reveal with stagger, a reading-progress bar and a scroll-driven "how it works" line (`src/client.ts`), a hero journey panel animated by CSS only. Everything honours `prefers-reduced-motion` (no animation, nothing hidden). New copy lives in `src/content-home.ts`; the existing copy in `src/content.ts` is unchanged except the hero and the Dental/Radiology badge (now **Beta (pilot)**). The page still claims no price, certification, customer number, uptime or legal validity of electronic prescriptions (guarded by `test/site.test.ts`). CSP is unchanged (no inline script or style; the line and progress bar are set through the CSSOM). Checks: vitest, Playwright (axe in light and dark, both languages, 1280 and 360 px), Lighthouse on the local build (performance 100 en / 96 ar, accessibility 100).
 
+## Landing chapters and motion (10 Dec 2026)
+
+The page leads with a demo workspace, six verticals, surgical care coordination (PREVIEW: the platform flag is off), the connected network, shared operations,
+a scripted assistant demo and a generic anatomy illustration. Copy: `src/content-landing.ts`. Behaviour: `src/scenes.ts`, a second deferred bundle; the page reads
+without it. `src/marketing/` and `src/cards/` are vendored copies, never edited here:
+
+```bash
+node <workspace>/_marketing/scripts/vendor.cjs apps/kiorly-site/src/marketing
+node <workspace>/_brand/scripts/vendor-cards.cjs static apps/kiorly-site/src/cards
+```
+
 ## Language in the URL (founder decision, 29 Nov 2026)
 
 `/ar/` and `/en/` are real pages (own canonical, og:url, og:locale, hreflang ar/en/x-default; the sitemap lists both with the same alternates). The default for a first-time visitor is Arabic. An explicit `/ar/` or `/en/` URL always wins and is remembered; the language link keeps the page, query string and hash (`src/lang-pref.ts`, unit tests in `test/lang.test.ts`, Playwright in `e2e/site.spec.ts`). `404.html` carries the same redirect script: an unprefixed legacy URL lands on `/{language}/{path}` (a prefixed path is never redirected, so no loop). Edge: no change needed; the CloudFront directory function already maps `/ar` and `/ar/` to `/ar/index.html`.
