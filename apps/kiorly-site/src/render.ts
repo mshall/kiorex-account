@@ -1,5 +1,8 @@
 /** Static HTML rendering of the Kiorly page (one single-page experience per language) and its 404. Pure functions: config in, strings out (the build script writes the files). */
 import { PREMIUM } from './content-premium';
+import { esc, sectionHead } from './html';
+import { PRODUCTS } from './pages/products';
+import { L as PAGE_L, productBody, productsBody } from './pages/render';
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
 import type { PlansLabels } from './plans';
@@ -9,7 +12,7 @@ import { DAYS, WORKSPACE } from './content-workspace';
 import { ANATOMY, ASSISTANT, DEMO, FINAL, HAND_ATLAS, INTELLIGENCE, NETWORK, SURGICAL } from './content-landing';
 import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
-export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+export { esc };
 export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string }
 export interface OutFile { path: string; body: string }
 export const SECTIONS = ['verticals', 'modules', 'surgical', 'connected', 'intelligence', 'assistant', 'anatomy', 'how', 'audience', 'platform', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
@@ -26,18 +29,18 @@ const faqItems = (l: Lang) => [EXTRA_FAQ[l][0]!, ...FAQ.items[l].slice(0, 5), EX
 
 const SHARE_DESC = { en: 'Software for clinics, pharmacies, labs, imaging centres and dental practices. Works on its own, or connected to Kiorly patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان. يعمل وحده، أو متصلا بمرضى كيورلي. بالعربية والإنجليزية.' } as const;
 const SHARE_ALT = { en: 'Kiorly: clinic, pharmacy, lab, imaging and dental on one system', ar: 'كيورلي: عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد' } as const;
-function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, noindex = false, rootPage = false): string {
-  const selfPath = rootPage ? '/' : urlPath(l);
-  const canonical = cfg.seo?.canonical[selfPath] ?? (rootPage ? `${cfg.origin}/` : `${cfg.origin}${urlPath(l)}`);
+function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, noindex = false, rootPage = false, slug = '', faqs?: { q: string; a: string }[]): string {
+  const selfPath = rootPage ? '/' : `${urlPath(l)}${slug}`;
+  const canonical = cfg.seo?.canonical[selfPath] ?? (rootPage ? `${cfg.origin}/` : `${cfg.origin}${selfPath}`);
   const seoNoindex = !!cfg.seo && (isNoindexPath(cfg.seo, selfPath) || (!rootPage && !cfg.seo.homeIndexable));
   const ogImage = cfg.seo?.ogImage ?? `${cfg.origin}/assets/share/og-image.jpg`; const ogType = /\.png(\?|$)/i.test(ogImage) ? 'image/png' : /\.webp(\?|$)/i.test(ogImage) ? 'image/webp' : 'image/jpeg';
-  const shareDesc = cfg.seo?.text[l]?.description ?? SHARE_DESC[l];
+  const shareDesc = slug ? description : (cfg.seo?.text[l]?.description ?? SHARE_DESC[l]);
   const ver = cfg.indexable && cfg.seo ? [['google-site-verification', cfg.seo.verification.google], ['msvalidate.01', cfg.seo.verification.bing], ['yandex-verification', cfg.seo.verification.yandex]].filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v!)}">`).join('') : '';
-  const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${cfg.origin}/">`;
+  const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}${slug}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${cfg.origin}${slug ? `/ar/${slug}` : '/'}">`;
   const robots = cfg.indexable && !noindex && !seoNoindex ? 'index,follow' : 'noindex,nofollow';
   const connect = ["'self'", ...new Set([cfg.leadEndpoint, cfg.plansEndpoint].filter((u): u is string => !!u).map((u) => new URL(u).origin))].join(' ');
   const csp = `default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; manifest-src 'none'`;
-  const faq = FAQ.items[l].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }));
+  const faq = (faqs ?? FAQ.items[l]).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }));
   const org = { '@type': 'Organization', '@id': `${cfg.origin}/#organization`, name: 'Kiorly', alternateName: 'كيورلي', url: `${cfg.origin}/`, logo: `${cfg.origin}/assets/brand/kiorly-mark.svg` };
   const site = { '@type': 'WebSite', '@id': `${cfg.origin}/#website`, name: 'Kiorly', url: `${cfg.origin}/`, inLanguage: ['ar', 'en'], publisher: { '@id': `${cfg.origin}/#organization` } };
   // Only products that are available are described as applications. Coming-soon products, prices, ratings and reviews are never marked up. No SearchAction: the site has no search.
@@ -53,12 +56,12 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
 <link rel="stylesheet" href="${a.css}"><script src="${a.bootJs}"></script><script type="application/ld+json">${ld}</script>`;
 }
 
-function header(cfg: SiteConfig, l: Lang, base = ''): string {
+function header(cfg: SiteConfig, l: Lang, base = '', slug = ''): string {
   const links = [['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq]] as const;
   return `<a class="skip" href="#main">${esc(NAV.skip[l])}</a><div class="scroll-progress" aria-hidden="true"></div>${cfg.previewBanner ? `<aside class="preview" aria-label="${esc(COMMON.previewBanner[l])}">${esc(COMMON.previewBanner[l])}</aside>` : ''}
 <header class="top"><div class="wrap bar">
 <a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}">${logoPair(l, 156, 37, BRAND[l])}</a>
-<span class="bar-tools"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button><a class="lang" href="${urlPath(other(l))}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a></span>
+<span class="bar-tools"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button><a class="lang" href="${urlPath(other(l))}${slug}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a></span>
 <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="site-nav"><span class="sr">${esc(NAV.menu[l])}</span>${icon('menu', 'ic open-ic')}${icon('close', 'ic close-ic')}</button>
 <nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${base}#${id}">${esc(label[l])}</a>`).join('')}<span class="nav-end"><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.signIn[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
 </div></header>`;
@@ -68,8 +71,6 @@ function footer(cfg: SiteConfig, l: Lang, base = ''): string {
   return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(l, 150, 36, BRAND[l])}</div><p><strong>${esc(FOOT.line[l])}</strong></p><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
 <nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav></div></footer>`;
 }
-
-const sectionHead = (id: string, eyebrow: string, title: string, lead: string) => `<div class="sec-head reveal"><p class="eyebrow">${esc(eyebrow)}</p><h2 id="${id}-h">${esc(title)}</h2><p class="lead">${esc(lead)}</p></div>`;
 
 function demoWorkspace(l: Lang): string {
   const tabs = VERTICALS.map((id, i) => `<button type="button" role="tab" class="ws-tab ws-${id}" id="ws-tab-${id}" aria-controls="ws-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${icon(id)}<span>${esc(DAYS[id][l].tab)}</span></button>`).join('');
@@ -138,7 +139,7 @@ function verticals(cfg: SiteConfig, l: Lang): string {
     const it = C.items[l][id]; const m = MODULES[id][l]; const beta = !!m.status;
     return `<li class="vcard reveal" data-acc="${id}"><div class="vtop"><span class="vico">${icon(id)}</span><span class="vstat ${beta ? 'is-beta' : 'is-ok'}"><span class="sr">${esc(C.statusLabel[l])}: </span>${esc(beta ? C.beta[l] : C.available[l])}</span></div>
 <h3>${esc(m.name)}</h3><p class="vwho">${esc(it.who)}</p><p class="vline">${esc(it.line)}</p><ul class="vpts">${it.pts.map((p) => `<li>${icon('check')}<span>${esc(p)}</span></li>`).join('')}</ul>${beta ? `<p class="vnote">${esc(C.betaNote[l])}</p>` : ''}
-<p class="vlinks"><a class="vlink" href="#modules" data-open-module="${id}">${esc(C.explore[l])}${icon('arrow', 'ic rtl-flip')}</a></p></li>`;
+<p class="vlinks"><a class="vlink" href="/${l}/${PRODUCTS.find((x) => x.id === id)!.slug}/">${esc(PAGE_L.explore[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="vlink" href="#modules" data-open-module="${id}">${esc(C.explore[l])}${icon('arrow', 'ic rtl-flip')}</a></p></li>`;
   }).join('');
   return `<section class="sec" id="verticals" aria-labelledby="verticals-h"><div class="wrap">${sectionHead('verticals', NAV.products[l], C.title[l], C.lead[l])}<ul class="vgrid stagger">${cards}</ul></div></section>`;
 }
@@ -220,8 +221,8 @@ ${cfg.leadEndpoint ? '' : `<div class="alert" role="note" data-mock-banner>${esc
 <div class="join-card reveal" data-join data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-preview="${cfg.previewBanner}"></div></div></section>`;
 }
 
-function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string } = {}): string {
-  return `<!doctype html><html lang="${l}" dir="${dir(l)}"><head>${head(cfg, l, title, description, a, opts.noindex)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base)}<main id="main" tabindex="-1">${main}</main>${footer(cfg, l, opts.base)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>`}</body></html>`;
+function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[] } = {}): string {
+  return `<!doctype html><html lang="${l}" dir="${dir(l)}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug)}<main id="main" tabindex="-1">${main}</main>${footer(cfg, l, opts.base)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>`}</body></html>`;
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
@@ -241,16 +242,24 @@ function notFound(cfg: SiteConfig, a: Assets): string {
   return shell(cfg, l, `${COMMON.notFoundTitle.en} | Kiorly`, COMMON.notFoundText.en, a, main, { noindex: true, script: false, base: '/en/' }).replace('</body>', `<script src="${a.langJs}" defer></script></body>`); // an unprefixed legacy URL lands on its /ar|/en twin (never loops: prefixed paths are left alone)
 }
 
+function subPages(cfg: SiteConfig, l: Lang, a: Assets): OutFile[] {
+  const opts = (slug: string, faqs: { q: string; a: string }[]) => ({ slug, faqs, base: urlPath(l) });
+  const list: OutFile = { path: `${l}/products/index.html`, body: shell(cfg, l, `${PAGE_L.productsTitle[l]}`, PAGE_L.productsLead[l], a, productsBody(l), opts('products/', [])) };
+  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) }))];
+}
+
+export const SUB_PATHS: readonly string[] = ['products/', ...PRODUCTS.map((p) => `${p.slug}/`)];
+
 export function renderPages(cfg: SiteConfig, a: Assets): OutFile[] {
   const out: OutFile[] = [{ path: 'index.html', body: chooser(cfg, a) }, { path: '404.html', body: notFound(cfg, a) }];
-  for (const l of LANGS) out.push({ path: `${l}/index.html`, body: home(cfg, l, a) });
+  for (const l of LANGS) out.push({ path: `${l}/index.html`, body: home(cfg, l, a) }, ...subPages(cfg, l, a));
   return out;
 }
 
 export function sitemapXml(cfg: SiteConfig): string {
-  const listed = LANGS.filter((l) => !cfg.seo || (cfg.seo.homeInSitemap && !isNoindexPath(cfg.seo, urlPath(l)) && (!cfg.seo.canonical[urlPath(l)] || cfg.seo.canonical[urlPath(l)] === `${cfg.origin}${urlPath(l)}`)));
-  const alt = LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${cfg.origin}/"/>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${listed.map((l) => `<url><loc>${cfg.origin}${urlPath(l)}</loc>${alt}</url>`).join('')}</urlset>\n`;
+  const listed = ['', ...SUB_PATHS].flatMap((slug) => LANGS.filter((l) => { const self = `${urlPath(l)}${slug}`; return !cfg.seo || (!isNoindexPath(cfg.seo, self) && cfg.seo.homeInSitemap && (!cfg.seo.canonical[self] || cfg.seo.canonical[self] === `${cfg.origin}${self}`)); }).map((l) => ({ l, slug })));
+  const alt = (slug: string) => LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}${slug}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${cfg.origin}${slug ? `/ar/${slug}` : '/'}"/>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${listed.map(({ l, slug }) => `<url><loc>${cfg.origin}${urlPath(l)}${slug}</loc>${alt(slug)}</url>`).join('')}</urlset>\n`;
 }
 /** Non-indexable environments disallow everything and publish no sitemap. */
 export function robotsTxt(cfg: SiteConfig): string {

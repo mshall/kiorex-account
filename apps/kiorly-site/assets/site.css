@@ -289,3 +289,18 @@ html:not(.js) .ws-tabs{display:none}
 /* on the lighter dark band the periwinkle and link blues need a step up to reach 4.5:1 */
 :root[data-theme=dark] .sec.alt,:root[data-theme=dark] .foot,:root[data-theme=dark] #site-nav a[aria-current=true]{--brand-text:#d3d8ff;--link:#c3e4fb}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sec.alt,:root:not([data-theme=light]) .foot,:root:not([data-theme=light]) #site-nav a[aria-current=true]{--brand-text:#d3d8ff;--link:#c3e4fb}}
+
+/* product pages */
+.pd-hero { text-align: center; }
+.pd-hero .row { justify-content: center; }
+.pd-hero h1 { max-inline-size: 22ch; margin-inline: auto; }
+.pd-hero .lead { margin-inline: auto; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.chips li { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 999px; padding: .45rem 1rem; }
+.pd-two { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.pd-int { list-style: none; padding: 0; margin: 0 auto; max-inline-size: 44rem; }
+.pd-int li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 0; border-block-end: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.pd-bars { list-style: none; padding: 0; margin: 0; }
+.pd-bars li { display: grid; grid-template-columns: 5rem 1fr 2.5rem; align-items: center; gap: .75rem; padding-block: .2rem; }
+.pd-bars meter { inline-size: 100%; }
+#dashboard .tabs .kc-card { margin-block-start: .75rem; }

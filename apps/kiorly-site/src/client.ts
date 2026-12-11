@@ -89,6 +89,9 @@ if (host) {
   join = mountJoinForm(host, { lang: host.dataset.lang === 'ar' ? 'ar' : 'en', env: host.dataset.env ?? '', endpoint: host.dataset.endpoint || null, defaults: defaults as unknown as FormConfig });
   host.dataset.ready = 'true';
 }
+// arriving from a product page: the address names the product and the type
+const asked = new URLSearchParams(location.search);
+if (asked.get('module') || asked.get('type')) join?.prefill({ module: asked.get('module') ?? undefined, type: asked.get('type') ?? undefined });
 // one delegated listener: it also serves buttons that are added later (the live plans)
 document.addEventListener('click', (e) => {
   const b = (e.target as Element | null)?.closest<HTMLElement>('[data-join-mode],[data-join-module]');
