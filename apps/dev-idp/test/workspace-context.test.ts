@@ -39,6 +39,33 @@ describe('workspace switching', () => {
     expect((await check(other, a.json.context_id)).status).toBe(404);
   });
 
+  it('gives anyone a personal patient context with no organisation, private to them', async () => {
+    const a = await user(); const b = await user();
+    const mine = await select(a, 'personal');
+    expect([mine.status, mine.json.workspace.product, mine.json.workspace.org_id]).toEqual([201, 'patient', '']);
+    expect((await check(a, mine.json.context_id)).status).toBe(200);
+    expect((await check(b, mine.json.context_id)).status).toBe(404);
+  });
+
+  it('lets a product check only its own contexts, with its own key, and is off without one', async () => {
+    const doc = await user(); const id = await org(doc, 'Keyed Clinic');
+    const c = (await select(doc, `${id}:clinic`)).json.context_id;
+    const key = 'k'.repeat(40);
+    const ask = async (product: string, bearer: string, sub = doc.sub) => {
+      const r = await fetch(`${h.issuer}/api/workspaces/context/check`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-kiorly-product': product, authorization: `Bearer ${bearer}` }, body: JSON.stringify({ sub, context_id: c }) });
+      return { status: r.status, json: (await r.json()) as Record<string, any> };
+    };
+    expect((await ask('clinic', key)).status).toBe(404);
+    process.env.KX_WORKSPACE_CHECK_KEYS = JSON.stringify({ clinic: key, lab: 'l'.repeat(40) });
+    try {
+      expect((await ask('clinic', key)).json).toMatchObject({ current: true, workspace: { org_id: id, role: 'owner' } });
+      expect((await ask('clinic', 'wrong')).status).toBe(401);
+      expect((await ask('lab', key)).status).toBe(401);
+      expect((await ask('lab', 'l'.repeat(40))).status).toBe(404);
+      expect((await ask('clinic', key, 'someone-else')).status).toBe(404);
+    } finally { delete process.env.KX_WORKSPACE_CHECK_KEYS; }
+  });
+
   it('turns stale on role change, removal and expiry, and a re-invitation does not revive the old context', async () => {
     const doc = await user(); const boss = await user();
     const id = await org(boss, 'Clinic');

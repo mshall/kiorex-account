@@ -2619,6 +2619,81 @@
           }
         }
       }
+    },
+    "/api/workspaces/context/check": {
+      "post": {
+        "operationId": "checkWorkspaceContextForProduct",
+        "summary": "A product server checks a context with its product key (404 unless KX_WORKSPACE_CHECK_KEYS is set; 409 once stale)",
+        "tags": [
+          "Organisations"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "x-kiorly-product",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sub",
+                  "context_id"
+                ],
+                "properties": {
+                  "sub": {
+                    "type": "string"
+                  },
+                  "context_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {

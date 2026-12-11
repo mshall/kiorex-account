@@ -5,7 +5,7 @@ import { ulid } from 'ulid';
 import { E164 } from '@kiorex/otp-sender';
 import type { Account } from './accounts.js';
 import { HttpError, type Ctx } from './services.js';
-import { deriveWorkspaces, type Workspace } from './workspaces.js';
+import { deriveWorkspaces, personalWorkspace, type Workspace } from './workspaces.js';
 
 const COUNTRY = /^[A-Z]{2}$/;
 const MANAGER_HINTS = ['owner', 'admin'];
@@ -92,7 +92,7 @@ export class Orgs {
 
   /** Establishes a new context for one workspace the person holds now. Roles are never combined across organisations. */
   async selectWorkspace(sub: string, workspaceId: unknown) {
-    const w = (await this.workspaces(sub)).find((x) => x.id === workspaceId);
+    const w = workspaceId === 'personal' ? personalWorkspace() : (await this.workspaces(sub)).find((x) => x.id === workspaceId);
     if (!w) throw new HttpError(404, 'workspace_not_found');
     const now = new Date(this.c.now() * 1000);
     const expires = new Date(now.getTime() + 12 * 3600_000);
@@ -108,9 +108,17 @@ export class Orgs {
     const row = (await this.c.pool.query(`SELECT workspace_id, membership_id, role_hint, expires_at FROM workspace_contexts WHERE context_id=$1 AND sub=$2`, [contextId, sub])).rows[0] as
       undefined | { workspace_id: string; membership_id: string; role_hint: string; expires_at: Date };
     if (!row) throw new HttpError(404, 'workspace_context_not_found');
-    const w = (await this.workspaces(sub)).find((x) => x.id === row.workspace_id);
+    const w = row.workspace_id === 'personal' ? personalWorkspace() : (await this.workspaces(sub)).find((x) => x.id === row.workspace_id);
     if (!w || w.membership_id !== row.membership_id || w.role !== row.role_hint || row.expires_at.getTime() <= this.c.now() * 1000) throw new HttpError(409, 'workspace_context_stale');
     return { context_id: contextId, workspace: w, expires_at: row.expires_at.toISOString() };
+  }
+
+  /** For a product's own server: only contexts of that product, and only as much as it needs to act on one. */
+  async productContext(product: string, sub: string, contextId: string) {
+    const r = await this.c.pool.query(`SELECT workspace_id FROM workspace_contexts WHERE context_id=$1 AND sub=$2`, [contextId, sub]);
+    if (!String(r.rows[0]?.workspace_id ?? '').endsWith(`:${product}`)) throw new HttpError(404, 'workspace_context_not_found');
+    const c = await this.workspaceContext(sub, contextId);
+    return { context_id: c.context_id, current: true, workspace: { id: c.workspace.id, product: c.workspace.product, org_id: c.workspace.org_id, role: c.workspace.role }, expires_at: c.expires_at };
   }
 
   private async myRole(orgId: string, sub: string): Promise<string> {
