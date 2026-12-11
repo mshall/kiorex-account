@@ -221,8 +221,8 @@ function Shell({ lang, setLang, theme, setTheme, dark }: { lang: Lang; setLang: 
       <header className="band">
         <div className="band-row">
           <a className="lockup" href="/signin" aria-label={t.appName} data-testid="brand-lockup">
-            <img className="lk lk-c" src={`/brand/kiorly-lockup${lang === 'ar' ? '-ar' : ''}.svg`} alt="" height="40" />
-            <img className="lk lk-i" src={`/brand/kiorly-lockup${lang === 'ar' ? '-ar' : ''}-inverse.svg`} alt="" height="40" />
+            <img className="lk lk-c" src="/brand/kiorly-logo.svg" alt="" height="40" />
+            <img className="lk lk-i" src="/brand/kiorly-logo-dark.svg" alt="" height="40" />
           </a>
           <div className="tools">
             <LangControl lang={lang} setLang={setLang} />
