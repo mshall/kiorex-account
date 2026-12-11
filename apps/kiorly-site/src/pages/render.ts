@@ -32,6 +32,8 @@ const sec = (id: string, title: string, body: string, alt = false, lead = '') =>
 const ticks = (xs: string[]) => `<ul class="ticks">${xs.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
 const cards = (xs: [string, string][], cls = 'three') => `<ul class="cards ${cls} stagger">${xs.map(([h, p]) => `<li class="card reveal"><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ul>`;
 const joinHref = (l: Lang, p: ProductPage) => `/${l}/?module=${p.join.module}&amp;type=${p.join.type}#join`;
+/** The visitor picks a role and sees what that role does. */
+const roleTabs = (label: string, roles: [string, string][]) => `<div class="tabs"><div role="tablist" aria-label="${esc(label)}" class="ftabs">${roles.map(([name], i) => `<button type="button" role="tab" class="ftab" id="role-tab-${i}" aria-controls="role-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(name)}</button>`).join('')}</div>${roles.map(([name, text], i) => `<div role="tabpanel" class="fpanel card pd-role" id="role-panel-${i}" aria-labelledby="role-tab-${i}"${i ? ' hidden' : ''}><h3>${esc(name)}</h3><p>${esc(text)}</p></div>`).join('')}</div>`;
 const ctas = (l: Lang, p: ProductPage) => `<p class="row"><a class="btn big" href="${joinHref(l, p)}">${esc(L.start[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="${joinHref(l, p)}">${esc(L.demo[l])}</a><a class="text-link" href="/${l}/#plans">${esc(L.pricing[l])}</a></p>`;
 
 /** The static dashboard. The licensed one, when present, takes its place with the same data. */
@@ -49,8 +51,8 @@ export function productBody(cfg: SiteConfig, l: Lang, p: ProductPage): string {
     sec('who', L.who[l], `<ul class="chips">${c.who.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3 class="center-text">${esc(L.challenges[l])}</h3>${cards(c.challenges)}`),
     sec('solution', L.solution[l], `<div class="pd-two"><div class="card">${ticks(m.benefits)}</div><div class="card"><h3>${esc(L.ask[l])}</h3><ul class="chips">${c.ask.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted">${esc(L.askNote[l])}</p></div></div>`, true, m.pitch),
     demo(l, c.demo, L.demoT[l]),
-    sec('flow', L.flow[l], `<ol class="chain">${m.flow.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>`),
-    sec('roles', L.roles[l], cards(c.roles), true),
+    sec('flow', L.flow[l], `<ol class="chain journey reveal">${m.flow.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>`),
+    sec('roles', L.roles[l], roleTabs(L.roles[l], c.roles), true),
     sec('money', L.money[l], `<ul class="chips">${c.money.measures.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted center-text">${esc(L.moneyNote[l])}</p>`, false, c.money.lead),
     sec('assistant', L.ai[l], `<ul class="chips">${c.questions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted center-text">${esc(L.aiNote[l])}</p>`, true),
     sec('action', L.action[l], `<p class="center-text"><span class="vstat is-beta">${esc(L.signal[l])}</span> ${esc(c.action.signal)}</p><ol class="chain">${c.action.steps.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol><p class="muted center-text">${esc(L.actionNote[l])}</p>`),
@@ -76,7 +78,7 @@ function block(l: Lang, b: Block, alt: boolean): string {
   switch (b.kind) {
     case 'cards': return sec(b.id, b.title, cards(b.items), alt, lead);
     case 'chips': return sec(b.id, b.title, `<ul class="chips">${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${note}`, alt, lead);
-    case 'flow': return sec(b.id, b.title, `<ol class="chain">${b.items.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>${note}`, alt, lead);
+    case 'flow': return sec(b.id, b.title, `<ol class="chain journey reveal">${b.items.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>${note}`, alt, lead);
     case 'dashboard': return demo(l, b.tabs, b.title);
     case 'links': return sec(b.id, b.title, `<ul class="chips">${b.items.map(([slug, label]) => `<li><a href="/${l}/${slug}/">${esc(label)}</a></li>`).join('')}</ul>`, alt, lead);
     case 'advisor': {

@@ -48,3 +48,11 @@ test('the page menu reaches every area, closes with Escape and does not widen th
     await page.keyboard.press('Escape'); await expect(page.locator('details.mega')).not.toHaveAttribute('open', '');
   }
 });
+
+test('choosing a role shows what that role does', async ({ page }) => {
+  await page.goto('/en/clinics/');
+  const tabs = page.locator('#roles [role=tab]');
+  await tabs.nth(1).click();
+  await expect(page.locator('#role-panel-1')).toBeVisible();
+  await expect(page.locator('#role-panel-0')).toBeHidden();
+});
