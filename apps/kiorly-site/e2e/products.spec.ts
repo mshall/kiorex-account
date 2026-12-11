@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const SLUGS = ['products', 'clinics', 'pharmacies', 'laboratories', 'radiology', 'dental', 'nursing'];
+const SLUGS = ['products', 'clinics', 'pharmacies', 'laboratories', 'radiology', 'dental', 'nursing', 'hospitals', 'surgical-partners', 'medical-tourism', 'professionals', 'business-owners', 'enterprise'];
 
 for (const lang of ['ar', 'en']) for (const width of [1280, 360]) test(`product pages ${lang} at ${width}px: load cleanly, one h1, no horizontal scroll, pass axe`, async ({ page }) => {
   const errors: string[] = [];

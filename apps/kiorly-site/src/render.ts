@@ -2,7 +2,8 @@
 import { PREMIUM } from './content-premium';
 import { esc, sectionHead } from './html';
 import { PRODUCTS } from './pages/products';
-import { L as PAGE_L, productBody, productsBody } from './pages/render';
+import { L as PAGE_L, productBody, productsBody, solutionBody, solutionLinks } from './pages/render';
+import { SOLUTIONS } from './pages/solutions';
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
 import type { PlansLabels } from './plans';
@@ -69,7 +70,7 @@ function header(cfg: SiteConfig, l: Lang, base = '', slug = ''): string {
 
 function footer(cfg: SiteConfig, l: Lang, base = ''): string {
   return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(l, 150, 36, BRAND[l])}</div><p><strong>${esc(FOOT.line[l])}</strong></p><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
-<nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav></div></footer>`;
+<nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav><nav aria-label="${esc(PAGE_L.solutions[l])}"><h2 class="foot-h">${esc(PAGE_L.solutions[l])}</h2><ul><li><a href="/${l}/products/">${esc(PAGE_L.products[l])}</a></li>${solutionLinks(l)}</ul></nav></div></footer>`;
 }
 
 function demoWorkspace(l: Lang): string {
@@ -245,10 +246,10 @@ function notFound(cfg: SiteConfig, a: Assets): string {
 function subPages(cfg: SiteConfig, l: Lang, a: Assets): OutFile[] {
   const opts = (slug: string, faqs: { q: string; a: string }[]) => ({ slug, faqs, base: urlPath(l) });
   const list: OutFile = { path: `${l}/products/index.html`, body: shell(cfg, l, `${PAGE_L.productsTitle[l]}`, PAGE_L.productsLead[l], a, productsBody(l), opts('products/', [])) };
-  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) }))];
+  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) })), ...SOLUTIONS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, solutionBody(l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) }))];
 }
 
-export const SUB_PATHS: readonly string[] = ['products/', ...PRODUCTS.map((p) => `${p.slug}/`)];
+export const SUB_PATHS: readonly string[] = ['products/', ...[...PRODUCTS, ...SOLUTIONS].map((p) => `${p.slug}/`)];
 
 export function renderPages(cfg: SiteConfig, a: Assets): OutFile[] {
   const out: OutFile[] = [{ path: 'index.html', body: chooser(cfg, a) }, { path: '404.html', body: notFound(cfg, a) }];

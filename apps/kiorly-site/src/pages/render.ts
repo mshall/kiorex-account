@@ -4,7 +4,8 @@ import { esc, sectionHead } from '../html';
 import { icon } from '../art';
 import { MODULES, SECURITY } from '../content';
 import { PRODUCTS } from './products';
-import type { ProductPage, ProductCopy } from './types';
+import type { ProductPage, DemoTab } from './types';
+import { SOLUTIONS, type Block, type SolutionPage } from './solutions';
 
 const t = (ar: string, en: string): L10n => ({ ar, en });
 export const L = {
@@ -23,6 +24,7 @@ export const L = {
   plans: t('الباقات والبدء', 'Plans and getting started'), plansText: t('الأسعار تأتي من المنصة وتظهر في صفحة الباقات.', 'Prices come from the platform and are shown with the plans.'),
   steps: [t('أخبرنا عن نشاطك', 'Tell us about your business'), t('نتحقق من البيانات والترخيص', 'We verify your details and licence'), t('تختار الباقة', 'You choose a plan'), t('تفتح مساحة عملك', 'Your workspace opens')],
   faq: t('أسئلة شائعة', 'Questions'),
+  talk: t('تحدث إلينا', 'Talk to us'), solutions: t('الحلول', 'Solutions'), preview: t('معاينة', 'Preview'), previewNote: t('غير متاح للعموم بعد. ما تراه توضيح لما نبنيه.', 'Not generally available yet. What you see illustrates what is being built.'),
 };
 
 const sec = (id: string, title: string, body: string, alt = false, lead = '') => `<section class="sec${alt ? ' alt' : ''}" id="${id}" aria-labelledby="${id}-h"><div class="wrap">${sectionHead(id, '', title, lead).replace('<p class="eyebrow"></p>', '')}${body}</div></section>`;
@@ -32,11 +34,11 @@ const joinHref = (l: Lang, p: ProductPage) => `/${l}/?module=${p.join.module}&am
 const ctas = (l: Lang, p: ProductPage) => `<p class="row"><a class="btn big" href="${joinHref(l, p)}">${esc(L.start[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="${joinHref(l, p)}">${esc(L.demo[l])}</a><a class="text-link" href="/${l}/#plans">${esc(L.pricing[l])}</a></p>`;
 
 /** The static dashboard. The licensed one, when present, takes its place with the same data. */
-function demo(l: Lang, c: ProductCopy): string {
-  const tabs = c.demo.map((d, i) => `<button type="button" role="tab" class="ftab" id="pd-tab-${i}" aria-controls="pd-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(d.name)}</button>`).join('');
-  const panels = c.demo.map((d, i) => `<div role="tabpanel" id="pd-panel-${i}" aria-labelledby="pd-tab-${i}"${i ? ' hidden' : ''}><div class="ws-stats">${d.kpis.map((k) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(k.label)}</p><p class="kc-stat kc-stat--dense">${k.value}${esc(k.unit ?? '')}</p></div>`).join('')}</div><div class="kc-card"><p class="kc-label">${esc(d.chart.title)}</p><ul class="pd-bars">${d.chart.points.map((v, n) => `<li><span>${esc(d.chart.axis[n] ?? '')}</span><meter min="0" max="${Math.max(...d.chart.points)}" value="${v}">${v}</meter><b>${v}</b></li>`).join('')}</ul></div><div class="kc-card"><ul class="kc-list">${d.items.map((x) => `<li class="kc-row"><span class="kc-row-main"><span class="kc-row-title">${esc(x.title)}</span></span><span class="kc-chip kc-chip--quiet">${esc(x.state)}</span></li>`).join('')}</ul></div></div>`).join('');
-  const options = JSON.stringify({ effect: 'dashboard', note: L.demoNote[l], label: L.demoT[l], tabs: c.demo });
-  return `<section class="sec alt" id="dashboard" aria-labelledby="dashboard-h" data-premium="tallyn-crm" data-fallback data-options="${esc(options)}"><div class="wrap"><div class="sec-head"><h2 id="dashboard-h">${esc(L.demoT[l])}</h2></div><div data-premium-fallback><p class="kxm-demo-tag">${esc(L.demoNote[l])}</p><div class="tabs"><div role="tablist" aria-label="${esc(L.demoT[l])}" class="ftabs">${tabs}</div>${panels}</div></div><div data-premium-host></div></div></section>`;
+function demo(l: Lang, data: DemoTab[], title: string): string {
+  const tabs = data.map((d, i) => `<button type="button" role="tab" class="ftab" id="pd-tab-${i}" aria-controls="pd-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(d.name)}</button>`).join('');
+  const panels = data.map((d, i) => `<div role="tabpanel" id="pd-panel-${i}" aria-labelledby="pd-tab-${i}"${i ? ' hidden' : ''}><div class="ws-stats">${d.kpis.map((k) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(k.label)}</p><p class="kc-stat kc-stat--dense">${k.value}${esc(k.unit ?? '')}</p></div>`).join('')}</div><div class="kc-card"><p class="kc-label">${esc(d.chart.title)}</p><ul class="pd-bars">${d.chart.points.map((v, n) => `<li><span>${esc(d.chart.axis[n] ?? '')}</span><meter min="0" max="${Math.max(...d.chart.points)}" value="${v}">${v}</meter><b>${v}</b></li>`).join('')}</ul></div><div class="kc-card"><ul class="kc-list">${d.items.map((x) => `<li class="kc-row"><span class="kc-row-main"><span class="kc-row-title">${esc(x.title)}</span></span><span class="kc-chip kc-chip--quiet">${esc(x.state)}</span></li>`).join('')}</ul></div></div>`).join('');
+  const options = JSON.stringify({ effect: 'dashboard', note: L.demoNote[l], label: title, tabs: data });
+  return `<section class="sec alt" id="dashboard" aria-labelledby="dashboard-h" data-premium="tallyn-crm" data-fallback data-options="${esc(options)}"><div class="wrap"><div class="sec-head"><h2 id="dashboard-h">${esc(title)}</h2></div><div data-premium-fallback><p class="kxm-demo-tag">${esc(L.demoNote[l])}</p><div class="tabs"><div role="tablist" aria-label="${esc(title)}" class="ftabs">${tabs}</div>${panels}</div></div><div data-premium-host></div></div></section>`;
 }
 
 export function productBody(cfg: SiteConfig, l: Lang, p: ProductPage): string {
@@ -45,7 +47,7 @@ export function productBody(cfg: SiteConfig, l: Lang, p: ProductPage): string {
     `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h" data-acc="${p.id}"><div class="wrap"><p class="eyebrow pill">${icon(p.id)} ${esc(m.name)}</p><h1 id="hero-h">${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p>${ctas(l, p)}</div></section>`,
     sec('who', L.who[l], `<ul class="chips">${c.who.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3 class="center-text">${esc(L.challenges[l])}</h3>${cards(c.challenges)}`),
     sec('solution', L.solution[l], `<div class="pd-two"><div class="card">${ticks(m.benefits)}</div><div class="card"><h3>${esc(L.ask[l])}</h3><ul class="chips">${c.ask.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted">${esc(L.askNote[l])}</p></div></div>`, true, m.pitch),
-    demo(l, c),
+    demo(l, c.demo, L.demoT[l]),
     sec('flow', L.flow[l], `<ol class="chain">${m.flow.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>`),
     sec('roles', L.roles[l], cards(c.roles), true),
     sec('money', L.money[l], `<ul class="chips">${c.money.measures.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted center-text">${esc(L.moneyNote[l])}</p>`, false, c.money.lead),
@@ -62,5 +64,36 @@ export function productBody(cfg: SiteConfig, l: Lang, p: ProductPage): string {
 
 export function productsBody(l: Lang): string {
   const items = PRODUCTS.map((p) => `<li class="card reveal" data-acc="${p.id}"><span class="ico">${icon(p.id)}</span><h2><a href="/${l}/${p.slug}/">${esc(MODULES[p.id][l].name)}</a></h2><p>${esc(MODULES[p.id][l].pitch)}</p></li>`).join('');
-  return `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(L.productsTitle[l])}</h1><p class="lead">${esc(L.productsLead[l])}</p></div></section><section class="sec"><div class="wrap"><ul class="cards three stagger">${items}</ul></div></section>`;
+  return `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(L.productsTitle[l])}</h1><p class="lead">${esc(L.productsLead[l])}</p></div></section><section class="sec"><div class="wrap"><ul class="cards three stagger">${items}</ul></div></section><section class="sec alt" id="solutions" aria-labelledby="solutions-h"><div class="wrap"><div class="sec-head"><h2 id="solutions-h">${esc(L.solutions[l])}</h2></div><ul class="chips">${solutionLinks(l)}</ul></div></section>`;
 }
+
+const previewNote = (l: Lang) => `<p class="preview-note"><span class="vstat is-beta">${esc(L.preview[l])}</span><span>${esc(L.previewNote[l])}</span></p>`;
+
+function block(l: Lang, b: Block, alt: boolean): string {
+  const note = 'note' in b && b.note ? `<p class="muted center-text">${esc(b.note)}</p>` : '';
+  const lead = 'lead' in b ? b.lead ?? '' : '';
+  switch (b.kind) {
+    case 'cards': return sec(b.id, b.title, cards(b.items), alt, lead);
+    case 'chips': return sec(b.id, b.title, `<ul class="chips">${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${note}`, alt, lead);
+    case 'flow': return sec(b.id, b.title, `<ol class="chain">${b.items.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>${note}`, alt, lead);
+    case 'dashboard': return demo(l, b.tabs, b.title);
+    case 'orbit': {
+      const options = JSON.stringify({ label: b.label, bodies: b.bodies });
+      return `<section class="sec${alt ? ' alt' : ''}" id="${b.id}" aria-labelledby="${b.id}-h" data-premium="your-sphere" data-fallback data-options="${esc(options)}"><div class="wrap"><div class="sec-head"><h2 id="${b.id}-h">${esc(b.title)}</h2></div><div data-premium-fallback>${cards(b.bodies.map((x) => [x.name, x.note]), 'four')}</div><div data-premium-host></div></div></section>`;
+    }
+    case 'week': return sec(b.id, b.title, `<div class="pd-week" tabindex="0"><table><thead><tr><td></td>${b.days.map((d) => `<th scope="col">${esc(d)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(([h, xs]) => `<tr><th scope="row">${esc(h)}</th>${xs.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${note}`, alt, lead);
+  }
+}
+
+export function solutionBody(l: Lang, p: SolutionPage): string {
+  const c = p.copy[l];
+  const join = `/${l}/?module=${p.join.module}&amp;type=${p.join.type}#join`;
+  const actions = `<p class="row"><a class="btn big" href="${join}">${esc(L.talk[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="/${l}/products/">${esc(L.products[l])}</a></p>`;
+  return [
+    `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><p class="eyebrow pill">${icon(p.icon)} ${esc(c.name)}</p><h1 id="hero-h">${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p>${p.preview ? previewNote(l) : ''}${actions}</div></section>`,
+    ...c.blocks.map((b, i) => block(l, b, i % 2 === 0)),
+    sec('faq', L.faq[l], `<div class="faq">${c.faq.map(([q, a]) => `<details><summary>${esc(q)}${icon('plus', 'ic plus')}</summary><p>${esc(a)}</p></details>`).join('')}</div><div class="center-text">${actions}</div>`, c.blocks.length % 2 === 0),
+  ].join('\n');
+}
+
+export const solutionLinks = (l: Lang): string => SOLUTIONS.map((p) => `<li><a href="/${l}/${p.slug}/">${esc(p.copy[l].name)}</a></li>`).join('');
