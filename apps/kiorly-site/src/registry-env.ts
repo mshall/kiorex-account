@@ -1,5 +1,5 @@
 /**
- * Derives the registry-backed values of the site build (this site = service `kiorly.marketing`, sign-in = `kiorly.app`, join requests and plans = `kiorex.api` /api/v1/public/leads and /api/v1/public/plans) from the service URL registry
+ * Derives the registry-backed values of the site build (this site = service `kiorly.business`, sign-in = `kiorly.app`, join requests and plans = `kiorex.api` /api/v1/public/leads and /api/v1/public/plans) from the service URL registry
  * (ADR-059), using the registry's own validator module. Nothing is typed here: the hosts exist only in _docs/registry/service-url-registry.yaml.
  */
 import { existsSync } from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const SITE_SERVICE = 'kiorly.marketing';
+export const SITE_SERVICE = 'kiorly.business';
 export const HOME_SERVICE = 'kiorly.app';
 export const API_SERVICE = 'kiorex.api';
 

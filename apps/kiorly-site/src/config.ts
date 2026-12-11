@@ -2,7 +2,7 @@
  * Build-time configuration of the Kiorly marketing site. EVERYTHING comes from the environment of the build (ADR-059: no host is typed in code):
  *
  *   KIORLY_SITE_ENV          local | dev | test | staging | pilot | prod   (required)
- *   KIORLY_SITE_ORIGIN       https origin of this site (required), generated from the registry service `kiorly.marketing`
+ *   KIORLY_SITE_ORIGIN       https origin of this site (required), generated from the registry service `kiorly.business`
  *   KIORLY_HOME_URL          https origin of Kiorly Home (`kiorly.app`), the sign-in link target (required)
  *   KIORLY_LEAD_ENDPOINT     https URL the onboarding form POSTs JSON to. Unset = MOCK mode (nothing is sent). pilot and prod refuse to build without it
  *                            unless KIORLY_ALLOW_MOCK_LEADS=true (a form that silently drops leads must never ship by accident).
