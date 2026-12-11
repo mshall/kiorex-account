@@ -78,7 +78,15 @@ function block(l: Lang, b: Block, alt: boolean): string {
   switch (b.kind) {
     case 'cards': return sec(b.id, b.title, cards(b.items), alt, lead);
     case 'chips': return sec(b.id, b.title, `<ul class="chips">${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${note}`, alt, lead);
-    case 'flow': return sec(b.id, b.title, `<ol class="chain journey reveal">${b.items.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>${note}`, alt, lead);
+    case 'flow': {
+      const list = `<ol class="chain journey reveal">${b.items.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>${note}`;
+      // five steps: the licensed pipeline prism (Tallyn) shows them where the private package is present; the list stays otherwise
+      if (b.prism && b.items.length === 5) {
+        const options = JSON.stringify({ effect: 'prism', label: b.title, stages: b.items.map((name) => ({ name })) });
+        return `<section class="sec${alt ? ' alt' : ''}" id="${b.id}" aria-labelledby="${b.id}-h" data-premium="tallyn-crm" data-fallback data-options="${esc(options)}"><div class="wrap"><div class="sec-head"><h2 id="${b.id}-h">${esc(b.title)}</h2></div><div data-premium-fallback>${list}</div><div data-premium-host></div></div></section>`;
+      }
+      return sec(b.id, b.title, list, alt, lead);
+    }
     case 'dashboard': return demo(l, b.tabs, b.title);
     case 'links': return sec(b.id, b.title, `<ul class="chips">${b.items.map(([slug, label]) => `<li><a href="/${l}/${slug}/">${esc(label)}</a></li>`).join('')}</ul>`, alt, lead);
     case 'advisor': {
