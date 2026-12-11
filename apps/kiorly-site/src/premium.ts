@@ -22,12 +22,14 @@ export async function mountPremium(doc: Document = document): Promise<void> {
     const family = section.dataset.premium ?? '';
     const host = section.querySelector<HTMLElement>('[data-premium-host]');
     if (!has(family) || !host) continue;
+    const fallback = section.querySelector<HTMLElement>('[data-premium-fallback]');
     let options: Record<string, unknown>;
     try { options = JSON.parse(section.dataset.options ?? '') as Record<string, unknown>; } catch { continue; }
     section.hidden = false;
     whenNear(section, () => void (async () => {
       const handle = (await loadPremium(family))?.mount(host, options);
-      if (!handle) { section.hidden = true; return; }
+      if (!handle) { section.hidden = !fallback; return; }
+      if (fallback) fallback.hidden = true;
       // the light beam and specks sit inside the orbit's dark stage
       const stage = host.querySelector<HTMLElement>('.ysp');
       if (stage && has('haelith')) (await loadPremium('haelith'))?.mount(stage, { effect: 'beam' });

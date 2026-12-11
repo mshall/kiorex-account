@@ -5,8 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildSite } from '../src/build';
 import { resolveConfig, type SiteConfig } from '../src/config';
-import { SECTIONS } from '../src/render';
+import { SECTIONS, SUB_PATHS } from '../src/render';
 import { FAQ, MODULES, MODULE_ORDER } from '../src/content';
+import { PRODUCTS } from '../src/pages/products';
 
 const ENV = { KIORLY_SITE_ENV: 'test', KIORLY_SITE_ORIGIN: 'https://site.example', KIORLY_HOME_URL: 'https://home.example' };
 const PLANS_URL = 'https://api.example/api/v1/public/plans';
@@ -38,9 +39,9 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     for (const f of ['apple-touch-icon.png', 'favicon-32.png', 'icon-192.png', 'icon-512.png']) expect(existsSync(path.join(out, 'assets/share', f))).toBe(true);
   });
 
-  it('writes the home page in both languages plus the root chooser and the 404, and nothing else', () => {
+  it('writes the home page and the sub-pages in both languages plus the root chooser and the 404, and nothing else', () => {
     const pages = walk(out).filter((f) => f.endsWith('.html')).map((f) => path.relative(out, f)).sort();
-    expect(pages).toEqual(['404.html', 'ar/index.html', 'en/index.html', 'index.html']);
+    expect(pages).toEqual(['404.html', 'index.html', ...['ar', 'en'].flatMap((l) => ['', ...SUB_PATHS].map((s) => `${l}/${s}index.html`))].sort());
   });
   it('root chooser and 404 carry the redirect script, which never reads the browser language; the chooser links both pages (no JS, crawlers) and has canonical + ar/en/x-default alternates', () => {
     const lang = readdirSync(path.join(out, 'assets')).find((n) => /^lang\..*\.js$/.test(n))!; const code = read(out, `assets/${lang}`);
@@ -126,6 +127,17 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       for (const m of t.matchAll(/https?:\/\/[a-z0-9.-]+/gi)) expect(allowed.has(m[0].replace(/\/$/, '')), `${f}: ${m[0]}`).toBe(true);
     }
   });
+  it('each product page has its own title, canonical, language twin and FAQ data, and claims nothing it lists under ask', () => {
+    for (const l of ['ar', 'en'] as const) for (const p of PRODUCTS) {
+      const h = read(out, `${l}/${p.slug}/index.html`);
+      expect(h).toContain(`<title>${p.copy[l].title}</title>`);
+      expect(h).toContain(`rel="canonical" href="https://site.example/${l}/${p.slug}/"`);
+      expect(h).toContain(`href="/${l === 'ar' ? 'en' : 'ar'}/${p.slug}/"`);
+      expect(h).toContain('"@type":"FAQPage"');
+      expect(h).toContain('data-premium="tallyn-crm"');
+      for (const x of MODULES[p.id][l].benefits) expect(p.copy[l].ask).not.toContain(x);
+    }
+  });
   it('CSP allows scripts and connections only to self (mock mode adds no remote origin) and no inline script runs', () => {
     const h = read(out, 'en/index.html'); expect(h).toContain("script-src 'self'"); expect(h).toContain("connect-src 'self';"); expect(h).toContain("form-action 'none'");
     expect(h.match(/<script(?![^>]*type="application\/ld\+json")[^>]*>/g)!.every((s) => /\bsrc="/.test(s))).toBe(true);
@@ -161,7 +173,7 @@ describe('built site (production, live lead endpoint, live plans endpoint)', () 
   beforeAll(async () => { ({ out } = await make({ ...ENV, KIORLY_SITE_ENV: 'prod', KIORLY_LEAD_ENDPOINT: 'https://api.example/api/v1/public/leads', KIORLY_PLANS_ENDPOINT: PLANS_URL, KIORLY_CONTACT_EMAIL: 'hello@site.example' })); });
   it('is indexable: robots allows, sitemap lists both languages with alternates, no preview strip, 404 not indexable', () => {
     expect(read(out, 'robots.txt')).toContain('Sitemap: https://site.example/sitemap.xml');
-    const x = read(out, 'sitemap.xml'); expect((x.match(/<url>/g) ?? []).length).toBe(2); expect(x).toContain('hreflang="en" href="https://site.example/en/"'); expect(x).toContain('hreflang="ar" href="https://site.example/ar/"'); expect(x).toContain('hreflang="x-default" href="https://site.example/"');
+    const x = read(out, 'sitemap.xml'); expect((x.match(/<url>/g) ?? []).length).toBe(2 * (1 + SUB_PATHS.length)); expect(x).toContain('hreflang="en" href="https://site.example/en/"'); expect(x).toContain('hreflang="ar" href="https://site.example/ar/"'); expect(x).toContain('hreflang="x-default" href="https://site.example/"');
     expect(read(out, 'en/index.html')).toContain('<meta name="robots" content="index,follow">'); expect(read(out, 'en/index.html')).not.toContain('class="preview"'); expect(read(out, '404.html')).toContain('noindex');
   });
   it('the plans section ships the fallback text and a hidden live area; the page reads the platform at load; the build holds no plan, no price and no TODO marker', () => {

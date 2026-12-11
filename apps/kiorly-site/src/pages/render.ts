@@ -1,0 +1,66 @@
+/** The body of a product page and of the products list. The head, header and footer come from ../render.ts. */
+import type { Lang, SiteConfig, L10n } from '../config';
+import { esc, sectionHead } from '../html';
+import { icon } from '../art';
+import { MODULES, SECURITY } from '../content';
+import { PRODUCTS } from './products';
+import type { ProductPage, ProductCopy } from './types';
+
+const t = (ar: string, en: string): L10n => ({ ar, en });
+export const L = {
+  products: t('المنتجات', 'Products'), productsTitle: t('منتجات كيورلي للأعمال', 'Kiorly for Business products'), productsLead: t('ستة منتجات للرعاية الصحية. كل منها يعمل وحده، وتجتمع تحت حساب واحد.', 'Six healthcare products. Each works on its own, and they combine under one account.'),
+  start: t('ابدأ نشاطك', 'Start your business'), demo: t('اطلب عرضا', 'Request a demo'), pricing: t('الأسعار', 'Pricing'), explore: t('صفحة المنتج', 'Product page'),
+  who: t('لمن هذا المنتج', 'Who it is for'), challenges: t('ما يعطل يومك', 'What gets in the way'), solution: t('ما يقدمه المنتج', 'What the product does'), ask: t('اسأل عن توفرها', 'Ask us about availability'), askNote: t('هذه القدرات لم نؤكد بعد توفرها العام. لا نعد بها هنا.', 'We have not confirmed these are generally available. Nothing here promises them.'),
+  demoT: t('جرّب لوحة العمل', 'Try the dashboard'), demoNote: t('بيانات تجريبية: أرقام توضيحية وليست نتائج.', 'Demo data: example figures, not results.'),
+  flow: t('يوم العمل خطوة بخطوة', 'The work, step by step'), roles: t('لكل دور شاشته', 'A view for each role'),
+  money: t('الذكاء المالي', 'Financial Intelligence'), moneyNote: t('يختلف توفر المؤشرات حسب المنتج والباقة. اسأل قبل الاعتماد عليها.', 'Which measures are available depends on the product and plan. Ask before you rely on one.'),
+  ai: t('مساعد كيورلي', 'Kiorly assistant'), aiNote: t('المساعد غير متاح للعموم بعد. هذه أمثلة لما يصمم للإجابة عنه، والقرار دائما لك.', 'The assistant is not generally available yet. These are examples of what it is designed to answer, and the decision is always yours.'),
+  action: t('مركز الإجراءات', 'Business Action Center'), actionNote: t('مثال توضيحي: توصية ليست إجراء تم، ولا وفرا محققا.', 'Illustration: a recommendation is not a completed action or a saving achieved.'), signal: t('إشارة', 'Signal'),
+  modes: t('بمفردك أو متصلا', 'On your own or connected'), alone: t('بمفردك', 'Standalone'), connected: t('متصلا بالسوق', 'Connected to the marketplace'),
+  integrations: t('التكاملات', 'Integrations'), st: { included: t('ضمن المنتج', 'Included'), setup: t('يتطلب إعدادا', 'Needs setup'), notLive: t('غير مفعل بعد', 'Not live yet'), ask: t('اسأل عنه', 'Ask us') },
+  security: t('الأمان والصلاحيات', 'Security and permissions'),
+  app: t('على هاتفك', 'On your phone'), appText: t('مساحة عملك في تطبيق واحد: كيورلي للأعمال. تظهر روابط المتاجر هنا عند نشر التطبيق.', 'Your workspace in one app: Kiorly for Business. Store links will appear here when the app is published.'),
+  plans: t('الباقات والبدء', 'Plans and getting started'), plansText: t('الأسعار تأتي من المنصة وتظهر في صفحة الباقات.', 'Prices come from the platform and are shown with the plans.'),
+  steps: [t('أخبرنا عن نشاطك', 'Tell us about your business'), t('نتحقق من البيانات والترخيص', 'We verify your details and licence'), t('تختار الباقة', 'You choose a plan'), t('تفتح مساحة عملك', 'Your workspace opens')],
+  faq: t('أسئلة شائعة', 'Questions'),
+};
+
+const sec = (id: string, title: string, body: string, alt = false, lead = '') => `<section class="sec${alt ? ' alt' : ''}" id="${id}" aria-labelledby="${id}-h"><div class="wrap">${sectionHead(id, '', title, lead).replace('<p class="eyebrow"></p>', '')}${body}</div></section>`;
+const ticks = (xs: string[]) => `<ul class="ticks">${xs.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
+const cards = (xs: [string, string][], cls = 'three') => `<ul class="cards ${cls} stagger">${xs.map(([h, p]) => `<li class="card reveal"><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ul>`;
+const joinHref = (l: Lang, p: ProductPage) => `/${l}/?module=${p.join.module}&amp;type=${p.join.type}#join`;
+const ctas = (l: Lang, p: ProductPage) => `<p class="row"><a class="btn big" href="${joinHref(l, p)}">${esc(L.start[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="${joinHref(l, p)}">${esc(L.demo[l])}</a><a class="text-link" href="/${l}/#plans">${esc(L.pricing[l])}</a></p>`;
+
+/** The static dashboard. The licensed one, when present, takes its place with the same data. */
+function demo(l: Lang, c: ProductCopy): string {
+  const tabs = c.demo.map((d, i) => `<button type="button" role="tab" class="ftab" id="pd-tab-${i}" aria-controls="pd-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(d.name)}</button>`).join('');
+  const panels = c.demo.map((d, i) => `<div role="tabpanel" id="pd-panel-${i}" aria-labelledby="pd-tab-${i}"${i ? ' hidden' : ''}><div class="ws-stats">${d.kpis.map((k) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(k.label)}</p><p class="kc-stat kc-stat--dense">${k.value}${esc(k.unit ?? '')}</p></div>`).join('')}</div><div class="kc-card"><p class="kc-label">${esc(d.chart.title)}</p><ul class="pd-bars">${d.chart.points.map((v, n) => `<li><span>${esc(d.chart.axis[n] ?? '')}</span><meter min="0" max="${Math.max(...d.chart.points)}" value="${v}">${v}</meter><b>${v}</b></li>`).join('')}</ul></div><div class="kc-card"><ul class="kc-list">${d.items.map((x) => `<li class="kc-row"><span class="kc-row-main"><span class="kc-row-title">${esc(x.title)}</span></span><span class="kc-chip kc-chip--quiet">${esc(x.state)}</span></li>`).join('')}</ul></div></div>`).join('');
+  const options = JSON.stringify({ effect: 'dashboard', note: L.demoNote[l], label: L.demoT[l], tabs: c.demo });
+  return `<section class="sec alt" id="dashboard" aria-labelledby="dashboard-h" data-premium="tallyn-crm" data-fallback data-options="${esc(options)}"><div class="wrap"><div class="sec-head"><h2 id="dashboard-h">${esc(L.demoT[l])}</h2></div><div data-premium-fallback><p class="kxm-demo-tag">${esc(L.demoNote[l])}</p><div class="tabs"><div role="tablist" aria-label="${esc(L.demoT[l])}" class="ftabs">${tabs}</div>${panels}</div></div><div data-premium-host></div></div></section>`;
+}
+
+export function productBody(cfg: SiteConfig, l: Lang, p: ProductPage): string {
+  const c = p.copy[l]; const m = MODULES[p.id][l];
+  return [
+    `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h" data-acc="${p.id}"><div class="wrap"><p class="eyebrow pill">${icon(p.id)} ${esc(m.name)}</p><h1 id="hero-h">${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p>${ctas(l, p)}</div></section>`,
+    sec('who', L.who[l], `<ul class="chips">${c.who.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3 class="center-text">${esc(L.challenges[l])}</h3>${cards(c.challenges)}`),
+    sec('solution', L.solution[l], `<div class="pd-two"><div class="card">${ticks(m.benefits)}</div><div class="card"><h3>${esc(L.ask[l])}</h3><ul class="chips">${c.ask.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted">${esc(L.askNote[l])}</p></div></div>`, true, m.pitch),
+    demo(l, c),
+    sec('flow', L.flow[l], `<ol class="chain">${m.flow.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>`),
+    sec('roles', L.roles[l], cards(c.roles), true),
+    sec('money', L.money[l], `<ul class="chips">${c.money.measures.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted center-text">${esc(L.moneyNote[l])}</p>`, false, c.money.lead),
+    sec('assistant', L.ai[l], `<ul class="chips">${c.questions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted center-text">${esc(L.aiNote[l])}</p>`, true),
+    sec('action', L.action[l], `<p class="center-text"><span class="vstat is-beta">${esc(L.signal[l])}</span> ${esc(c.action.signal)}</p><ol class="chain">${c.action.steps.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol><p class="muted center-text">${esc(L.actionNote[l])}</p>`),
+    sec('modes', L.modes[l], `<div class="mode-grid"><article class="mode-card reveal"><h3>${esc(L.alone[l])}</h3>${ticks(m.standalone)}</article><article class="mode-card is-connected reveal"><h3>${esc(L.connected[l])}</h3>${ticks(m.connected)}</article></div>`, true),
+    sec('integrations', L.integrations[l], `<ul class="pd-int">${c.integrations.map(([name, st]) => `<li><span>${esc(name)}</span><span class="vstat ${st === 'included' ? 'is-ok' : 'is-beta'}">${esc(L.st[st][l])}</span></li>`).join('')}</ul>`),
+    sec('security', L.security[l], cards(SECURITY.items[l].slice(0, 3).map((x) => [x.title, x.text])), true),
+    sec('app', L.app[l], `<p class="center-text">${esc(L.appText[l])}</p>`),
+    sec('start', L.plans[l], `<ol class="chain">${L.steps.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s[l])}</p></li>`).join('')}</ol><p class="center-text muted">${esc(L.plansText[l])}</p><div class="center-text">${ctas(l, p)}</div>`, true),
+    sec('faq', L.faq[l], `<div class="faq">${c.faq.map(([q, a]) => `<details><summary>${esc(q)}${icon('plus', 'ic plus')}</summary><p>${esc(a)}</p></details>`).join('')}</div>`),
+  ].join('\n');
+}
+
+export function productsBody(l: Lang): string {
+  const items = PRODUCTS.map((p) => `<li class="card reveal" data-acc="${p.id}"><span class="ico">${icon(p.id)}</span><h2><a href="/${l}/${p.slug}/">${esc(MODULES[p.id][l].name)}</a></h2><p>${esc(MODULES[p.id][l].pitch)}</p></li>`).join('');
+  return `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(L.productsTitle[l])}</h1><p class="lead">${esc(L.productsLead[l])}</p></div></section><section class="sec"><div class="wrap"><ul class="cards three stagger">${items}</ul></div></section>`;
+}
