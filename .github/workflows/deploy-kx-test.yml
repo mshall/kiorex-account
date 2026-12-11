@@ -26,9 +26,7 @@ env:
   KX_ECR_REGISTRY: 990597228737.dkr.ecr.eu-central-1.amazonaws.com/kx-test
   HOME_BUCKET: kx-test-site-kiorly-app-990597228737
   HOME_DISTRIBUTION_ID: E1OVD4ZLIWAK4P
-  MARKETING_BUCKET: kx-test-site-kiorly-marketing-990597228737
-  MARKETING_DISTRIBUTION_ID: E15BCBE1TTZP1L
-  # Landing V3: the same site build on business.test.kiorly.com (canonical). The apex copy stays until the patient marketplace moves there.
+  # Kiorly for Business lives on business.test.kiorly.com. The apex, test.kiorly.com, is the patient site (published by kiorly-marketplace).
   BUSINESS_BUCKET: kx-test-site-kiorly-business-990597228737
   BUSINESS_DISTRIBUTION_ID: E2MKVCAQWG9NSM
 
@@ -122,8 +120,8 @@ jobs:
           npm run build -w @kiorex/kiorly-site -- --env test
           # licensed visuals from the private package; without it the site keeps its own
           bash scripts/fetch-premium.sh apps/kiorly-site/dist
-          # business site: hashed assets immutable; HTML no-cache (no build-id.json helper). One build, both hosts.
-          for pair in "$BUSINESS_BUCKET:$BUSINESS_DISTRIBUTION_ID" "$MARKETING_BUCKET:$MARKETING_DISTRIBUTION_ID"; do
+          # business site: hashed assets immutable; HTML no-cache (no build-id.json helper).
+          for pair in "$BUSINESS_BUCKET:$BUSINESS_DISTRIBUTION_ID"; do
             bucket="${pair%%:*}"; distribution="${pair##*:}"
             if [ -d apps/kiorly-site/dist/assets ]; then
               aws s3 sync apps/kiorly-site/dist/assets "s3://$bucket/assets" --cache-control "public,max-age=31536000,immutable"
