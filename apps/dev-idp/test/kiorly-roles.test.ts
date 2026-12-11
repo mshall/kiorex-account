@@ -81,14 +81,14 @@ describe('Kiorly roles through the API: super admin only, audited, separate acco
     expect(claims.acr).toBe(cfg.stepUp.acr.mfa);
   });
 
-  it('separate accounts: an account that holds a Kiorex role is refused, nobody grants themselves, a switch of level works', async () => {
+  it('separate accounts: an account that holds a Kiorly role is refused, nobody grants themselves, a switch of level works', async () => {
     const sup = await superAdmin();
     await h.idp.pool.query(`INSERT INTO accounts (sub, phone, phone_verified, name, roles) VALUES ('t_mixed', '+201555555501', true, 'Mixed', '["patient","finance"]')`);
     const m = await kr(sup, 'POST', '', { phone: '+201555555501', role: 'kiorly_ops', note: 'should fail' });
     expect(m.status).toBe(409); expect(m.json.error).toBe('mixed_roles'); expect(m.json.conflicting).toEqual(['finance']);
     expect(await roles('t_mixed')).toEqual(['patient', 'finance']);
     const self = await kr(sup, 'POST', '', { sub: (await h.idp.pool.query(`SELECT sub FROM accounts WHERE roles ? 'super_admin' LIMIT 1`)).rows[0].sub, role: 'kiorly_admin', note: 'myself' });
-    expect([409]).toContain(self.status); // refused: cannot_grant_self (and it holds a Kiorex role anyway)
+    expect([409]).toContain(self.status); // refused: cannot_grant_self (and it holds a Kiorly role anyway)
     const p = await person();
     expect((await kr(sup, 'POST', '', { phone: p.phone, role: 'kiorly_ops', note: 'first level' })).status).toBe(201);
     expect((await kr(sup, 'POST', '', { phone: p.phone, role: 'kiorly_admin', note: 'raise the level' })).status).toBe(201);

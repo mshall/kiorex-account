@@ -172,7 +172,7 @@ export function createProvider(deps: ProviderDeps): Provider {
             return { scope: rs.scopes.join(' '), audience: rs.identifier, accessTokenFormat: 'jwt', accessTokenTTL: Math.min(L.accessTokenSeconds, 900), jwt: { sign: { alg: 'RS256' } } };
           }
           if (resourceIndicator !== RESOURCE_INDICATOR) throw new errors.InvalidTarget('unknown resource');
-          if (client && serviceClientIds.has(client.clientId)) throw new errors.InvalidTarget('a service identity has no access to the Kiorex API resource');
+          if (client && serviceClientIds.has(client.clientId)) throw new errors.InvalidTarget('a service identity has no access to the Kiorly API resource');
           return { scope: allScopes, audience: aud, accessTokenFormat: 'jwt', accessTokenTTL: L.accessTokenSeconds, jwt: { sign: { alg: 'RS256' } } };
         },
       },

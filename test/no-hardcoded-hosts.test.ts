@@ -32,7 +32,7 @@ export function scan(dir: string): Array<{ file: string; line: number; host: str
   return hits;
 }
 
-describe('no hardcoded Kiorex/Kiorly hosts in runtime code (ADR-059)', () => {
+describe('no hardcoded Kiorly/Kiorly hosts in runtime code (ADR-059)', () => {
   it('runtime source has zero domain literals', () => {
     const hits = scan(root);
     expect(hits.map((h) => `${h.file}:${h.line} ${h.host}`), 'move the host to configuration (env var, config/domains.json or the registry)').toEqual([]);

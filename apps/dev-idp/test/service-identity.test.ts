@@ -37,7 +37,7 @@ describe('G-XP-01 Passport service identity (client credentials)', () => {
     expect(String(payload.scope)).toBe('radiology.partner.reports');
   });
 
-  it('refuses a wrong secret, the Kiorex API resource, and the grant for a person-facing client', async () => {
+  it('refuses a wrong secret, the Kiorly API resource, and the grant for a person-facing client', async () => {
     expect((await token({ grant_type: 'client_credentials', scope: 'radiology.partner.read' }, Buffer.from('kiorex-platform-service:wrong-secret-0000000').toString('base64'))).status).toBe(401);
     const api: any = await (await token({ grant_type: 'client_credentials', resource: 'urn:kiorex:api' })).json();
     expect(api.error).toBe('invalid_target');

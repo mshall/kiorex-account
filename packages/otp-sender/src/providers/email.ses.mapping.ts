@@ -6,7 +6,7 @@ export const emailSesMapping: MessagingMapping = {
   authHeaders: () => ({}), // SigV4 is applied per attempt by `sign`
   buildSend: (i) => ({
     path: '/v2/email/outbound-emails',
-    body: sesSendBody({ from: i.senderId, to: i.to, subject: i.subject ?? 'Kiorex', text: i.body, reference: i.reference, configurationSet: process.env.EMAIL_SES_CONFIGURATION_SET || undefined }),
+    body: sesSendBody({ from: i.senderId, to: i.to, subject: i.subject ?? 'Kiorly', text: i.body, reference: i.reference, configurationSet: process.env.EMAIL_SES_CONFIGURATION_SET || undefined }),
     sign: i.apiUrl && i.apiKey ? sesSigner(i.apiUrl, i.apiKey) : undefined,
   }),
   parseSend: parseSesSend,

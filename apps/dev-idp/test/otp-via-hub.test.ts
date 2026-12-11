@@ -39,7 +39,7 @@ const cfg = () => ({ baseUrl: `http://127.0.0.1:${port}`, productKey: 'ff_kiorex
 const service = (channel: HubOtpChannel) => new OtpService(pool, loadIdpConfig(), channel, { nodeEnv: 'test', testNumbers: [] });
 const outboxText = async () => (await pool.query(`SELECT request::text AS t, state, last_error FROM comms_outbox`)).rows as Array<{ t: string; state: string; last_error: string | null }>;
 
-describe('Passport OTP through the Kiorex hub', () => {
+describe('Passport OTP through the Kiorly hub', () => {
   it('signed request with purpose OTP and template account.otp; the row is SENT and keeps neither the code nor the phone', async () => {
     const fallback = new LogChannel(() => {});
     const r = await service(new HubOtpChannel(pool, cfg(), fallback)).send({ interactionUid: 'i1', phone: '+201001234567', ip: '10.0.0.1', locale: 'ar' });

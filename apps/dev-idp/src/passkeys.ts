@@ -15,7 +15,7 @@ export class Passkeys {
   async options(a: Account, key: string): Promise<PublicKeyCredentialCreationOptionsJSON> {
     const existing = await this.pool.query(`SELECT credential_id FROM passkeys WHERE sub=$1`, [a.sub]);
     const opts = await generateRegistrationOptions({
-      rpName: this.rp.name, rpID: this.rp.id, userName: a.phone ?? a.sub, userDisplayName: a.name ?? 'Kiorex',
+      rpName: this.rp.name, rpID: this.rp.id, userName: a.phone ?? a.sub, userDisplayName: a.name ?? 'Kiorly',
       userID: new TextEncoder().encode(a.sub),
       attestationType: 'none',
       excludeCredentials: existing.rows.map((r) => ({ id: r.credential_id })),

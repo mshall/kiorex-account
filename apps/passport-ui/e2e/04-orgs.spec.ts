@@ -67,7 +67,7 @@ test('KA-14 editions: one person holds a Nurse practice and a Clinic membership;
   await page.getByLabel('Edition').selectOption('CLINIC');
   await page.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(page.getByRole('listitem', { name: 'Nile Family Clinic' })).toContainText('Kiorly Clinic');
-  await expect(page.getByText('Your profession, licence and what you may practise are kept and checked inside Kiorly, never in Kiorex Passport.')).toBeVisible();
+  await expect(page.getByText('Your profession, licence and what you may practise are kept and checked inside Kiorly, never in Kiorly Passport.')).toBeVisible();
   // new role hints are offered to managers
   await solo.getByRole('button', { name: 'Manage members' }).click();
   const options = await solo.getByLabel('Role hint').locator('option').allTextContents();

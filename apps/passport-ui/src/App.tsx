@@ -35,7 +35,7 @@ function useTheme(): [Theme, (t: Theme) => void] {
 
 /** KIOREX lockup (founder spec 25 Nov 2026), trimmed to its ink box (the viewBox carries the clear space). Colours follow html[data-theme] (dark / auto = OS). */
 function Brand({ height = 64 }: { height?: number }) {
-  return <span className="brand"><KiorexLogo variant="full" height={height} title="Kiorex Passport" style={{ margin: `${-0.2 * height}px ${-0.9654 * height}px ${-0.2 * height}px ${-0.1846 * height}px`, maxWidth: 'none' }} /></span>;
+  return <span className="brand"><KiorexLogo variant="full" height={height} title="Kiorly Passport" style={{ margin: `${-0.2 * height}px ${-0.9654 * height}px ${-0.2 * height}px ${-0.1846 * height}px`, maxWidth: 'none' }} /></span>;
 }
 
 function Toolbar() {
@@ -65,12 +65,12 @@ function Shell({ children }: { children: ReactNode }) {
   const isOps = account.roles.some((r) => r === 'ops_admin' || r === 'super_admin');
   // WCAG 2.4.2: one title per screen (section name from the existing nav labels, then the product name)
   const section = NAV.find((n) => n.to === path);
-  useEffect(() => { document.title = section ? `${t(section.key)} - Kiorex Passport` : 'Kiorex Passport'; }, [section, t]);
+  useEffect(() => { document.title = section ? `${t(section.key)} - Kiorly Passport` : 'Kiorly Passport'; }, [section, t]);
   return (
     <>
       <a className="skip" href="#main">{t('app.skip')}</a>
       <header className="topbar">
-        <Link to="/account" className="brand-link" aria-label="Kiorex Passport"><Brand /></Link>
+        <Link to="/account" className="brand-link" aria-label="Kiorly Passport"><Brand /></Link>
         <Toolbar />
         <span className="kx-avatar" aria-hidden="true" title={account.name ?? undefined}>{(Array.from((account.name ?? '').trim())[0] ?? '·').toUpperCase()}</span>
         <Button variant="ghost" onClick={signOut}>{t('app.signOut')}</Button>
@@ -115,9 +115,9 @@ export function SignInPage({ notice, auth }: { notice?: 'expired' | 'failed' | '
   const check = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
   return (
     <div className="kx-split">
-      <aside className="kx-stage" aria-label="Kiorex Passport">
+      <aside className="kx-stage" aria-label="Kiorly Passport">
         <span className="kx-orb o1" aria-hidden="true" /><span className="kx-orb o2" aria-hidden="true" /><span className="kx-orb o3" aria-hidden="true" />
-        <span className="kx-stage-logo" dir="ltr"><KiorexLogo variant="full" height={64} onBrand theme="dark" title="Kiorex Passport" style={{ margin: '-13px -62px -13px -12px', maxWidth: 'none' }} /></span>
+        <span className="kx-stage-logo" dir="ltr"><KiorexLogo variant="full" height={64} onBrand theme="dark" title="Kiorly Passport" style={{ margin: '-13px -62px -13px -12px', maxWidth: 'none' }} /></span>
         <div className="kx-stage-copy">
           <h2>{t('signin.stage.title')}</h2>
           <ul>{(['p1', 'p2', 'p3'] as const).map((k) => <li key={k}><i aria-hidden="true">{check}</i><span>{t(`signin.stage.${k}` as TKey)}</span></li>)}</ul>

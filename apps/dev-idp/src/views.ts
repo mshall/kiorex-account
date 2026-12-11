@@ -17,10 +17,10 @@ export function configureViews(o: { hosted?: boolean; termsUrl?: string; privacy
 
 const T = {
   en: {
-    title: 'Sign in with Kiorex Passport',
+    title: 'Sign in with Kiorly Passport',
     sub: 'Enter your mobile number and we will send you a code.',
     loginTitle: 'Welcome back', loginSub: 'Enter your mobile number and we will send you a code. No password needed.',
-    registerTitle: 'Create your account', registerSub: 'One Kiorex Passport account for Kiorex and Kiorly. We verify your mobile number with a code.',
+    registerTitle: 'Create your account', registerSub: 'One Kiorly Passport account for every Kiorly service. We verify your mobile number with a code.',
     tabLogin: 'Sign in', tabRegister: 'Create account', tabs: 'Sign in or create an account',
     ctxLogin: (p: string) => `Signing in to ${p}`, ctxRegister: (p: string) => `Creating your account for ${p}`,
     phone: 'Mobile number', phoneHint: 'International format, e.g. +201000000001',
@@ -30,19 +30,19 @@ const T = {
     or: 'or',
     codeTitle: 'Enter your code', codeSub: (p: string) => `We sent a 6-digit code to ${p}.`, code: 'Verification code',
     verify: 'Verify', resend: 'Send a new code', resendIn: 'Send a new code in', change: 'Use a different number',
-    dupTitle: 'You already have an account', dupSub: (p: string) => `${p} is already registered with Kiorex Passport. Sign in to continue.`, dupGo: 'Sign in',
+    dupTitle: 'You already have an account', dupSub: (p: string) => `${p} is already registered with Kiorly Passport. Sign in to continue.`, dupGo: 'Sign in',
     newTitle: 'No account for this number yet', newSub: (p: string) => `${p} is verified. Create your account to continue, it takes a few seconds.`, newGo: 'Create account',
     back: 'Go back',
     passkeyTitle: 'Add a passkey?', passkeySub: 'Sign in faster next time with your fingerprint, face or device PIN. Optional.',
     passkeyAdd: 'Add passkey', passkeySkip: 'Not now', passkeyDone: 'Passkey added.',
-    logoutTitle: 'Sign out of Kiorex Passport?', logoutYes: 'Yes, sign out', logoutNo: 'Stay signed in',
-    loggedOut: 'You have been signed out.', backToPassport: 'Back to Kiorex Passport',
+    logoutTitle: 'Sign out of Kiorly Passport?', logoutYes: 'Yes, sign out', logoutNo: 'Stay signed in',
+    loggedOut: 'You have been signed out.', backToPassport: 'Back to Kiorly Passport',
     expiredTitle: 'Session expired', expiredSub: 'Start again from the app.',
     lang: 'العربية', langName: 'Switch to Arabic', theme: 'Theme', themeL: 'Light', themeD: 'Dark', themeS: 'System',
     devNote: 'Development identity provider - not for production',
-    secure: 'Secure sign-in with Kiorex Passport',
-    stageTag: 'Kiorex Passport', stageTitle: 'One account. One secure sign-in.',
-    stagePoints: ['Sign in with your mobile number, no password to remember', 'One account for Kiorex and Kiorly', 'Passkey and two-step verification when you want more protection'],
+    secure: 'Secure sign-in with Kiorly Passport',
+    stageTag: 'Kiorly Passport', stageTitle: 'One account. One secure sign-in.',
+    stagePoints: ['Sign in with your mobile number, no password to remember', 'One account for every Kiorly service', 'Passkey and two-step verification when you want more protection'],
     stageNote: 'Your number is only used to verify you. Apps see it only after you sign in to them.',
     err: {
       invalid_phone: 'Enter a valid mobile number in international format.',
@@ -58,10 +58,10 @@ const T = {
     },
   },
   ar: {
-    title: 'تسجيل الدخول عبر كيوريكس باسبورت',
+    title: 'تسجيل الدخول عبر كيورلي باسبورت',
     sub: 'أدخل رقم هاتفك المحمول وسنرسل لك رمزًا.',
     loginTitle: 'أهلًا بعودتك', loginSub: 'أدخل رقم هاتفك المحمول وسنرسل لك رمزًا. لا حاجة لكلمة مرور.',
-    registerTitle: 'أنشئ حسابك', registerSub: 'حساب كيوريكس باسبورت واحد لكيوريكس وكيورلي. نتحقق من رقم هاتفك برمز.',
+    registerTitle: 'أنشئ حسابك', registerSub: 'حساب كيورلي باسبورت واحد لكل خدمات كيورلي. نتحقق من رقم هاتفك برمز.',
     tabLogin: 'تسجيل الدخول', tabRegister: 'إنشاء حساب', tabs: 'تسجيل الدخول أو إنشاء حساب',
     ctxLogin: (p: string) => `تسجيل الدخول إلى ${p}`, ctxRegister: (p: string) => `إنشاء حسابك في ${p}`,
     phone: 'رقم الهاتف المحمول', phoneHint: 'بالصيغة الدولية، مثال: ‎+201000000001',
@@ -71,19 +71,19 @@ const T = {
     or: 'أو',
     codeTitle: 'أدخل الرمز', codeSub: (p: string) => `أرسلنا رمزًا من 6 أرقام إلى ${p}.`, code: 'رمز التحقق',
     verify: 'تحقق', resend: 'إرسال رمز جديد', resendIn: 'إرسال رمز جديد خلال', change: 'استخدام رقم آخر',
-    dupTitle: 'لديك حساب بالفعل', dupSub: (p: string) => `${p} مسجّل بالفعل في كيوريكس باسبورت. سجّل الدخول للمتابعة.`, dupGo: 'تسجيل الدخول',
+    dupTitle: 'لديك حساب بالفعل', dupSub: (p: string) => `${p} مسجّل بالفعل في كيورلي باسبورت. سجّل الدخول للمتابعة.`, dupGo: 'تسجيل الدخول',
     newTitle: 'لا يوجد حساب لهذا الرقم بعد', newSub: (p: string) => `تم التحقق من ${p}. أنشئ حسابك للمتابعة، يستغرق ثوانٍ.`, newGo: 'إنشاء حساب',
     back: 'رجوع',
     passkeyTitle: 'إضافة مفتاح مرور؟', passkeySub: 'سجّل الدخول أسرع في المرة القادمة ببصمتك أو وجهك أو رمز الجهاز. اختياري.',
     passkeyAdd: 'إضافة مفتاح مرور', passkeySkip: 'ليس الآن', passkeyDone: 'تمت إضافة مفتاح المرور.',
-    logoutTitle: 'تسجيل الخروج من كيوريكس باسبورت؟', logoutYes: 'نعم، سجّل الخروج', logoutNo: 'ابقَ مسجّلًا',
-    loggedOut: 'تم تسجيل خروجك.', backToPassport: 'العودة إلى كيوريكس باسبورت',
+    logoutTitle: 'تسجيل الخروج من كيورلي باسبورت؟', logoutYes: 'نعم، سجّل الخروج', logoutNo: 'ابقَ مسجّلًا',
+    loggedOut: 'تم تسجيل خروجك.', backToPassport: 'العودة إلى كيورلي باسبورت',
     expiredTitle: 'انتهت الجلسة', expiredSub: 'ابدأ من جديد من التطبيق.',
     lang: 'English', langName: 'التبديل إلى الإنجليزية', theme: 'المظهر', themeL: 'فاتح', themeD: 'داكن', themeS: 'حسب النظام',
     devNote: 'مزوّد هوية للتطوير فقط - ليس للإنتاج',
-    secure: 'تسجيل دخول آمن عبر كيوريكس باسبورت',
-    stageTag: 'كيوريكس باسبورت', stageTitle: 'حساب واحد. دخول آمن واحد.',
-    stagePoints: ['ادخل برقم هاتفك المحمول دون كلمة مرور', 'حساب واحد لكيوريكس وكيورلي', 'مفتاح مرور وتحقق بخطوتين عندما تريد حماية أكبر'],
+    secure: 'تسجيل دخول آمن عبر كيورلي باسبورت',
+    stageTag: 'كيورلي باسبورت', stageTitle: 'حساب واحد. دخول آمن واحد.',
+    stagePoints: ['ادخل برقم هاتفك المحمول دون كلمة مرور', 'حساب واحد لكل خدمات كيورلي', 'مفتاح مرور وتحقق بخطوتين عندما تريد حماية أكبر'],
     stageNote: 'نستخدم رقمك للتحقق منك فقط. لا يراه أي تطبيق إلا بعد أن تسجّل الدخول إليه.',
     err: {
       invalid_phone: 'أدخل رقم هاتف صحيحًا بالصيغة الدولية.',
@@ -110,11 +110,11 @@ export function errorText(lang: Lang, reason?: string, attemptsLeft?: number): s
 
 /** Product names shown in "Signing in to ..." (the client registry id is never shown). Unknown client: the Passport itself. */
 const PRODUCTS: Record<string, { en: string; ar: string; audience: 'patient' | 'staff' | 'ops' }> = {
-  'kiorex-web': { en: 'Kiorex', ar: 'كيوريكس', audience: 'patient' },
-  'kiorex-mobile': { en: 'Kiorex', ar: 'كيوريكس', audience: 'patient' },
-  'kiorex-widget': { en: 'Kiorex booking', ar: 'حجز كيوريكس', audience: 'patient' },
-  'kiorex-ops': { en: 'Kiorex Ops', ar: 'عمليات كيوريكس', audience: 'ops' },
-  'kiorex-passport-web': { en: 'Kiorex Passport', ar: 'كيوريكس باسبورت', audience: 'patient' },
+  'kiorex-web': { en: 'Kiorly', ar: 'كيورلي', audience: 'patient' },
+  'kiorex-mobile': { en: 'Kiorly', ar: 'كيورلي', audience: 'patient' },
+  'kiorex-widget': { en: 'Kiorly booking', ar: 'حجز كيورلي', audience: 'patient' },
+  'kiorex-ops': { en: 'Kiorly Ops', ar: 'عمليات كيورلي', audience: 'ops' },
+  'kiorex-passport-web': { en: 'Kiorly Passport', ar: 'كيورلي باسبورت', audience: 'patient' },
   kiorly: { en: 'Kiorly', ar: 'كيورلي', audience: 'staff' },
   'kiorly-team': { en: 'Kiorly', ar: 'كيورلي', audience: 'staff' },
   'kiorly-home': { en: 'Kiorly', ar: 'كيورلي', audience: 'staff' },
@@ -270,7 +270,7 @@ const bars = (xs: number[], fill: string, reverse: boolean, from: number) => xs.
   const k = reverse ? 3 - i : i; const d = ((from + i) * 0.06).toFixed(2);
   return `<rect class="mk-bar" style="animation-delay:${d}s" x="${x}" y="${BAR_Y1[k]}" width="3.6" height="${BAR_H[k]}" rx="1.8" fill="${fill}"/><rect class="mk-bar" style="animation-delay:${d}s" x="${x}" y="${BAR_Y2[k]}" width="3.6" height="${BAR_H[k]}" rx="1.8" fill="${fill}"/>`;
 }).join('');
-const MARK = `<svg viewBox="20 20 110 90" role="img" aria-label="Kiorex">${bars([37, 45, 53, 61], '#6366F1', false, 0)}<polyline class="mk-pulse" pathLength="100" points="24,65 64,65 68,61 72.5,51 77,79 81.5,57 85,65 126,65" fill="none" stroke="#E8735E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${bars([85.4, 93.4, 101.4, 109.4], '#38BDF8', true, 4)}</svg>`;
+const MARK = `<svg viewBox="20 20 110 90" role="img" aria-label="Kiorly">${bars([37, 45, 53, 61], '#6366F1', false, 0)}<polyline class="mk-pulse" pathLength="100" points="24,65 64,65 68,61 72.5,51 77,79 81.5,57 85,65 126,65" fill="none" stroke="#E8735E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${bars([85.4, 93.4, 101.4, 109.4], '#38BDF8', true, 4)}</svg>`;
 
 const SHIELD = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>`;
 const CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
@@ -319,7 +319,7 @@ const ctxChip = (lang: Lang, c?: Ctx) => {
 
 export function page(lang: Lang, title: string, body: string, opts: PageOpts = {}): string {
   const tx = T[lang];
-  const wordmark = `<span class="wordmark" dir="ltr">KIORE<b>X</b><small>${lang === 'ar' ? 'باسبورت' : 'Passport'}</small></span>`;
+  const wordmark = `<span class="wordmark" dir="ltr">KIORL<b>Y</b><small>${lang === 'ar' ? 'باسبورت' : 'Passport'}</small></span>`;
   const check = `<i aria-hidden="true">${TICK}</i>`;
   const stage = `<aside class="stage" aria-label="${esc(tx.stageTag)}"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
 <div class="lockup">${MARK}${wordmark}</div>
@@ -333,7 +333,7 @@ export function page(lang: Lang, title: string, body: string, opts: PageOpts = {
   const themeSelect = `<label class="theme-sel" for="kx-theme-select"><span>${tx.theme}</span><select id="kx-theme-select" aria-label="${tx.theme}"><option value="light">${tx.themeL}</option><option value="dark">${tx.themeD}</option><option value="system">${tx.themeS}</option></select></label>`;
   const inFlow = !!opts.back && opts.back !== 'history' && opts.back.action === 'back';
   return `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-theme="light"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark"><title>${esc(title)} - ${opts.ctx?.audience === 'ops' && opts.ctx.product.includes('Kiorly') || opts.ctx?.product === 'إدارة كيورلي' ? esc(opts.ctx.product) : 'Kiorex Passport'}</title><script>${THEME_BOOT}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark"><title>${esc(title)} - ${opts.ctx?.audience === 'ops' && opts.ctx.product.includes('Kiorly Admin') || opts.ctx?.product === 'إدارة كيورلي' ? esc(opts.ctx.product) : 'Kiorly Passport'}</title><script>${THEME_BOOT}</script>
 <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png"><style>${css()}</style></head><body data-step="${inFlow ? 'in' : 'first'}">
 ${stage}
 <div class="main"><div class="bar">${back}<div class="end">${langLink}${themeSelect}</div></div>
@@ -350,7 +350,7 @@ export const err = (msg: string) => (msg ? `<div class="error" role="alert">${es
 const X2 = {
   en: {
     pkLogin: 'Sign in with a passkey', pkFail: 'Passkey sign-in failed. Use your phone number instead.',
-    fedWith: (n: string) => `Continue with ${n}`, fedLink: 'Your provider account is not linked yet. Verify your mobile number once to link it to Kiorex Passport.',
+    fedWith: (n: string) => `Continue with ${n}`, fedLink: 'Your provider account is not linked yet. Verify your mobile number once to link it to Kiorly Passport.',
     totpTitle: 'Two-step verification', totpSub: 'Enter the 6-digit code from your authenticator app.', totpCode: 'Authenticator code', totpGo: 'Verify',
     totpEnrolTitle: 'Set up your authenticator', totpEnrolSub: 'Two-step verification is required for your account. Add this key to an authenticator app (for example Google Authenticator, Microsoft Authenticator or Authy), then enter the 6-digit code it shows.', totpKey: 'Setup key',
     totpSkip: 'Skip for now', totpOptionalSub: 'You turned on two-step verification. Enter the code to sign in with it, or skip.',
@@ -358,7 +358,7 @@ const X2 = {
   },
   ar: {
     pkLogin: 'تسجيل الدخول بمفتاح مرور', pkFail: 'فشل الدخول بمفتاح المرور. استخدم رقم هاتفك.',
-    fedWith: (n: string) => `المتابعة عبر ${n}`, fedLink: 'حساب مزوّد الخدمة غير مرتبط بعد. تحقق من رقم هاتفك مرة واحدة لربطه بكيوريكس باسبورت.',
+    fedWith: (n: string) => `المتابعة عبر ${n}`, fedLink: 'حساب مزوّد الخدمة غير مرتبط بعد. تحقق من رقم هاتفك مرة واحدة لربطه بكيورلي باسبورت.',
     totpTitle: 'التحقق بخطوتين', totpSub: 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.', totpCode: 'رمز المصادقة', totpGo: 'تحقق',
     totpEnrolTitle: 'إعداد تطبيق المصادقة', totpEnrolSub: 'التحقق بخطوتين مطلوب لحسابك. أضف هذا المفتاح إلى تطبيق مصادقة (مثل Google Authenticator أو Microsoft Authenticator أو Authy) ثم أدخل الرمز المكوّن من 6 أرقام الذي يظهر.', totpKey: 'مفتاح الإعداد',
     totpSkip: 'تخطَّ الآن', totpOptionalSub: 'لقد فعّلت التحقق بخطوتين. أدخل الرمز لتسجيل الدخول به أو تخطَّ.',
@@ -486,5 +486,5 @@ export const loggedOutPage = (lang: Lang) => page(lang, t(lang).loggedOut, `<div
 
 /** Branded 404 for browser navigations (the OIDC provider answers a bare "Not Found" text for unknown paths). */
 export const notFoundPage = (lang: Lang) => page(lang, lang === 'ar' ? 'الصفحة غير موجودة' : 'Page not found',
-  `<div class="center-t"><h1>${lang === 'ar' ? 'لم نجد هذه الصفحة' : 'We could not find that page'}</h1><p>${lang === 'ar' ? 'قد يكون الرابط قديمًا. افتح حسابك على كيوريكس باسبورت من هنا.' : 'The link may be old. Open your Kiorex Passport account from here.'}</p></div><a class="btn" href="/account">${lang === 'ar' ? 'إلى حسابي' : 'Go to my account'}</a>`,
+  `<div class="center-t"><h1>${lang === 'ar' ? 'لم نجد هذه الصفحة' : 'We could not find that page'}</h1><p>${lang === 'ar' ? 'قد يكون الرابط قديمًا. افتح حسابك على كيورلي باسبورت من هنا.' : 'The link may be old. Open your Kiorly Passport account from here.'}</p></div><a class="btn" href="/account">${lang === 'ar' ? 'إلى حسابي' : 'Go to my account'}</a>`,
   { langSwitchHref: undefined });
