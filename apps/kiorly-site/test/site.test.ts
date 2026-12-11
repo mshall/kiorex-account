@@ -138,6 +138,14 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       for (const x of MODULES[p.id][l].benefits) expect(p.copy[l].ask).not.toContain(x);
     }
   });
+  it('the five-step "adding a business" flow carries the licensed prism and keeps its plain list as the fallback', () => {
+    for (const l of ['ar', 'en'] as const) {
+      const h = read(out, `${l}/business-owners/index.html`);
+      const sec = h.slice(h.indexOf('id="add"') - 40, h.indexOf('id="add"') + 2400);
+      expect(sec).toContain('data-premium="tallyn-crm"'); expect(sec).toContain('&quot;effect&quot;:&quot;prism&quot;'); expect(sec).toContain('data-premium-fallback');
+      expect(sec.match(/<li><span class="n"/g)).toHaveLength(5);
+    }
+  });
   it('CSP allows scripts and connections only to self (mock mode adds no remote origin) and no inline script runs', () => {
     const h = read(out, 'en/index.html'); expect(h).toContain("script-src 'self'"); expect(h).toContain("connect-src 'self';"); expect(h).toContain("form-action 'none'");
     expect(h.match(/<script(?![^>]*type="application\/ld\+json")[^>]*>/g)!.every((s) => /\bsrc="/.test(s))).toBe(true);

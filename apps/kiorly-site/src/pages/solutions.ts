@@ -8,7 +8,7 @@ import type { Pair, DemoTab } from './types';
 export type Block =
   | { kind: 'cards'; id: string; title: string; lead?: string; items: Pair[] }
   | { kind: 'chips'; id: string; title: string; lead?: string; items: string[]; note?: string }
-  | { kind: 'flow'; id: string; title: string; lead?: string; items: string[]; note?: string }
+  | { kind: 'flow'; id: string; title: string; lead?: string; items: string[]; note?: string; prism?: boolean }
   | { kind: 'orbit'; id: string; title: string; lead?: string; label: string; bodies: { name: string; note: string }[] }
   | { kind: 'week'; id: string; title: string; lead?: string; days: string[]; rows: [string, string[]][]; note: string }
   | { kind: 'dashboard'; id: string; title: string; tabs: DemoTab[] }
@@ -102,7 +102,7 @@ export const SOLUTIONS: SolutionPage[] = [
       h1: 'حساب واحد، وأكثر من نشاط', lead: 'كل نشاط له اشتراكه وموظفوه وصلاحياته، وأنت تنتقل بينها بأمان.',
       blocks: [
         { kind: 'chips', id: 'kinds', title: 'ما يمكن أن تملكه', items: ['عيادات', 'صيدليات', 'معامل', 'عيادات أسنان', 'مراكز أشعة', 'تمريض ورعاية منزلية'] },
-        { kind: 'flow', id: 'add', title: 'إضافة نشاط جديد', items: ['ادخل بحسابك', 'اختر النشاط الجديد', 'قدّم بياناته وترخيصه', 'يتم التحقق', 'تفتح مساحة العمل'], note: 'التحقق من هويتك لا يغني عن ترخيص كل نشاط.' },
+        { kind: 'flow', id: 'add', prism: true, title: 'إضافة نشاط جديد', items: ['ادخل بحسابك', 'اختر النشاط الجديد', 'قدّم بياناته وترخيصه', 'يتم التحقق', 'تفتح مساحة العمل'], note: 'التحقق من هويتك لا يغني عن ترخيص كل نشاط.' },
         { kind: 'cards', id: 'separate', title: 'ما يبقى منفصلا', items: [['الموظفون', 'لكل منشأة فريقها.'], ['الصلاحيات', 'لا تنتقل من نشاط لآخر.'], ['الأموال', 'إيراد المنشأة ليس دخلا شخصيا.']] },
       ],
       faq: [['هل أحتاج حسابا لكل نشاط؟', 'لا، حساب واحد.'], ['هل تجمع التقارير المالية؟', 'للأنشطة التي يحق لك رؤيتها، وحسب الباقة.']] },
@@ -110,7 +110,7 @@ export const SOLUTIONS: SolutionPage[] = [
       h1: 'One account, more than one business', lead: 'Each business has its own subscription, staff and access, and you move between them safely.',
       blocks: [
         { kind: 'chips', id: 'kinds', title: 'What you may own', items: ['Clinics', 'Pharmacies', 'Laboratories', 'Dental practices', 'Imaging centres', 'Nursing and home care'] },
-        { kind: 'flow', id: 'add', title: 'Adding a business', items: ['Sign in', 'Choose the new business', 'Give its details and licence', 'It is verified', 'Its workspace opens'], note: 'Your verified identity does not replace each business’s own licence.' },
+        { kind: 'flow', id: 'add', prism: true, title: 'Adding a business', items: ['Sign in', 'Choose the new business', 'Give its details and licence', 'It is verified', 'Its workspace opens'], note: 'Your verified identity does not replace each business’s own licence.' },
         { kind: 'cards', id: 'separate', title: 'What stays separate', items: [['Staff', 'Each facility has its own team.'], ['Access', 'It does not carry from one business to another.'], ['Money', 'A business’s revenue is not your personal income.']] },
       ],
       faq: [['Do I need an account per business?', 'No, one account.'], ['Are financial reports combined?', 'For businesses you are allowed to see, depending on the plan.']] },
