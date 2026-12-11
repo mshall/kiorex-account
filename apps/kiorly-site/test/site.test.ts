@@ -96,7 +96,7 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
   });
   it('explains the connected benefits: marketplace, booking, Passport, Pay, growth engine, commission visible to both sides, reconciliation, orders', () => {
     const h = read(out, 'en/index.html');
-    for (const w of ['Patient discovery', 'Bookings on your live slots', 'Kiorex Passport', 'Kiorex Pay', 'Growth engine', 'Commission, visible to both sides', 'Reconciliation and settlement', 'Orders, labs and pharmacy', 'From search to visit', 'From prescription to pharmacy', 'From request to lab result', 'The home visit']) expect(h, w).toContain(w);
+    for (const w of ['Patient discovery', 'Bookings on your live slots', 'Kiorly Passport', 'Kiorly Pay', 'Growth engine', 'Commission, visible to both sides', 'Reconciliation and settlement', 'Orders, labs and pharmacy', 'From search to visit', 'From prescription to pharmacy', 'From request to lab result', 'The home visit']) expect(h, w).toContain(w);
   });
   it('offers the two join choices in the page and in the form container', () => {
     const h = read(out, 'en/index.html');
@@ -130,16 +130,12 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     const h = read(out, 'en/index.html'); expect(h).toContain("script-src 'self'"); expect(h).toContain("connect-src 'self';"); expect(h).toContain("form-action 'none'");
     expect(h.match(/<script(?![^>]*type="application\/ld\+json")[^>]*>/g)!.every((s) => /\bsrc="/.test(s))).toBe(true);
   });
-  it('brand: Kiorly marks are the ones the Kiorly guard checksums; the Kiorex logo is the founder spec file, byte for byte', () => {
+  it('brand: Kiorly marks are the ones the Kiorly guard checksums; the former brand logo is not shipped', () => {
     const kx = path.resolve(__dirname, '../../../../_brand'); const sum = (b: Buffer) => createHash('sha256').update(b).digest('hex');
     for (const f of ['kiorly-lockup.svg', 'kiorly-lockup-ar.svg', 'kiorly-mark.svg']) expect(read(out, 'en/index.html') + read(out, 'ar/index.html') + read(out, 'index.html')).toContain(f);
-    expect(read(out, 'en/index.html')).toContain('/assets/brand/kiorex-logo-full.svg');
+    for (const page of ['en/index.html', 'ar/index.html']) expect(read(out, page)).not.toMatch(/Kiorex|كيوريكس|kiorex-(logo|mark)/);
     if (!existsSync(kx)) return;
-    for (const f of ['kiorex-logo-full.svg', 'kiorex-mark.svg']) expect(sum(readFileSync(path.join(out, 'assets/brand', f))), f).toBe(sum(readFileSync(path.join(kx, f))));
     for (const f of ['kiorly-lockup.svg', 'kiorly-lockup-inverse.svg', 'kiorly-lockup-ar.svg', 'kiorly-lockup-ar-inverse.svg', 'kiorly-mark.svg', 'kiorly-mark-inverse.svg']) expect(sum(readFileSync(path.join(out, 'assets/brand', f))), f).toBe(sum(readFileSync(path.join(kx, 'dist/svg', f))));
-  });
-  it('no legacy Kiorex chevron mark anywhere (the Kiorex logo is the waveform)', () => {
-    for (const f of walk(out).filter((x) => /kiorex/i.test(path.basename(x)) && x.endsWith('.svg'))) expect(readFileSync(f, 'utf8'), f).toMatch(/<rect x="37"/);
   });
   it('every internal link and asset reference resolves to a built file; every in-page link targets an existing id', () => {
     for (const f of walk(out).filter((x) => x.endsWith('.html'))) {

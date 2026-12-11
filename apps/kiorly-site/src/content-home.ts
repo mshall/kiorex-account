@@ -61,17 +61,17 @@ export const HOW = {
   title: t('من الطلب إلى يوم عمل كامل', 'From request to a full working day'),
   lead: t('انضمامك خطوة بخطوة، وأنت من يقرر الإيقاع.', 'Joining is step by step, and you set the pace.'),
   steps: t([
-    { t: 'عرّفنا بعملك', x: 'نموذج قصير: من أنت وأي منتجات تريد وهل تعمل بمفردك أم متصلا بكيوريكس. تحصل على رقم مرجعي.' },
+    { t: 'عرّفنا بعملك', x: 'نموذج قصير: من أنت وأي منتجات تريد وهل تعمل بمفردك أم متصلا بسوق كيورلي. تحصل على رقم مرجعي.' },
     { t: 'نراجع طلبك', x: 'يراجع فريقنا طلبك ويتواصل معك بالوسيلة التي اخترتها. لا نتحقق من التراخيص تلقائيا.' },
     { t: 'نجهز مساحة عملك', x: 'فريقك وأدواره والمنتجات التي اخترتها، بالعربية أو الإنجليزية، خطوة بخطوة.' },
     { t: 'تدير يومك', x: 'المواعيد والملفات والطلبات والنتائج والفواتير في مكان واحد، على المتصفح وعلى تطبيق كيورلي.' },
-    { t: 'اربط بكيوريكس إن أردت', x: 'الربط اختياري ويمر بمراجعة: يجدك المرضى ويحجزون على مواعيدك الحية. ويمكنك البقاء بمفردك.' },
+    { t: 'اربط بسوق كيورلي إن أردت', x: 'الربط اختياري ويمر بمراجعة: يجدك المرضى ويحجزون على مواعيدك الحية. ويمكنك البقاء بمفردك.' },
   ], [
-    { t: 'Tell us about your work', x: 'A short form: who you are, which products you want, and whether you run alone or connected to Kiorex. You get a reference number.' },
+    { t: 'Tell us about your work', x: 'A short form: who you are, which products you want, and whether you run alone or connected to the Kiorly marketplace. You get a reference number.' },
     { t: 'We review your request', x: 'Our team reviews it and contacts you through the channel you chose. We do not verify licences automatically.' },
     { t: 'We set up your workspace', x: 'Your team, their roles and the products you picked, in Arabic or English, step by step.' },
     { t: 'Run your day', x: 'Appointments, records, orders, results and invoices in one place, in the browser and in the Kiorly app.' },
-    { t: 'Connect to Kiorex if you want', x: 'Connecting is optional and goes through a review: patients find you and book your live slots. You can stay standalone.' },
+    { t: 'Connect to the Kiorly marketplace if you want', x: 'Connecting is optional and goes through a review: patients find you and book your live slots. You can stay standalone.' },
   ]),
   stepLabel: t('الخطوة', 'Step'),
 };
@@ -94,20 +94,20 @@ export const AUDIENCE = {
     { id: 'dental', t: 'Dental practices', pts: ['Odontogram and periodontal chart', 'Treatment plans in phases', 'Dental lab and sterilization'], cta: 'Kiorly Dental' },
     { id: 'patient', t: 'Patients', pts: ['Find verified providers and book', 'One identity with phone verification', 'You decide what is shared from your records'], cta: '' },
   ]),
-  patientTag: t('عبر كيوريكس', 'Through Kiorex'),
+  patientTag: t('عبر سوق كيورلي', 'Through the marketplace'),
 };
 
 export const PLATFORM = {
   title: t('طبقة مشتركة تربط كل شيء', 'One shared layer that ties it together'),
-  lead: t('هذه خدمات كيوريكس التي تعمل مع كيورلي حين تختار الربط.', 'These Kiorex services work alongside Kiorly when you choose to connect.'),
+  lead: t('هذه خدمات السوق التي تعمل مع كيورلي حين تختار الربط.', 'These marketplace services work alongside Kiorly when you choose to connect.'),
   items: t([
-    { k: 'passport', t: 'كيوريكس باسبورت', x: 'تسجيل دخول واحد لفريقك ولمرضاك بتحقق الهاتف ومفاتيح المرور.' },
-    { k: 'discover', t: 'سوق كيوريكس', x: 'مقدمو رعاية موثقون ومواعيد حية وحجز مباشر.' },
+    { k: 'passport', t: 'كيورلي باسبورت', x: 'تسجيل دخول واحد لفريقك ولمرضاك بتحقق الهاتف ومفاتيح المرور.' },
+    { k: 'discover', t: 'سوق كيورلي', x: 'مقدمو رعاية موثقون ومواعيد حية وحجز مباشر.' },
     { k: 'book', t: 'تطبيق المريض', x: 'مكان يتابع فيه المريض حجوزاته وطلباته والنتائج التي تتم مشاركتها.' },
     { k: 'audit', t: 'الوصفة الإلكترونية (مسودة)', x: 'مسار تشغيلي مسودة بين الطبيب والصيدلية، قيد المراجعة القانونية، ولا ندّعي له أي وضع قانوني.' },
   ], [
-    { k: 'passport', t: 'Kiorex Passport', x: 'One sign-in for your team and your patients, with phone verification and passkeys.' },
-    { k: 'discover', t: 'Kiorex marketplace', x: 'Verified providers, live availability and direct booking.' },
+    { k: 'passport', t: 'Kiorly Passport', x: 'One sign-in for your team and your patients, with phone verification and passkeys.' },
+    { k: 'discover', t: 'Kiorly marketplace', x: 'Verified providers, live availability and direct booking.' },
     { k: 'book', t: 'Patient app', x: 'Where patients follow their bookings, orders and the results shared with them.' },
     { k: 'audit', t: 'Electronic prescriptions (draft)', x: 'An operational draft flow between doctor and pharmacy, under legal review. We claim no legal standing for it.' },
   ]),

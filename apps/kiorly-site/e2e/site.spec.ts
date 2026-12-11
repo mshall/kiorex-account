@@ -98,7 +98,7 @@ test.describe('content and interaction', () => {
     await tabs.first().focus(); await page.keyboard.press('ArrowRight');
     await expect(page.locator('#tab-pharmacy')).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('#panel-pharmacy')).toBeVisible(); await expect(page.locator('#panel-clinic')).toBeHidden();
     await page.keyboard.press('End'); await expect(page.locator('#panel-enterprise')).toBeVisible(); await expect(page.locator('#panel-enterprise')).toContainText('Hospitals and chains');
-    await page.locator('#tab-lab').click(); await expect(page.locator('#panel-lab')).toContainText('Standalone'); await expect(page.locator('#panel-lab')).toContainText('Connected to Kiorex');
+    await page.locator('#tab-lab').click(); await expect(page.locator('#panel-lab')).toContainText('Standalone'); await expect(page.locator('#panel-lab')).toContainText('Connected to the Kiorly marketplace');
     await page.goto('/ar/'); await settle(page); await page.locator('#modules [role=tab]').first().focus(); await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#tab-pharmacy')).toHaveAttribute('aria-selected', 'true');
   });
@@ -302,7 +302,7 @@ const planBody = {
       { id: 'lite', name: { en: 'Lite', ar: 'لايت' }, summary: null, limits: { en: ['Up to 2 clinicians'], ar: ['حتى 2 من الأطباء'] }, features: { en: ['Video visits'], ar: ['زيارات بالفيديو'] }, priceStatus: 'SET', prices: [{ interval: 'MONTHLY', unit: 'PER_TENANT', amount: '777', currency: 'EGP', includedClinicians: 1, extraClinicianAmount: null }] },
       { id: 'pro', name: { en: 'Pro', ar: 'برو' }, summary: null, limits: { en: [], ar: [] }, features: { en: ['Reports'], ar: ['التقارير'] }, priceStatus: 'TO_BE_ANNOUNCED', prices: [] },
     ] },
-    { id: 'pharmacy', status: 'OK', plans: [{ id: 'lite', name: { en: 'Lite', ar: 'لايت' }, summary: { en: 'For one pharmacy', ar: 'لصيدلية واحدة' }, limits: { en: ['1 branch'], ar: ['فرع واحد'] }, features: { en: ['Kiorex orders'], ar: ['طلبات كيوريكس'] }, priceStatus: 'TO_BE_ANNOUNCED', prices: [] }] },
+    { id: 'pharmacy', status: 'OK', plans: [{ id: 'lite', name: { en: 'Lite', ar: 'لايت' }, summary: { en: 'For one pharmacy', ar: 'لصيدلية واحدة' }, limits: { en: ['1 branch'], ar: ['فرع واحد'] }, features: { en: ['Marketplace orders'], ar: ['طلبات السوق'] }, priceStatus: 'TO_BE_ANNOUNCED', prices: [] }] },
     { id: 'lab', status: 'OK', plans: [] },
   ],
 };

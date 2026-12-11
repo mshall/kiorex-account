@@ -251,7 +251,7 @@ body{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){.scroll-progress{display:none}}
 :root[data-theme=dark] [data-acc=clinic]{--acc:#2DD4BF}:root[data-theme=dark] [data-acc=pharmacy]{--acc:#4ADE80}:root[data-theme=dark] [data-acc=lab]{--acc:#A78BFA}:root[data-theme=dark] [data-acc=nurse]{--acc:#FB7185}:root[data-theme=dark] [data-acc=dental]{--acc:#22D3EE}:root[data-theme=dark] [data-acc=radiology]{--acc:#94A3B8}:root[data-theme=dark] [data-acc=staff],:root[data-theme=dark] [data-acc=patient]{--acc:#A5B4FC}:root[data-theme=dark] [data-acc=enterprise]{--acc:#7DD3FC}
 .lg-d{display:none}:root[data-theme=dark] .lg-l{display:none}:root[data-theme=dark] .lg-d{display:inline}
-:root[data-theme=dark] .foot-logos img[alt=Kiorex],:root[data-theme=dark] .by-line img{background:#fff;border-radius:12px;padding:.35rem .6rem}
+:root[data-theme=dark] .by-line img{background:#fff;border-radius:12px;padding:.35rem .6rem}
 @media (min-width:62rem){.mtabs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.mtab{min-width:0}}
 
 /* landing chapters: shared motion kit tokens, then the page's own layout */
