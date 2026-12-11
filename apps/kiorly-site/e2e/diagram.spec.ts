@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Visual regression for the "What does connecting to Kiorex add?" diagram: the Arabic diagram must be the exact horizontal mirror of the English one
+ * Visual regression for the "What does connecting to the marketplace add?" diagram: the Arabic diagram must be the exact horizontal mirror of the English one
  * (node boxes, dots, arrows), with the labels inside their nodes, never overlapping a node icon, never clipped, and nodes never overlapping each other.
  * Compared by bounding boxes relative to the figure's SVG, at phone, tablet and desktop widths, and attached as screenshots.
  */

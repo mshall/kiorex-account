@@ -20,12 +20,11 @@ const other = (l: Lang): Lang => (l === 'ar' ? 'en' : 'ar');
 const lockup = (l: Lang) => `/assets/brand/kiorly-lockup${l === 'ar' ? '-ar' : ''}.svg`;
 const lockupInv = (l: Lang) => `/assets/brand/kiorly-lockup${l === 'ar' ? '-ar' : ''}-inverse.svg`;
 const logoPair = (l: Lang, w: number, h: number, alt: string) => `<img class="lg-l" src="${lockup(l)}" width="${w}" height="${h}" alt="${esc(alt)}"><img class="lg-d" src="${lockupInv(l)}" width="${w}" height="${h}" alt="">`;
-const KIOREX_FULL = '/assets/brand/kiorex-logo-full.svg';
 
 
 const faqItems = (l: Lang) => [EXTRA_FAQ[l][0]!, ...FAQ.items[l].slice(0, 5), EXTRA_FAQ[l][1]!, ...FAQ.items[l].slice(5)];
 
-const SHARE_DESC = { en: 'Software for clinics, pharmacies, labs, imaging centres and dental practices. Works on its own, or connected to Kiorex patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان. يعمل وحده، أو متصلا بمرضى كيوريكس. بالعربية والإنجليزية.' } as const;
+const SHARE_DESC = { en: 'Software for clinics, pharmacies, labs, imaging centres and dental practices. Works on its own, or connected to Kiorly patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان. يعمل وحده، أو متصلا بمرضى كيورلي. بالعربية والإنجليزية.' } as const;
 const SHARE_ALT = { en: 'Kiorly: clinic, pharmacy, lab, imaging and dental on one system', ar: 'كيورلي: عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد' } as const;
 function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, noindex = false, rootPage = false): string {
   const selfPath = rootPage ? '/' : urlPath(l);
@@ -39,7 +38,7 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   const connect = ["'self'", ...new Set([cfg.leadEndpoint, cfg.plansEndpoint].filter((u): u is string => !!u).map((u) => new URL(u).origin))].join(' ');
   const csp = `default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; manifest-src 'none'`;
   const faq = FAQ.items[l].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }));
-  const org = { '@type': 'Organization', '@id': `${cfg.origin}/#organization`, name: 'Kiorly', alternateName: 'كيورلي', url: `${cfg.origin}/`, logo: `${cfg.origin}/assets/brand/kiorly-mark.svg`, parentOrganization: { '@type': 'Organization', name: 'Kiorex' } };
+  const org = { '@type': 'Organization', '@id': `${cfg.origin}/#organization`, name: 'Kiorly', alternateName: 'كيورلي', url: `${cfg.origin}/`, logo: `${cfg.origin}/assets/brand/kiorly-mark.svg` };
   const site = { '@type': 'WebSite', '@id': `${cfg.origin}/#website`, name: 'Kiorly', url: `${cfg.origin}/`, inLanguage: ['ar', 'en'], publisher: { '@id': `${cfg.origin}/#organization` } };
   // Only products that are available are described as applications. Coming-soon products, prices, ratings and reviews are never marked up. No SearchAction: the site has no search.
   const apps = MODULE_ORDER.filter((id) => !MODULES[id][l].status && ['clinic', 'pharmacy', 'lab', 'nurse', 'dental', 'radiology', 'staff'].includes(id)).map((id) => ({ '@type': 'SoftwareApplication', name: MODULES[id][l].name, description: MODULES[id][l].pitch, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: l, publisher: { '@id': `${cfg.origin}/#organization` } }));
@@ -48,7 +47,7 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#3730A3">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(shareDesc)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${l === 'ar' ? 'ar_EG' : 'en_US'}"><meta property="og:image" content="${ogImage}"><meta property="og:image:type" content="${ogType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly for Business"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(shareDesc)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${l === 'ar' ? 'ar_EG' : 'en_US'}"><meta property="og:image" content="${ogImage}"><meta property="og:image:type" content="${ogType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(shareDesc)}"><meta name="twitter:image" content="${ogImage}">${ver}
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/share/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/${l === 'ar' ? 'IBMPlexSansArabic_400Regular' : 'Jost_400Regular'}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${a.css}"><script src="${a.bootJs}"></script><script type="application/ld+json">${ld}</script>`;
@@ -66,7 +65,7 @@ function header(cfg: SiteConfig, l: Lang, base = ''): string {
 }
 
 function footer(cfg: SiteConfig, l: Lang, base = ''): string {
-  return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(l, 150, 36, BRAND[l])}<span class="by">${esc(l === 'ar' ? 'من' : 'by')}</span><img src="${KIOREX_FULL}" width="140" height="41" alt="Kiorex"></div><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
+  return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(l, 150, 36, BRAND[l])}</div><p><strong>${esc(FOOT.line[l])}</strong></p><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
 <nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav></div></footer>`;
 }
 
@@ -183,7 +182,7 @@ function modes(cfg: SiteConfig, l: Lang): string {
 function connected(cfg: SiteConfig, l: Lang): string {
   return `<section class="sec" id="connected" aria-labelledby="connected-h"><div class="wrap">${sectionHead('connected', NAV.connected[l], CONNECTED.title[l], CONNECTED.lead[l])}
 ${network(l)}
-<figure class="diagram reveal">${connectionDiagram(l, CONNECTED.diagramAlt[l])}<figcaption class="by-line"><img src="${KIOREX_FULL}" width="180" height="53" alt="Kiorex"></figcaption></figure>
+<figure class="diagram reveal">${connectionDiagram(l, CONNECTED.diagramAlt[l])}</figure>
 <ul class="cards">${CONNECTED.items[l].map((it) => `<li class="card reveal"><span class="ico">${icon(it.k)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('')}</ul></div></section>`;
 }
 

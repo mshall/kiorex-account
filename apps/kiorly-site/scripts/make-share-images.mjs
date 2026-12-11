@@ -17,8 +17,8 @@ body{margin:0;width:1200px;height:630px;background:linear-gradient(135deg,#EEF2F
 p{margin:18px 0 0;font-size:30px;color:#475569}.ar{font-family:A;font-weight:600;font-size:34px;color:#3730A3;direction:rtl;margin-top:14px;display:block;width:fit-content}
 .bar{height:8px;width:180px;background:#E8735E;border-radius:8px}.by{font-size:24px;color:#64748B}</style></head><body><div class="ring"></div><div class="ring2"></div><div class="c">
 <div class="logo">${svg('kiorly-lockup.svg')}</div>
-<div><h1>Clinic, pharmacy, lab, imaging<br>and dental on one system</h1><div class="ar">عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد</div><p>Works on its own, or connected to Kiorex patients.</p></div>
-<div style="display:flex;align-items:center;gap:20px"><div class="bar"></div><div class="by">kiorly.com · by Kiorex</div></div></div></body></html>`;
+<div><h1>Clinic, pharmacy, lab, imaging<br>and dental on one system</h1><div class="ar">عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد</div><p>Works on its own, or connected to Kiorly patients.</p></div>
+<div style="display:flex;align-items:center;gap:20px"><div class="bar"></div><div class="by">Kiorly for Business</div></div></div></body></html>`;
 const icon = (s, pad) => `<html><body style="margin:0;width:${s}px;height:${s}px;background:#fff;display:flex;align-items:center;justify-content:center"><div style="width:${s - 2 * pad}px;height:${s - 2 * pad}px;display:flex">${svg('favicon.svg').replace('<svg ', '<svg width="100%" height="100%" ')}</div></body></html>`;
 const b = await chromium.launch(); const shot = async (html, w, h, file, scale = 1) => { const jpg = file.endsWith('.jpg'); const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale }); await p.setContent(html); await p.waitForTimeout(400); writeFileSync(path.join(out, file), await p.screenshot(jpg ? { type: 'jpeg', quality: 86 } : { type: 'png' })); await p.close(); };
 await shot(og, 1200, 630, 'og-image.jpg');
