@@ -56,3 +56,11 @@ test('choosing a role shows what that role does', async ({ page }) => {
   await expect(page.locator('#role-panel-1')).toBeVisible();
   await expect(page.locator('#role-panel-0')).toBeHidden();
 });
+
+test('a licensed visual mounts only after its stylesheet applies', async ({ page }) => {
+  await page.route('**/premium/manifest.json', (r) => r.fulfill({ json: { version: 't', families: { haelith: { js: 'h.js', css: 'h.css' } } } }));
+  await page.route('**/premium/t/h.css', async (r) => { await new Promise((f) => setTimeout(f, 600)); await r.fulfill({ contentType: 'text/css', body: '.hgl-probe{position:absolute}' }); });
+  await page.route('**/premium/t/h.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export function mount(host){const i=document.createElement('i');i.className='hgl-probe';host.append(i);document.documentElement.dataset.probe=getComputedStyle(i).position;return {setPaused(){},dispose(){}}}" }));
+  await page.goto('/en/');
+  await expect(page.locator('html')).toHaveAttribute('data-probe', 'absolute');
+});

@@ -2,7 +2,7 @@
    Product accents (graphics): teal #0D9488 clinic, green #16A34A pharmacy, violet #7C3AED lab, rose #E11D48 nurse. Text-safe accent shades are darker. Logical properties throughout, so Arabic (rtl) mirrors for free. */
 @font-face{font-family:"Jost";font-weight:400;font-display:swap;src:url(fonts/Jost_400Regular.woff2) format("woff2")}
 @font-face{font-family:"Jost";font-weight:600;font-display:swap;src:url(fonts/Jost_600SemiBold.woff2) format("woff2")}
-@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-display:swap;src:url(fonts/PlusJakartaSans-SemiBold-latin.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-display:optional;src:url(fonts/PlusJakartaSans-SemiBold-latin.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF;src:url(fonts/IBMPlexSansArabic_400Regular.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF;src:url(fonts/IBMPlexSansArabic_600SemiBold.woff2) format("woff2")}
 html{color-scheme:light dark}
@@ -331,3 +331,7 @@ html:not(.js) .ws-tabs{display:none}
   .journey.is-in li:nth-child(n+8) .n { animation-delay: 2.8s; }
   @keyframes journey-step { 50% { transform: scale(1.35); box-shadow: 0 0 0 .4rem color-mix(in srgb, var(--accent) 30%, transparent); } }
 }
+/* a short desktop window keeps the hero's buttons on the first screen */
+@media (min-width: 62rem) and (max-height: 56rem) { .hero:not(.small) { padding-block: 2rem 3rem; } .hero:not(.small) h1 { font-size: clamp(2rem, 3.3vw, 2.7rem); } }
+/* the licensed lens caption dims itself below AA on the dark theme */
+main .irv-note { opacity: 1; }
