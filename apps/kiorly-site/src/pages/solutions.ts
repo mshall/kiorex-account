@@ -11,7 +11,8 @@ export type Block =
   | { kind: 'flow'; id: string; title: string; lead?: string; items: string[]; note?: string }
   | { kind: 'orbit'; id: string; title: string; lead?: string; label: string; bodies: { name: string; note: string }[] }
   | { kind: 'week'; id: string; title: string; lead?: string; days: string[]; rows: [string, string[]][]; note: string }
-  | { kind: 'dashboard'; id: string; title: string; tabs: DemoTab[] };
+  | { kind: 'dashboard'; id: string; title: string; tabs: DemoTab[] }
+  | { kind: 'calculator'; id: string; title: string; price: string; volume: string; cost: string; fixed: string; revenue: string; margin: string; result: string; note: string };
 export interface SolutionCopy { name: string; title: string; description: string; h1: string; lead: string; blocks: Block[]; faq: Pair[] }
 export interface SolutionPage { slug: string; icon: string; preview: boolean; join: { module: string; type: string }; copy: L10n<SolutionCopy> }
 

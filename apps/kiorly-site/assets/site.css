@@ -309,3 +309,7 @@ html:not(.js) .ws-tabs{display:none}
 .pd-week th, .pd-week td { border: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding: .7rem; text-align: center; }
 .pd-hero .preview-note { justify-content: center; }
 @media (min-width: 62rem) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+.pd-calc { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin-block-end: 1.5rem; }
+.pd-calc label { display: grid; gap: .35rem; }
+.pd-calc input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: .6rem; padding: .6rem .8rem; min-inline-size: 0; }
+@media (min-width: 62rem) { .foot-grid { grid-template-columns: 1.3fr 1fr 1fr 1.6fr; } .foot .foot-cols { display: block; columns: 2; } }

@@ -89,6 +89,18 @@ if (host) {
   join = mountJoinForm(host, { lang: host.dataset.lang === 'ar' ? 'ar' : 'en', env: host.dataset.env ?? '', endpoint: host.dataset.endpoint || null, defaults: defaults as unknown as FormConfig });
   host.dataset.ready = 'true';
 }
+// the illustrative calculator: arithmetic on what the visitor types; nothing is read or sent
+const twin = document.querySelector<HTMLFormElement>('[data-twin]');
+if (twin) {
+  const money = new Intl.NumberFormat(pageLang === 'ar' ? 'ar-EG' : 'en', { maximumFractionDigits: 0 });
+  const calc = () => {
+    const v = (n: string) => Math.max(0, Number((twin.elements.namedItem(n) as HTMLInputElement).value) || 0);
+    const revenue = v('price') * v('volume'), margin = revenue - v('cost') * v('volume');
+    for (const [k, x] of Object.entries({ revenue, margin, result: margin - v('fixed') })) { const el = document.querySelector(`[data-twin-out="${k}"]`); if (el) el.textContent = money.format(x); }
+  };
+  twin.addEventListener('input', calc); twin.addEventListener('submit', (e) => e.preventDefault()); calc();
+}
+
 // arriving from a product page: the address names the product and the type
 const asked = new URLSearchParams(location.search);
 if (asked.get('module') || asked.get('type')) join?.prefill({ module: asked.get('module') ?? undefined, type: asked.get('type') ?? undefined });
