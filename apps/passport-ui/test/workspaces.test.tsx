@@ -28,6 +28,15 @@ describe('workspaces page', () => {
     expect(open).not.toHaveBeenCalled();
   });
 
+  it('offers the personal patient account, which carries no organisation', async () => {
+    const open = vi.fn();
+    const select = vi.fn(async () => ({ context_id: 'c2', workspace: ws({ id: 'personal', org_id: '', role: 'self', product_url: 'http://localhost:5180' }), expires_at: '' }));
+    renderApp(<WorkspacesPage open={open} />, { api: fakeApi({ workspaces: async () => [], selectWorkspace: select }) });
+    await userEvent.click(await screen.findByRole('button', { name: 'Open my personal account' }));
+    await waitFor(() => expect(open).toHaveBeenCalledWith('http://localhost:5180'));
+    expect(select).toHaveBeenCalledWith('personal');
+  });
+
   it('shows an empty state in Arabic', async () => {
     renderApp(<WorkspacesPage />, { api: fakeApi({ workspaces: async () => [] }), lang: 'ar' });
     expect(await screen.findByText('لا توجد مساحات عمل نشطة.')).toBeTruthy();

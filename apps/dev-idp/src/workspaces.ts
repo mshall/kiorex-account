@@ -48,3 +48,9 @@ export function deriveWorkspaces(rows: Row[], cfg: IdpConfig, env: NodeJS.Proces
   }
   return out;
 }
+
+/** The person as a patient: no organisation, no role. Choosing it leaves every professional workspace behind. */
+export function personalWorkspace(env: NodeJS.ProcessEnv = process.env, tier: Tier = tierFromEnv(env.KX_ENV)) {
+  const url = env.KX_WORKSPACE_URL_PATIENT ?? domainsFor(tier).patient;
+  return { id: 'personal', product: 'patient' as const, edition: null, org_id: '', org_name: '', role: 'self', product_url: url.replace(/\/+$/, ''), product_ref: null, source: 'account' as const, membership_id: 'self' };
+}

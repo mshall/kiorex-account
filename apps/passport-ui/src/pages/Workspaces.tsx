@@ -22,6 +22,12 @@ export function WorkspacesPage({ open = (url: string) => window.location.assign(
     <>
       <h1>{t('nav.workspaces')}</h1>
       <p className="lead">{t('ws.lead')}</p>
+      <Card title={t('ws.personal')} id="personal-workspace">
+        <div className="row">
+          <p className="hint">{t('ws.personalHint')}</p>
+          <Button variant="secondary" disabled={busy} onClick={() => void run(() => api.selectWorkspace('personal'), (context) => open(context.workspace.product_url))}>{t('ws.personalOpen')}</Button>
+        </div>
+      </Card>
       <Card title={t('nav.workspaces')} id="workspaces">
         <Async state={list}>{(d) => d.length === 0 ? <Empty>{t('ws.empty')}</Empty> : (
           <ul className="stack">{d.map((w) => (

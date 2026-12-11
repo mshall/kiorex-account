@@ -39,6 +39,14 @@ describe('workspace switching', () => {
     expect((await check(other, a.json.context_id)).status).toBe(404);
   });
 
+  it('gives anyone a personal patient context with no organisation, private to them', async () => {
+    const a = await user(); const b = await user();
+    const mine = await select(a, 'personal');
+    expect([mine.status, mine.json.workspace.product, mine.json.workspace.org_id]).toEqual([201, 'patient', '']);
+    expect((await check(a, mine.json.context_id)).status).toBe(200);
+    expect((await check(b, mine.json.context_id)).status).toBe(404);
+  });
+
   it('turns stale on role change, removal and expiry, and a re-invitation does not revive the old context', async () => {
     const doc = await user(); const boss = await user();
     const id = await org(boss, 'Clinic');
