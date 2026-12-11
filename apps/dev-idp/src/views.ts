@@ -207,7 +207,7 @@ h1{font-size:1.625rem;letter-spacing:-.02em;margin:0 0 8px;line-height:1.25;font
 html[lang=ar] h1{letter-spacing:0;line-height:1.5}
 p{color:var(--kx-text-muted);margin:0 0 18px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 20px;background:var(--kx-bg-subtle);border-radius:var(--kx-radius-md);border:1px solid var(--kx-border)}
-.tabs a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:calc(var(--kx-radius-md) - 3px);color:var(--kx-text-muted);font-weight:600;font-size:.9375rem;text-decoration:none;transition:background var(--kx-dur-base),color var(--kx-dur-base),box-shadow var(--kx-dur-base)}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:calc(var(--kx-radius-md) - 3px);color:color-mix(in srgb,var(--kx-text) 78%,var(--kx-bg-subtle));font-weight:600;font-size:.9375rem;text-decoration:none;transition:background var(--kx-dur-base),color var(--kx-dur-base),box-shadow var(--kx-dur-base)}
 .tabs a[aria-current=page]{background:var(--kx-surface);color:var(--kx-text);box-shadow:var(--kx-shadow-2)}
 .tabs a:hover:not([aria-current=page]){color:var(--kx-text)}
 .mode-login [data-only=register],.mode-register [data-only=login]{display:none!important}
