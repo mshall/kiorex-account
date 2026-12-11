@@ -1,6 +1,6 @@
 /** Assembles dist/: rendered pages, one content-hashed stylesheet and script, the Kiorly brand files, robots.txt, sitemap.xml. No network, no host typed here. */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild, transform } from 'esbuild';
@@ -38,6 +38,7 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.scenesJs.slice(1), scenesJs); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs);
   for (const f of BRAND_FILES) { const src = path.join(BRAND_DIR, f); if (!existsSync(src)) throw new Error(`Kiorly brand file missing: ${src}`); put(`assets/brand/${f}`, readFileSync(src)); }
   for (const f of SHARE_FILES) put(`assets/share/${f}`, readFileSync(path.join(APP_DIR, 'assets/share', f)));
+  for (const f of readdirSync(path.join(APP_DIR, 'assets/shots'))) put(`assets/shots/${f}`, readFileSync(path.join(APP_DIR, 'assets/shots', f)));
   for (const f of FONT_FILES) put(`assets/fonts/${f}`, readFileSync(path.join(VENDOR_DIR, f)));
   put('assets/fonts/PlusJakartaSans-SemiBold-latin.woff2', readFileSync(path.join(VENDOR_DIR, 'PlusJakartaSans-SemiBold-latin.woff2')));
   put('assets/fonts/OFL.txt', readFileSync(path.join(VENDOR_DIR, 'OFL.txt')));

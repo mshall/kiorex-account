@@ -2,6 +2,7 @@
 import defaults from './form-defaults.json';
 import { mountJoinForm } from './form';
 import { mountPlans, type PlansLabels } from './plans';
+import { mountApply } from './apply-open';
 import { bindTabs } from './tabs';
 import { mountPremium } from './premium';
 import { storeLang, switchTarget } from './lang-pref';
@@ -130,3 +131,6 @@ if (mega) {
   document.addEventListener('click', (e) => { if (!mega.contains(e.target as Node)) mega.open = false; });
   mega.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mega.open) { e.stopPropagation(); mega.open = false; mega.querySelector('summary')?.focus(); } });
 }
+
+const applyBox = document.querySelector<HTMLElement>('[data-apply-flags]');
+if (applyBox) void mountApply(applyBox, { endpoint: applyBox.dataset.applyFlags!, flag: applyBox.dataset.applyFlag! });

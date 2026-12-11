@@ -7,6 +7,7 @@ import { COMMAND } from './pages/command';
 import { SOLUTIONS } from './pages/solutions';
 import { PLATFORM_PAGES } from './pages/platform';
 import { CONVERSION, conversionHero } from './pages/conversion';
+import { applyBlock, screens } from './screens';
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
 import type { PlansLabels } from './plans';
@@ -217,7 +218,7 @@ function security(cfg: SiteConfig, l: Lang): string {
  * (`data-endpoint`) and replaces that text with what the Kiorly super admin and ops keep in the Kiorly admin. If the platform cannot be reached the text stays.
  */
 function plans(cfg: SiteConfig, l: Lang): string {
-  const labels: PlansLabels = { tabs: PLANS.tabs[l], modules: PLANS.modules[l], tbd: PLANS.tbd[l], ask: PLANS.ask[l], includes: PLANS.includes[l], free: PLANS.free[l], unavailable: PLANS.unavailable[l], marketNote: PLANS.marketNote[l], perMonth: PLANS.perMonth[l], perYear: PLANS.perYear[l], perClinic: PLANS.perClinic[l], perClinician: PLANS.perClinician[l], perPharmacy: PLANS.perPharmacy[l], perLab: PLANS.perLab[l], included: PLANS.included[l], extra: PLANS.extra[l], noPlans: PLANS.noPlans[l], more: PLANS.more[l] };
+  const labels: PlansLabels = { tabs: PLANS.tabs[l], modules: PLANS.modules[l], tbd: PLANS.tbd[l], ask: PLANS.ask[l], includes: PLANS.includes[l], free: PLANS.free[l], unavailable: PLANS.unavailable[l], marketNote: PLANS.marketNote[l], perMonth: PLANS.perMonth[l], perYear: PLANS.perYear[l], perClinic: PLANS.perClinic[l], perClinician: PLANS.perClinician[l], perPharmacy: PLANS.perPharmacy[l], perLab: PLANS.perLab[l], included: PLANS.included[l], extra: PLANS.extra[l], noPlans: PLANS.noPlans[l], more: PLANS.more[l], compare: PLANS.compare[l], feature: PLANS.feature[l], yes: PLANS.yes[l], no: PLANS.no[l] };
   const fb = `<div class="note-box" data-plans-fallback><p>${esc(PLANS.fallback[l])}</p><p><a class="btn" href="#join" data-join-mode="">${esc(PLANS.contact[l])}</a></p></div>`;
   const live = cfg.plansEndpoint ? `<div class="plans-live tabs" data-plans-live hidden aria-live="polite"></div>` : '';
   const attrs = cfg.plansEndpoint ? ` data-endpoint="${esc(cfg.plansEndpoint)}" data-lang="${l}" data-labels="${esc(JSON.stringify(labels))}"` : '';
@@ -232,7 +233,7 @@ function faq(cfg: SiteConfig, l: Lang): string {
 function join(cfg: SiteConfig, l: Lang): string {
   return `<section class="sec join" id="join" aria-labelledby="join-h"><div class="wrap narrow"><div class="sec-head reveal"><p class="eyebrow">${esc(NAV.join[l])}</p><h2 id="join-h">${esc(JOIN.title[l])}</h2><p class="lead">${esc(JOIN.lead[l])}</p></div>
 ${cfg.leadEndpoint ? '' : `<div class="alert" role="note" data-mock-banner>${esc(JOIN.mockBanner[l])}</div>`}<noscript><p class="alert">${esc(JOIN.noscript[l])}${cfg.contactEmail ? ` <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a>` : ''}</p></noscript>
-<div class="join-card reveal" data-join data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-preview="${cfg.previewBanner}"></div></div></section>`;
+<div class="join-card reveal" data-join data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-preview="${cfg.previewBanner}"></div>${applyBlock(cfg, l)}</div></section>`;
 }
 
 function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[] } = {}): string {
@@ -240,7 +241,7 @@ function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: 
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
-  const main = [hero(cfg, l), demo(l, COMMAND[l], PAGE_L.command[l]), verticals(cfg, l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), orbit(l), modes(cfg, l), intelligence(l), eye(l), assistant(l), anatomy(l), handAtlas(l), wholePerson(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
+  const main = [hero(cfg, l), demo(l, COMMAND[l], PAGE_L.command[l]), verticals(cfg, l), screens(l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), orbit(l), modes(cfg, l), intelligence(l), eye(l), assistant(l), anatomy(l), handAtlas(l), wholePerson(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
   return shell(cfg, l, cfg.seo?.text[l]?.title ?? HERO.title[l], cfg.seo?.text[l]?.description ?? HERO.description[l], a, main);
 }
 

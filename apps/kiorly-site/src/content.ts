@@ -221,6 +221,7 @@ export const PLANS = {
   unavailable: t('باقات هذا المنتج قيد الإعداد.', 'The plans of this product are being finalised.'),
   noPlans: t('لا توجد باقات معروضة لهذا المنتج الآن.', 'No plans are listed for this product right now.'),
   more: t('عرض {n} ميزة أخرى', 'Show {n} more features'),
+  compare: t('قارن الباقات', 'Compare plans'), feature: t('الميزة', 'Feature'), yes: t('متاحة', 'Included'), no: t('غير متاحة', 'Not included'),
   marketNote: t('الأسعار بعملة {currency} لسوق {market}.', 'Prices are in {currency} for the {market} market.'),
   perMonth: t('شهريا', 'month'), perYear: t('سنويا', 'year'), perClinic: t('لكل عيادة', 'per clinic'), perClinician: t('لكل طبيب', 'per clinician'), perPharmacy: t('لكل صيدلية', 'per pharmacy'), perLab: t('لكل معمل', 'per lab'),
   included: t('الأطباء المشمولون', 'Clinicians included'), extra: t('طبيب إضافي', 'Extra clinician'),

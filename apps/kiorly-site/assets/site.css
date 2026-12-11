@@ -335,3 +335,7 @@ html:not(.js) .ws-tabs{display:none}
 @media (min-width: 62rem) and (max-height: 56rem) { .hero:not(.small) { padding-block: 2rem 3rem; } .hero:not(.small) h1 { font-size: clamp(2rem, 3.3vw, 2.7rem); } }
 /* the licensed lens caption dims itself below AA on the dark theme */
 main .irv-note { opacity: 1; }
+/* real product screens, the plan comparison and the "after you join" note */
+.shots{list-style:none;margin:0;padding:0;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr))}.shot figure{margin:0}.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#F4F3F0}.shot figcaption{margin-top:.6rem;color:var(--muted);text-align:center}
+.compare{margin-top:1.25rem}.compare summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.compare-scroll{overflow-x:auto}.compare table{width:100%;border-collapse:collapse;background:var(--surface)}.compare th,.compare td{border:1px solid var(--line);padding:.6rem .75rem;text-align:center}.compare th[scope=row],.compare thead th:first-child{text-align:start;font-weight:500}
+.apply-next{margin-top:1.25rem}.apply-next h3{margin:0}
