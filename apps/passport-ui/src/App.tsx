@@ -6,7 +6,7 @@ import { useI18n, type TKey } from './i18n';
 import { Link, navigate, useRoute } from './router';
 import { Loading, ToastProvider, Alert, Button, PulseLine } from './ui';
 import { safeReturn } from './util';
-import { KiorexLogo } from './brand/kiorex-logo/KiorexLogo.web';
+import { KiorlyLogo } from './brand/kiorly-logo';
 import { HomePage } from './pages/Home';
 import { SecurityPage } from './pages/Security';
 import { FamilyPage } from './pages/Family';
@@ -33,9 +33,9 @@ function useTheme(): [Theme, (t: Theme) => void] {
   return [theme, setTheme];
 }
 
-/** KIOREX lockup (founder spec 25 Nov 2026), trimmed to its ink box (the viewBox carries the clear space). Colours follow html[data-theme] (dark / auto = OS). */
+/** Kiorly logo (Unified Brand Identity V1.0): the shared founder component, never mirrored in RTL. Colours follow html[data-theme] (theme="auto" uses the token variables). */
 function Brand({ height = 64 }: { height?: number }) {
-  return <span className="brand"><KiorexLogo variant="full" height={height} title="Kiorly Passport" style={{ margin: `${-0.2 * height}px ${-0.9654 * height}px ${-0.2 * height}px ${-0.1846 * height}px`, maxWidth: 'none' }} /></span>;
+  return <span className="brand" dir="ltr"><KiorlyLogo product="core" size={Math.round(height * 0.66)} title="Kiorly Passport" /></span>;
 }
 
 function Toolbar() {
@@ -117,7 +117,7 @@ export function SignInPage({ notice, auth }: { notice?: 'expired' | 'failed' | '
     <div className="kx-split">
       <aside className="kx-stage" aria-label="Kiorly Passport">
         <span className="kx-orb o1" aria-hidden="true" /><span className="kx-orb o2" aria-hidden="true" /><span className="kx-orb o3" aria-hidden="true" />
-        <span className="kx-stage-logo" dir="ltr"><KiorexLogo variant="full" height={64} onBrand theme="dark" title="Kiorly Passport" style={{ margin: '-13px -62px -13px -12px', maxWidth: 'none' }} /></span>
+        <span className="kx-stage-logo" dir="ltr"><KiorlyLogo product="core" size={42} theme="dark" title="Kiorly Passport" /></span>
         <div className="kx-stage-copy">
           <h2>{t('signin.stage.title')}</h2>
           <ul>{(['p1', 'p2', 'p3'] as const).map((k) => <li key={k}><i aria-hidden="true">{check}</i><span>{t(`signin.stage.${k}` as TKey)}</span></li>)}</ul>

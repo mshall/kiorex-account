@@ -62,7 +62,7 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
     page.on('request', (r) => calls.push(r.url()));
     await page.goto('/signin');
     await expect(page.getByTestId('brand-lockup')).toHaveAttribute('aria-label', 'Kiorly');
-    await expect(page.getByTestId('brand-lockup').locator('img').first()).toHaveAttribute('src', /kiorly-lockup\.svg/); // Indigo + Periwinkle Kiorly lockup
+    await expect(page.getByTestId('brand-lockup').locator('img').first()).toHaveAttribute('src', /kiorly-logo\.svg/); // founder Kiorly logo lockup
     await expect(page.getByTestId('lang-menu')).toBeVisible(); await expect(page.getByTestId('lang-menu')).toHaveAttribute('aria-label', 'Language: EN · English'); await expect(page.getByTestId('lang-ar')).toHaveCount(0); // ONE control, options only in the menu
     await expect(page.getByTestId('brand-tagline')).toHaveText('One sign-in for every Kiorly workplace'); // shown on phone and tablet
     await expect(page.getByTestId('brand-pane').getByRole('heading', { level: 2 })).toHaveText('One sign-in for your whole workplace'); // desktop split panel (1280 default viewport)
@@ -75,7 +75,7 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
     await expect(page.getByTestId('signin-method-passport')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('signin-method-password')).toHaveText('Password');
     await expect(page.getByTestId('signin-passport')).toHaveText('Sign in with Kiorex Passport');
-    await expect(page.getByTestId('signin-passport')).toHaveCSS('background-color', 'rgb(54, 47, 162)');
+    await expect(page.getByTestId('signin-passport')).toHaveCSS('background-color', 'rgb(55, 48, 163)');
     // no phone / e-mail field and no product information before verification: nothing asked of the IdP or the workspace API
     await expect(page.locator('input')).toHaveCount(0);
     expect(calls.filter((u) => /\/idp\/|\/api\/workspaces|:3010|:3100|:3200/.test(u))).toEqual([]);

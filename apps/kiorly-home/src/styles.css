@@ -160,19 +160,19 @@ html{scrollbar-gutter:stable}
   .foot{grid-area:foot;border-top:0;padding:8px clamp(20px,3vw,48px) clamp(16px,3vh,28px)}
   .brandpane{grid-area:brand;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;color:#fff;
     padding:clamp(100px,12vh,150px) var(--pane-pad) clamp(72px,10vh,120px);
-    background:linear-gradient(165deg,#362FA2 0%,#312E81 48%,#1E1B4B 100%)}
-  [data-theme=dark] .brandpane{background:linear-gradient(165deg,#404040 0%,#333333 45%,#2A2A2A 100%)}
-  [data-theme=dark] .bp-sub,[data-theme=dark] .bp-by{color:#D4D4D8}
+    background:linear-gradient(165deg,#22273D 0%,#191D30 45%,#101322 100%)}
+  [data-theme=dark] .brandpane{background:linear-gradient(165deg,#22273D 0%,#191D30 45%,#101322 100%)}
+  [data-theme=dark] .bp-sub,[data-theme=dark] .bp-by{color:#A8B3CF}
   [data-theme=dark] .hl li{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
   @media (prefers-color-scheme:dark){
-    [data-theme=auto] .brandpane{background:linear-gradient(165deg,#404040 0%,#333333 45%,#2A2A2A 100%)}
-    [data-theme=auto] .bp-sub,[data-theme=auto] .bp-by{color:#D4D4D8}
+    [data-theme=auto] .brandpane{background:linear-gradient(165deg,#22273D 0%,#191D30 45%,#101322 100%)}
+    [data-theme=auto] .bp-sub,[data-theme=auto] .bp-by{color:#A8B3CF}
     [data-theme=auto] .hl li{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
   }
   .brandpane::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
     background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:56px 56px;
     -webkit-mask-image:linear-gradient(170deg,#fff 0%,transparent 70%);mask-image:linear-gradient(170deg,#fff 0%,transparent 70%)}
-  .brandpane::after{content:"";position:absolute;inset-inline-end:-12%;top:8%;width:clamp(280px,34vw,640px);aspect-ratio:3/2;background:url(/brand/kiorly-mark-inverse.svg) center/contain no-repeat;opacity:.06;pointer-events:none}
+  .brandpane::after{content:"";position:absolute;inset-inline-end:-12%;top:8%;width:clamp(280px,34vw,640px);aspect-ratio:3/2;background:url(/brand/kiorly-icon-dark.svg) center/contain no-repeat;opacity:.06;pointer-events:none}
   .bp-inner{position:relative;z-index:1;max-width:560px}
   .bp-head{font-size:clamp(2rem,1.2rem + 1.7vw,3.5rem);line-height:1.1;font-weight:600;letter-spacing:-.01em;margin:0 0 14px;color:#fff;text-wrap:balance}
   .bp-sub{margin:0 0 clamp(20px,4vh,36px);font-size:clamp(1rem,.9rem + .3vw,1.2rem);color:#E6EAFF;max-width:46ch}
