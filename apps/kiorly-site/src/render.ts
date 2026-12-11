@@ -2,7 +2,8 @@
 import { PREMIUM } from './content-premium';
 import { esc, sectionHead } from './html';
 import { PRODUCTS } from './pages/products';
-import { L as PAGE_L, productBody, productsBody, solutionBody, solutionLinks } from './pages/render';
+import { L as PAGE_L, productBody, productsBody, solutionBody, solutionLinks, demo } from './pages/render';
+import { COMMAND } from './pages/command';
 import { SOLUTIONS } from './pages/solutions';
 import { PLATFORM_PAGES } from './pages/platform';
 import { CONVERSION, conversionHero } from './pages/conversion';
@@ -59,14 +60,24 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
 <link rel="stylesheet" href="${a.css}"><script src="${a.bootJs}"></script><script type="application/ld+json">${ld}</script>`;
 }
 
+/** The patient site is the business host without its `business.` label; no link where that rule does not hold. */
+const patientSite = (cfg: SiteConfig): string | null => (cfg.origin.startsWith('https://business.') ? cfg.origin.replace('//business.', '//') : null);
+
+function megaMenu(cfg: SiteConfig, l: Lang): string {
+  const group = (title: string, pages: [string, string][]) => `<div><p class="mega-h">${esc(title)}</p><ul>${pages.map(([slug, name]) => `<li><a href="/${l}/${slug}/">${esc(name)}</a></li>`).join('')}</ul></div>`;
+  const platform = PLATFORM_PAGES.filter((p) => !['about', 'help', 'resources', 'download'].includes(p.slug)).map((p): [string, string] => [p.slug, p.copy[l].name]);
+  const company: [string, string][] = [...PLATFORM_PAGES.filter((p) => ['about', 'help', 'resources', 'download'].includes(p.slug)).map((p): [string, string] => [p.slug, p.copy[l].name]), ...CONVERSION.map((p): [string, string] => [p.slug, p.name[l]])];
+  const patients = patientSite(cfg);
+  return `<details class="mega"><summary>${esc(PAGE_L.all[l])}</summary><div class="mega-panel">${group(PAGE_L.products[l], [['products', PAGE_L.products[l]], ...PRODUCTS.map((p): [string, string] => [p.slug, MODULES[p.id][l].name])])}${group(PAGE_L.solutions[l], SOLUTIONS.map((p): [string, string] => [p.slug, p.copy[l].name]))}${group(PAGE_L.platformNav[l], platform)}${group(PAGE_L.company[l], company)}${patients ? `<p class="mega-foot"><a href="${patients}/${l}/">${esc(PAGE_L.patients[l])}</a></p>` : ''}</div></details>`;
+}
 function header(cfg: SiteConfig, l: Lang, base = '', slug = ''): string {
-  const links = [['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq]] as const;
+  const links = [['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['security', NAV.security], ['plans', NAV.plans]] as const;
   return `<a class="skip" href="#main">${esc(NAV.skip[l])}</a><div class="scroll-progress" aria-hidden="true"></div>${cfg.previewBanner ? `<aside class="preview" aria-label="${esc(COMMON.previewBanner[l])}">${esc(COMMON.previewBanner[l])}</aside>` : ''}
 <header class="top"><div class="wrap bar">
 <a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}">${logoPair(l, 156, 37, BRAND[l])}</a>
 <span class="bar-tools"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button><a class="lang" href="${urlPath(other(l))}${slug}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a></span>
 <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="site-nav"><span class="sr">${esc(NAV.menu[l])}</span>${icon('menu', 'ic open-ic')}${icon('close', 'ic close-ic')}</button>
-<nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${base}#${id}">${esc(label[l])}</a>`).join('')}<span class="nav-end"><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.signIn[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
+<nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${base}#${id}">${esc(label[l])}</a>`).join('')}${megaMenu(cfg, l)}<span class="nav-end"><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.signIn[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
 </div></header>`;
 }
 
@@ -229,7 +240,7 @@ function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: 
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
-  const main = [hero(cfg, l), verticals(cfg, l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), orbit(l), modes(cfg, l), intelligence(l), eye(l), assistant(l), anatomy(l), handAtlas(l), wholePerson(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
+  const main = [hero(cfg, l), demo(l, COMMAND[l], PAGE_L.command[l]), verticals(cfg, l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), orbit(l), modes(cfg, l), intelligence(l), eye(l), assistant(l), anatomy(l), handAtlas(l), wholePerson(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
   return shell(cfg, l, cfg.seo?.text[l]?.title ?? HERO.title[l], cfg.seo?.text[l]?.description ?? HERO.description[l], a, main);
 }
 

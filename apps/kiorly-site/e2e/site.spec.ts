@@ -49,7 +49,7 @@ test.describe('language, layout and navigation', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await page.getByRole('link', { name: 'العربية' }).click();
     await expect(page).toHaveURL(/\/ar\/$/); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('منشأتك الصحية');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('أعمالك الصحية');
     expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
     // the logo sits at the right edge and the CTA at the left in RTL
     const [logo, cta] = await Promise.all([page.locator('.logo').boundingBox(), page.locator('#site-nav .btn.small').last().boundingBox()]);
@@ -73,7 +73,7 @@ test.describe('language, layout and navigation', () => {
       for (const width of [1120, 1180, 1280]) {
         await page.setViewportSize({ width, height: 800 });
         await expect(page.locator('[data-menu-toggle]')).toBeHidden();
-        const tall = await page.locator('#site-nav a').evaluateAll((links) => links.filter((a) => a.getBoundingClientRect().height > 52).map((a) => a.textContent?.trim()));
+        const tall = await page.locator('#site-nav > a, #site-nav .nav-end a, #site-nav summary').evaluateAll((links) => links.filter((a) => a.getBoundingClientRect().height > 52).map((a) => a.textContent?.trim()));
         expect(tall, `${lang} ${width}px`).toEqual([]);
       }
     }

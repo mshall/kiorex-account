@@ -313,3 +313,13 @@ html:not(.js) .ws-tabs{display:none}
 .pd-calc label { display: grid; gap: .35rem; }
 .pd-calc input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: .6rem; padding: .6rem .8rem; min-inline-size: 0; }
 @media (min-width: 62rem) { .foot-grid { grid-template-columns: 1.3fr 1fr 1fr 1.6fr; } .foot .foot-cols { display: block; columns: 2; } }
+.mega summary { white-space: nowrap; font-size: .95rem; cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; padding: .4rem .65rem; }
+.mega-panel { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); padding: .75rem; }
+.mega-panel ul { list-style: none; margin: 0; padding: 0; }
+.mega-h { font-weight: 700; margin: 0 0 .35rem; }
+.mega-foot { grid-column: 1 / -1; margin: 0; }
+#site-nav.open { max-block-size: 75vh; overflow-y: auto; }
+@media (min-width: 70rem) {
+  .mega-panel { position: absolute; inset-inline: 1rem; top: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); grid-template-columns: repeat(4, 1fr); padding: 1.25rem; max-block-size: 75vh; overflow-y: auto; }
+  #site-nav .mega-panel a:not(.btn) { font-weight: 500; min-height: 32px; }
+}

@@ -13,8 +13,14 @@ export const CONVERSION: { slug: string; name: L10n; title: L10n; lead: L10n }[]
   { slug: 'demos', name: t('العروض التجريبية', 'Product demos'), title: t('جرّب لوحات العمل', 'Try the dashboards'), lead: t('لوحات ببيانات تجريبية لكل منتج. لا تنشئ أي سجل.', 'Dashboards with demo data for each product. Nothing you do creates a record.') },
 ];
 
+const MORE: [string, L10n][] = [
+  ['hospitals', t('شريك المستشفى', 'Hospital partner')], ['surgical-partners', t('الرعاية الجراحية', 'Surgical care')], ['professionals', t('الممارس الصحي', 'Professional home')],
+  ['business-owners', t('مساحة صاحب النشاط', 'Organisation home')], ['action-center', t('مركز الإجراءات', 'Action Center')], ['digital-twin', t('التوأم الرقمي', 'Digital Twin')],
+  ['ai', t('مساعد كيورلي', 'Assistant')], ['identity', t('الهوية الموحدة', 'Unified identity')], ['download', t('تطبيق الأعمال', 'Business app')],
+];
+
 export function conversionHero(l: Lang, slug: string): string {
   const p = CONVERSION.find((x) => x.slug === slug)!;
-  const demos = slug === 'demos' ? `<ul class="chips">${PRODUCTS.map((x) => `<li><a href="/${l}/${x.slug}/#dashboard">${esc(MODULES[x.id][l].name)}</a></li>`).join('')}<li><a href="/${l}/medical-tourism/#dashboard">${esc(l === 'ar' ? 'شركة السفر العلاجي' : 'Medical travel agency')}</a></li><li><a href="/${l}/financial-intelligence/#dashboard">${esc(l === 'ar' ? 'الذكاء المالي' : 'Financial Intelligence')}</a></li></ul>` : '';
+  const demos = slug === 'demos' ? `<ul class="chips">${PRODUCTS.map((x) => `<li><a href="/${l}/${x.slug}/#dashboard">${esc(MODULES[x.id][l].name)}</a></li>`).join('')}<li><a href="/${l}/medical-tourism/#dashboard">${esc(l === 'ar' ? 'شركة السفر العلاجي' : 'Medical travel agency')}</a></li><li><a href="/${l}/financial-intelligence/#dashboard">${esc(l === 'ar' ? 'الذكاء المالي' : 'Financial Intelligence')}</a></li>${MORE.map(([slug, name]) => `<li><a href="/${l}/${slug}/">${esc(name[l])}</a></li>`).join('')}</ul>` : '';
   return `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(p.title[l])}</h1><p class="lead">${esc(p.lead[l])}</p>${demos}</div></section>`;
 }

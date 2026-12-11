@@ -93,10 +93,14 @@ if (host) {
 const twin = document.querySelector<HTMLFormElement>('[data-twin]');
 if (twin) {
   const money = new Intl.NumberFormat(pageLang === 'ar' ? 'ar-EG' : 'en', { maximumFractionDigits: 0 });
+  const v = (n: string) => Math.max(0, Number((twin.elements.namedItem(n) as HTMLInputElement).value) || 0);
+  const read = () => ({ price: v('price'), volume: v('volume'), cost: v('cost'), fixed: v('fixed'), capacity: v('capacity') });
+  const after = (s: ReturnType<typeof read>, demand: number) => (s.price - s.cost) * Math.min(s.volume * demand, s.capacity) - s.fixed;
+  const baseline = after(read(), 1); // the figures the page opened with
   const calc = () => {
-    const v = (n: string) => Math.max(0, Number((twin.elements.namedItem(n) as HTMLInputElement).value) || 0);
-    const revenue = v('price') * v('volume'), margin = revenue - v('cost') * v('volume');
-    for (const [k, x] of Object.entries({ revenue, margin, result: margin - v('fixed') })) { const el = document.querySelector(`[data-twin-out="${k}"]`); if (el) el.textContent = money.format(x); }
+    const s = read(), served = Math.min(s.volume, s.capacity), result = after(s, 1);
+    for (const [k, x] of Object.entries({ revenue: s.price * served, margin: (s.price - s.cost) * served, result, baseline, change: result - baseline, less: after(s, 0.9), more: after(s, 1.1) })) { const el = document.querySelector(`[data-twin-out="${k}"]`); if (el) el.textContent = money.format(x); }
+    const capped = document.querySelector<HTMLElement>('[data-twin-capped]'); if (capped) capped.hidden = s.volume <= s.capacity;
   };
   twin.addEventListener('input', calc); twin.addEventListener('submit', (e) => e.preventDefault()); calc();
 }
@@ -118,4 +122,11 @@ if (plansHost?.dataset.endpoint) {
   let labels: PlansLabels | null = null;
   try { labels = JSON.parse(plansHost.dataset.labels ?? 'null') as PlansLabels | null; } catch { labels = null; }
   if (labels) void mountPlans(plansHost, { endpoint: plansHost.dataset.endpoint, lang: plansHost.dataset.lang === 'ar' ? 'ar' : 'en', labels, bind: bindTabs });
+}
+
+// the full page menu: Escape or a click elsewhere closes it
+const mega = document.querySelector<HTMLDetailsElement>('details.mega');
+if (mega) {
+  document.addEventListener('click', (e) => { if (!mega.contains(e.target as Node)) mega.open = false; });
+  mega.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mega.open) { e.stopPropagation(); mega.open = false; mega.querySelector('summary')?.focus(); } });
 }
