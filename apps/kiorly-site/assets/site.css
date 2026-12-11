@@ -323,3 +323,11 @@ html:not(.js) .ws-tabs{display:none}
   .mega-panel { position: absolute; inset-inline: 1rem; top: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); grid-template-columns: repeat(4, 1fr); padding: 1.25rem; max-block-size: 75vh; overflow-y: auto; }
   #site-nav .mega-panel a:not(.btn) { font-weight: 500; min-height: 32px; }
 }
+.pd-role { max-inline-size: 40rem; margin-inline: auto; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey.is-in li .n { animation: journey-step .6s ease both; }
+  .journey.is-in li:nth-child(2) .n { animation-delay: .4s; } .journey.is-in li:nth-child(3) .n { animation-delay: .8s; } .journey.is-in li:nth-child(4) .n { animation-delay: 1.2s; }
+  .journey.is-in li:nth-child(5) .n { animation-delay: 1.6s; } .journey.is-in li:nth-child(6) .n { animation-delay: 2s; } .journey.is-in li:nth-child(7) .n { animation-delay: 2.4s; }
+  .journey.is-in li:nth-child(n+8) .n { animation-delay: 2.8s; }
+  @keyframes journey-step { 50% { transform: scale(1.35); box-shadow: 0 0 0 .4rem color-mix(in srgb, var(--accent) 30%, transparent); } }
+}
