@@ -3,7 +3,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorex.app"],
+        "appIDs": ["TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorly.app"],
         "components": [
           { "/": "/ar/*/doctor/*" }, { "/": "/en/*/doctor/*" },
           { "/": "/ar/*/clinic/*" }, { "/": "/en/*/clinic/*" },

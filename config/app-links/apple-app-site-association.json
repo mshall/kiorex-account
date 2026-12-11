@@ -2,7 +2,7 @@
   "$comment": "TEMPLATE (ADR-038). Served by Kiorly Home at https://<Kiorly Home host of the environment>/.well-known/apple-app-site-association (registry service kiorly.app; rendered by apps/kiorly-home/app-links.ts) (Content-Type application/json, no redirect). The build replaces TODO_NEEDS_HUMAN_APPLE_TEAM_ID from APPLE_TEAM_ID (NEEDS_HUMAN D9) and drops this $comment.",
   "applinks": {
     "details": [
-      { "appIDs": ["TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorly.app"], "components": [{ "/": "/open/*" }] }
+      { "appIDs": ["TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorly.business"], "components": [{ "/": "/open/*" }] }
     ]
   }
 }
