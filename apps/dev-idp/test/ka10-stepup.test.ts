@@ -49,7 +49,8 @@ describe('KA-10 local TOTP enforcement for privileged roles (otplib)', () => {
 
   it('a TOTP code is single-use (replay of the same time-step fails), correct code logs in with acr=mfa', async () => {
     const ops = seedOps(h);
-    h.clock.totpOffset += 60;
+    // start at the beginning of a time-step: otherwise real time can cross a 30s boundary before the replay, which then submits a new, unused code
+    h.clock.totpOffset += 60 - (h.clock.totpNow() % 30);
     const code = totpCode(h, ops.totpSecret!);
     const first = await login(h, { clientId: 'kiorex-ops', phone: ops.phone, code: '000000' });
     const claims = decodeJwt(first.tokens.access_token);
