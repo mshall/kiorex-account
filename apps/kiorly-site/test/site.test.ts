@@ -59,7 +59,7 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
   it('the language switch link points at the other language page', () => {
     expect(read(out, 'ar/index.html')).toMatch(/class="lang" href="\/en\/" hreflang="en"/); expect(read(out, 'en/index.html')).toMatch(/class="lang" href="\/ar\/" hreflang="ar"/);
   });
-  it('Arabic is right to left, English left to right', () => { expect(read(out, 'ar/index.html')).toMatch(/<html lang="ar" dir="rtl">/); expect(read(out, 'en/index.html')).toMatch(/<html lang="en" dir="ltr">/); });
+  it('Arabic is right to left, English left to right', () => { expect(read(out, 'ar/index.html')).toMatch(/<html lang="ar" dir="rtl"[^>]*>/); expect(read(out, 'en/index.html')).toMatch(/<html lang="en" dir="ltr"[^>]*>/); });
   it('has exactly one h1, a title, a description, a canonical and hreflang pairs; every section has a heading and an id', () => {
     for (const l of ['ar', 'en']) {
       const h = read(out, `${l}/index.html`);
@@ -150,12 +150,19 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     const h = read(out, 'en/index.html'); expect(h).toContain("script-src 'self'"); expect(h).toContain("connect-src 'self';"); expect(h).toContain("form-action 'none'");
     expect(h.match(/<script(?![^>]*type="application\/ld\+json")[^>]*>/g)!.every((s) => /\bsrc="/.test(s))).toBe(true);
   });
-  it('brand: Kiorly marks are the ones the Kiorly guard checksums; the former brand logo is not shipped', () => {
-    const kx = path.resolve(__dirname, '../../../../_brand'); const sum = (b: Buffer) => createHash('sha256').update(b).digest('hex');
-    for (const f of ['kiorly-lockup.svg', 'kiorly-lockup-ar.svg', 'kiorly-mark.svg']) expect(read(out, 'en/index.html') + read(out, 'ar/index.html') + read(out, 'index.html')).toContain(f);
-    for (const page of ['en/index.html', 'ar/index.html']) expect(read(out, page)).not.toMatch(/Kiorex|كيوريكس|kiorex-(logo|mark)/);
+  it('brand: the founder logos (Kiorly for Business, and each product on its own page) are shipped byte-identical to the brand kit; no retired brand name or file', () => {
+    const kx = path.resolve(__dirname, '../../../../_brand/kiorly-brand/dist/svg'); const sum = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+    const home = read(out, 'en/index.html') + read(out, 'ar/index.html') + read(out, 'index.html');
+    for (const f of ['kiorly-business-logo.svg', 'kiorly-business-logo-dark.svg']) expect(home).toContain(f);
+    expect(read(out, 'en/index.html')).toContain('data-kiorly-product="business"');
+    for (const [slug, id] of [['clinics', 'clinic'], ['pharmacies', 'pharmacy'], ['laboratories', 'laboratory'], ['radiology', 'radiology'], ['dental', 'dental'], ['nursing', 'nurse']] as const) {
+      const h = read(out, `en/${slug}/index.html`);
+      expect(h, slug).toContain(`data-kiorly-product="${id}"`); expect(h, slug).toContain(`kiorly-${id}-logo.svg`); expect(h, slug).toContain(`kiorly-${id}-logo-dark.svg`);
+    }
+    for (const page of ['en/index.html', 'ar/index.html']) { expect(read(out, page)).not.toMatch(/Kiorex|كيوريكس|kiorex-(logo|mark)/); expect(read(out, page)).not.toMatch(/kiorly-lockup|kiorly-mark|362FA2/i); }
+    for (const f of walk(path.join(out, 'assets')).filter((x) => /\.(css|js)$/.test(x))) expect(readFileSync(f, 'utf8'), f).not.toMatch(/362FA2/i);
     if (!existsSync(kx)) return;
-    for (const f of ['kiorly-lockup.svg', 'kiorly-lockup-inverse.svg', 'kiorly-lockup-ar.svg', 'kiorly-lockup-ar-inverse.svg', 'kiorly-mark.svg', 'kiorly-mark-inverse.svg']) expect(sum(readFileSync(path.join(out, 'assets/brand', f))), f).toBe(sum(readFileSync(path.join(kx, 'dist/svg', f))));
+    for (const f of readdirSync(path.join(out, 'assets/brand')).filter((x) => /-(logo|icon)(-dark)?\.svg$/.test(x))) expect(sum(readFileSync(path.join(out, 'assets/brand', f))), f).toBe(sum(readFileSync(path.join(kx, f))));
   });
   it('every internal link and asset reference resolves to a built file; every in-page link targets an existing id', () => {
     for (const f of walk(out).filter((x) => x.endsWith('.html'))) {
