@@ -24,6 +24,7 @@ export const L = {
   plans: t('الباقات والبدء', 'Plans and getting started'), plansText: t('الأسعار تأتي من المنصة وتظهر في صفحة الباقات.', 'Prices come from the platform and are shown with the plans.'),
   steps: [t('أخبرنا عن نشاطك', 'Tell us about your business'), t('نتحقق من البيانات والترخيص', 'We verify your details and licence'), t('تختار الباقة', 'You choose a plan'), t('تفتح مساحة عملك', 'Your workspace opens')],
   faq: t('أسئلة شائعة', 'Questions'),
+  platformNav: t('المنصة', 'Platform'),
   talk: t('تحدث إلينا', 'Talk to us'), solutions: t('الحلول', 'Solutions'), preview: t('معاينة', 'Preview'), previewNote: t('غير متاح للعموم بعد. ما تراه توضيح لما نبنيه.', 'Not generally available yet. What you see illustrates what is being built.'),
 };
 
@@ -77,6 +78,11 @@ function block(l: Lang, b: Block, alt: boolean): string {
     case 'chips': return sec(b.id, b.title, `<ul class="chips">${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${note}`, alt, lead);
     case 'flow': return sec(b.id, b.title, `<ol class="chain">${b.items.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>${note}`, alt, lead);
     case 'dashboard': return demo(l, b.tabs, b.title);
+    case 'calculator': {
+      const input = (name: string, label: string, value: number) => `<label>${esc(label)}<input type="number" inputmode="numeric" min="0" step="1" name="${name}" value="${value}"></label>`;
+      const out = (name: string, label: string) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(label)}</p><p class="kc-stat kc-stat--dense" data-twin-out="${name}">–</p></div>`;
+      return sec(b.id, b.title, `<form class="pd-calc" data-twin>${input('price', b.price, 300)}${input('volume', b.volume, 200)}${input('cost', b.cost, 90)}${input('fixed', b.fixed, 25000)}</form><div class="ws-stats" aria-live="polite">${out('revenue', b.revenue)}${out('margin', b.margin)}${out('result', b.result)}</div>${note}`, alt);
+    }
     case 'orbit': {
       const options = JSON.stringify({ label: b.label, bodies: b.bodies });
       return `<section class="sec${alt ? ' alt' : ''}" id="${b.id}" aria-labelledby="${b.id}-h" data-premium="your-sphere" data-fallback data-options="${esc(options)}"><div class="wrap"><div class="sec-head"><h2 id="${b.id}-h">${esc(b.title)}</h2></div><div data-premium-fallback>${cards(b.bodies.map((x) => [x.name, x.note]), 'four')}</div><div data-premium-host></div></div></section>`;
