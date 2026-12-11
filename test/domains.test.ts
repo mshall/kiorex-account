@@ -61,9 +61,9 @@ describe('ADR-038 domain table (config/domains.json)', () => {
     const dir = new URL('../config/app-links/', import.meta.url);
     expect(existsSync(new URL('apple-app-site-association.json', dir))).toBe(true);
     const aasa = readFileSync(new URL('apple-app-site-association.json', dir), 'utf8');
-    expect(aasa).toContain('TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorly.app');
+    expect(aasa).toContain('TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorly.business');
     const al = readFileSync(new URL('assetlinks.json', dir), 'utf8');
-    expect(al).toContain('com.kiorly.app'); expect(al).toContain('TODO_NEEDS_HUMAN_SHA256_CERT_FINGERPRINT');
+    expect(al).toContain('com.kiorly.business'); expect(al).toContain('TODO_NEEDS_HUMAN_SHA256_CERT_FINGERPRINT');
     expect(DOMAINS.appLinks.host).toBe('home');
   });
 
@@ -82,7 +82,7 @@ describe('ADR-038 domain table (config/domains.json)', () => {
     const dir = new URL('../config/app-links/', import.meta.url);
     const aasaRaw = readFileSync(new URL('apple-app-site-association.kiorex.json', dir), 'utf8');
     const aasa = JSON.parse(aasaRaw) as { applinks: { details: Array<{ appIDs: string[]; components: Array<{ '/': string }> }> } };
-    expect(aasa.applinks.details[0]!.appIDs).toEqual(['TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorex.app']);
+    expect(aasa.applinks.details[0]!.appIDs).toEqual(['TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorly.app']);
     const paths = aasa.applinks.details[0]!.components.map((c) => c['/']);
     expect(paths).toEqual(DOMAINS.appLinks.patient.iosPaths);
     expect(paths).not.toContain('/*'); // never claim the whole host (the app would swallow every web page)
@@ -96,7 +96,7 @@ describe('ADR-038 domain table (config/domains.json)', () => {
     expect(DOMAINS.appLinks.patient.host).toBe('patient');
     expect(DOMAINS.appLinks.patient.androidPathPatterns.length).toBe(DOMAINS.appLinks.patient.iosPaths.length);
     // the staff app association claims /open/* ONLY: a Passport redirect to the web callback /signin/callback must never be captured by the app on a phone
-    expect(DOMAINS.appLinks).toMatchObject({ host: 'home', iosBundleId: 'com.kiorly.app', paths: ['/open/*'] });
+    expect(DOMAINS.appLinks).toMatchObject({ host: 'home', iosBundleId: 'com.kiorly.business', paths: ['/open/*'] });
     expect(JSON.stringify(DOMAINS.appLinks.paths)).not.toContain('signin');
     const staffAasa = JSON.parse(readFileSync(new URL('../config/app-links/apple-app-site-association.json', import.meta.url), 'utf8'));
     const comps = (staffAasa.applinks.details as Array<{ components: Array<{ '/': string }> }>).flatMap((d) => d.components.map((c) => c['/']));
