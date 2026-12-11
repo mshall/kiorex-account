@@ -5,6 +5,7 @@ import { icon } from '../art';
 import { MODULES, SECURITY } from '../content';
 import { PRODUCTS } from './products';
 import type { ProductPage, DemoTab } from './types';
+import { twinlitOptions } from './twinlit-data';
 import { SOLUTIONS, type Block, type SolutionPage } from './solutions';
 
 const t = (ar: string, en: string): L10n => ({ ar, en });
@@ -89,6 +90,11 @@ function block(l: Lang, b: Block, alt: boolean): string {
     }
     case 'dashboard': return demo(l, b.tabs, b.title);
     case 'links': return sec(b.id, b.title, `<ul class="chips">${b.items.map(([slug, label]) => `<li><a href="/${l}/${slug}/">${esc(label)}</a></li>`).join('')}</ul>`, alt, lead);
+    case 'twinlit': {
+      const options = twinlitOptions(l);
+      const kp = (options.data as { kpi: { work: { title: string; value: number; suffix: string } } }).kpi.work;
+      return `<section class="sec${alt ? ' alt' : ''}" id="${b.id}" aria-labelledby="${b.id}-h" data-premium="twinlit" data-fallback data-options="${esc(JSON.stringify(options))}"><div class="wrap"><div class="sec-head"><h2 id="${b.id}-h">${esc(b.title)}</h2></div><div data-premium-fallback><p class="kxm-demo-tag">${esc(String(options.note))}</p><div class="kc-card kc-card--dense"><p class="kc-label">${esc(kp.title)}</p><p class="kc-stat kc-stat--dense">${kp.value.toLocaleString(l === 'ar' ? 'ar-EG' : 'en-US')}${esc(kp.suffix)}</p></div></div><div data-premium-host></div></div></section>`;
+    }
     case 'advisor': {
       const options = JSON.stringify({ label: b.label, note: b.note, prompts: b.prompts });
       return `<section class="sec${alt ? ' alt' : ''}" id="${b.id}" aria-labelledby="${b.id}-h" data-premium="nacre" data-fallback data-options="${esc(options)}"><div class="wrap"><div class="sec-head"><h2 id="${b.id}-h">${esc(b.title)}</h2></div><div data-premium-fallback><div class="faq">${b.prompts.map((p) => `<details><summary>${esc(p.label)}${icon('plus', 'ic plus')}</summary><p>${esc(p.reply)}</p></details>`).join('')}</div><p class="muted center-text">${esc(b.note)}</p></div><div data-premium-host></div></div></section>`;

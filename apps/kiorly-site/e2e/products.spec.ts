@@ -64,3 +64,14 @@ test('a licensed visual mounts only after its stylesheet applies', async ({ page
   await page.goto('/en/');
   await expect(page.locator('html')).toHaveAttribute('data-probe', 'absolute');
 });
+
+test('digital twin: the licensed dashboard mounts when present and the page keeps a fallback when not', async ({ page }) => {
+  await page.goto('/en/digital-twin/');
+  const sec = page.locator('#twin-dashboard');
+  await expect(sec).toHaveAttribute('data-premium', 'twinlit');
+  await expect(sec.locator('[data-premium-fallback]')).toContainText('Demo data');
+  const has = await page.evaluate(() => fetch('/premium/manifest.json').then((r) => r.json()).then((m) => !!m?.families?.twinlit).catch(() => false));
+  test.skip(!has, 'no private package on this build: the fallback is what is shown');
+  await sec.scrollIntoViewIfNeeded();
+  await expect(sec.locator('article.w')).toHaveCount(8, { timeout: 20_000 });
+});
