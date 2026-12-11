@@ -319,7 +319,7 @@ const ctxChip = (lang: Lang, c?: Ctx) => {
 
 export function page(lang: Lang, title: string, body: string, opts: PageOpts = {}): string {
   const tx = T[lang];
-  const wordmark = `<span class="wordmark" dir="ltr">KIORE<b>X</b><small>${lang === 'ar' ? 'باسبورت' : 'Passport'}</small></span>`;
+  const wordmark = `<span class="wordmark" dir="ltr">KIORL<b>Y</b><small>${lang === 'ar' ? 'باسبورت' : 'Passport'}</small></span>`;
   const check = `<i aria-hidden="true">${TICK}</i>`;
   const stage = `<aside class="stage" aria-label="${esc(tx.stageTag)}"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
 <div class="lockup">${MARK}${wordmark}</div>

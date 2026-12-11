@@ -34,7 +34,7 @@ export const MASTER = {
   pulseStrokeMono: 3.2,
   divider: { x1: 144, y1: 26, x2: 144, y2: 104, strokeWidth: 1.3, opacity: 0.9 },
   wordmark: {
-    x: 172, y: 74, fontSize: 27, letterSpacing: 8.5, fontWeight: 600, text: "KIORE", textX: "X",
+    x: 172, y: 74, fontSize: 27, letterSpacing: 8.5, fontWeight: 600, text: "KIORL", textX: "Y",
     /** Compact mobile headers (< 480px wide): tracking 0.18em instead of the default ~0.3em (8.5 / 27 = 0.31em). */
     compactTrackingEm: 0.18,
     fontFamily: "'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', 'Inter', sans-serif",
