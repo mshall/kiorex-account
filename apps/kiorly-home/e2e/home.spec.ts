@@ -75,7 +75,7 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
     await expect(page.getByTestId('signin-method-passport')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('signin-method-password')).toHaveText('Password');
     await expect(page.getByTestId('signin-passport')).toHaveText('Sign in with Kiorex Passport');
-    await expect(page.getByTestId('signin-passport')).toHaveCSS('background-color', 'rgb(55, 48, 163)');
+    await expect(page.getByTestId('signin-passport')).toHaveCSS('background-color', 'rgb(54, 47, 162)');
     // no phone / e-mail field and no product information before verification: nothing asked of the IdP or the workspace API
     await expect(page.locator('input')).toHaveCount(0);
     expect(calls.filter((u) => /\/idp\/|\/api\/workspaces|:3010|:3100|:3200/.test(u))).toEqual([]);

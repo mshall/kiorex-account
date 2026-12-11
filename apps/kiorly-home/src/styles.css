@@ -160,7 +160,7 @@ html{scrollbar-gutter:stable}
   .foot{grid-area:foot;border-top:0;padding:8px clamp(20px,3vw,48px) clamp(16px,3vh,28px)}
   .brandpane{grid-area:brand;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;color:#fff;
     padding:clamp(100px,12vh,150px) var(--pane-pad) clamp(72px,10vh,120px);
-    background:linear-gradient(165deg,#3730A3 0%,#312E81 48%,#1E1B4B 100%)}
+    background:linear-gradient(165deg,#362FA2 0%,#312E81 48%,#1E1B4B 100%)}
   [data-theme=dark] .brandpane{background:linear-gradient(165deg,#404040 0%,#333333 45%,#2A2A2A 100%)}
   [data-theme=dark] .bp-sub,[data-theme=dark] .bp-by{color:#D4D4D8}
   [data-theme=dark] .hl li{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
