@@ -149,7 +149,7 @@ export class Scim {
       documentationUri: process.env.KX_SCIM_DOCS_URL ?? `${this.c.issuer}/docs/scim`, // the Passport's own origin unless a docs site is configured
       patch: { supported: true }, bulk: { supported: false, maxOperations: 0, maxPayloadSize: 0 },
       filter: { supported: true, maxResults: 200 }, changePassword: { supported: false }, sort: { supported: false }, etag: { supported: false },
-      authenticationSchemes: [{ type: 'oauthbearertoken', name: 'Organisation SCIM token', description: 'Static bearer token issued per organisation by an owner/admin in Kiorex Passport', primary: true }],
+      authenticationSchemes: [{ type: 'oauthbearertoken', name: 'Organisation SCIM token', description: 'Static bearer token issued per organisation by an owner/admin in Kiorly Passport', primary: true }],
       meta: { resourceType: 'ServiceProviderConfig', location: `${this.c.issuer}/scim/v2/ServiceProviderConfig` },
     };
   }
@@ -163,7 +163,7 @@ export class Scim {
     return [
       { id: SCIM_USER, name: 'User', description: 'Passport person identity as seen by an organisation (identity attributes only)', attributes: ['userName', 'externalId', 'name', 'displayName', 'emails', 'phoneNumbers', 'locale', 'active'].map((name) => ({ name })) },
       { id: SCIM_GROUP, name: 'Group', description: 'Organisation role-hint group (read-mostly; membership = role hint)', attributes: ['displayName', 'members'].map((name) => ({ name })) },
-      { id: SCIM_EXT, name: 'PassportUser', description: 'Kiorex Passport extension', attributes: [{ name: 'roleHint', description: `One of ${this.c.cfg.orgs.roleHints.join(', ')}; default ${DEFAULT_ROLE}` }] },
+      { id: SCIM_EXT, name: 'PassportUser', description: 'Kiorly Passport extension', attributes: [{ name: 'roleHint', description: `One of ${this.c.cfg.orgs.roleHints.join(', ')}; default ${DEFAULT_ROLE}` }] },
     ];
   }
 

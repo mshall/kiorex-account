@@ -1,5 +1,5 @@
 {
-  "$comment": "Kiorex Passport IdP configuration-as-code (KX-04 KA-01..KA-05, KX-22). Single source of truth read by (a) apps/dev-idp (environment 'local') and (b) the Cognito OpenTofu stack (environments 'staging'/'production'). Never put production secrets here: the tofu stack generates client secrets into Secrets Manager. No clinical data in tokens or claims (ADR-013).",
+  "$comment": "Kiorly Passport IdP configuration-as-code (KX-04 KA-01..KA-05, KX-22). Single source of truth read by (a) apps/dev-idp (environment 'local') and (b) the Cognito OpenTofu stack (environments 'staging'/'production'). Never put production secrets here: the tofu stack generates client secrets into Secrets Manager. No clinical data in tokens or claims (ADR-013).",
   "schemaVersion": 1,
   "issuer": {
     "local": "http://localhost:4400",
@@ -7,9 +7,9 @@
     "production": "https://account.kiorex.com"
   },
   "resourceServers": [
-    { "identifier": "kiorex-api", "name": "Kiorex API", "accessTokenFormat": "jwt", "signingAlg": "RS256" },
+    { "identifier": "kiorex-api", "name": "Kiorly API", "accessTokenFormat": "jwt", "signingAlg": "RS256" },
     {
-      "identifier": "kiorly-radiology", "indicator": "urn:kiorly:radiology", "name": "Kiorly Radiology API (G-XP-01: Kiorex calls Radiology)", "accessTokenFormat": "jwt", "signingAlg": "RS256",
+      "identifier": "kiorly-radiology", "indicator": "urn:kiorly:radiology", "name": "Kiorly Radiology API (G-XP-01: Kiorly calls Radiology)", "accessTokenFormat": "jwt", "signingAlg": "RS256",
       "scopes": ["radiology.partner.read", "radiology.partner.book", "radiology.partner.inbox", "radiology.partner.reports"],
       "clients": ["kiorex-platform-service"],
       "$comment": "Service-to-service only: these scopes are granted to the listed client-credentials clients and never appear in a person's token."
@@ -20,7 +20,7 @@
     { "name": "openid", "claims": ["sub", "sid", "auth_time", "acr", "amr"] },
     { "name": "profile", "claims": ["name", "locale"] },
     { "name": "phone", "claims": ["phone_number", "phone_number_verified"] },
-    { "name": "email", "description": "The person's own e-mail, only after they verified it with a code (email_verified is an explicit true only then). Optional; Kiorex uses it for corporate-benefit domain eligibility.", "claims": ["email", "email_verified"] },
+    { "name": "email", "description": "The person's own e-mail, only after they verified it with a code (email_verified is an explicit true only then). Optional; Kiorly uses it for corporate-benefit domain eligibility.", "claims": ["email", "email_verified"] },
     { "name": "kx", "description": "Role hints only. Never grants clinical access (ADR-013/BR40).", "claims": ["kx_roles"] },
     { "name": "kx_org", "description": "Organisation membership hints (org_id + role hint). Never grants clinical access (ADR-013/BR40).", "claims": ["kx_orgs"] },
     { "name": "offline_access", "claims": [] }
@@ -33,14 +33,14 @@
     "phone_number_verified": { "source": "contact.phoneVerified", "cognito": "phone_number_verified" },
     "name": { "source": "subject.displayName", "cognito": "name" },
     "locale": { "source": "subject.locale", "cognito": "locale", "allowed": ["ar", "en"] },
-    "kx_roles": { "source": "membership.roleHints", "cognito": "custom:kx_roles", "type": "string[]", "allowed": ["patient", "ops_admin", "super_admin", "finance", "growth_admin", "support", "marketing", "sales", "legal", "hr", "kiorly_ops", "kiorly_admin", "kiorly_marketing", "kiorly_sales", "kiorly_finance", "kiorly_legal", "kiorly_hr", "kiorly_support", "identity_provider_steward", "identity_org_steward", "identity_workforce_steward"], "note": "28 Nov 2026 (ADR-062): kiorly_ops and kiorly_admin are Kiorly-only roles, granted only by a super_admin in the Passport ops console, never together with Kiorex roles (a grant replaces patient). finance and growth_admin were already issued by the seed; they are listed so the schema matches the tokens." },
+    "kx_roles": { "source": "membership.roleHints", "cognito": "custom:kx_roles", "type": "string[]", "allowed": ["patient", "ops_admin", "super_admin", "finance", "growth_admin", "support", "marketing", "sales", "legal", "hr", "kiorly_ops", "kiorly_admin", "kiorly_marketing", "kiorly_sales", "kiorly_finance", "kiorly_legal", "kiorly_hr", "kiorly_support", "identity_provider_steward", "identity_org_steward", "identity_workforce_steward"], "note": "28 Nov 2026 (ADR-062): kiorly_ops and kiorly_admin are Kiorly-only roles, granted only by a super_admin in the Passport ops console, never together with Kiorly roles (a grant replaces patient). finance and growth_admin were already issued by the seed; they are listed so the schema matches the tokens." },
     "kx_orgs": { "source": "membership.activeOrgs", "cognito": "custom:kx_orgs", "type": "{org_id,role_hint}[]", "note": "KA-09. Only when scope kx_org is requested. Hints only; the product decides permissions (KX-04 section 03)." },
     "act": { "source": "guardian.actor", "note": "KA-06. RFC 8693 actor claim on guardian acting-as tokens: sub = dependant, act.sub = guardian." },
     "acr": { "source": "session.assurance", "note": "KA-10. urn:kiorex:acr:basic (phone OTP / federation) or urn:kiorex:acr:mfa (second factor or user-verifying passkey)." },
-    "amr": { "source": "session.methods", "note": "KA-10. RFC 8176 values (otp, swk, hwk, user, mfa) plus Kiorex extensions 'totp' and 'fed'." }
+    "amr": { "source": "session.methods", "note": "KA-10. RFC 8176 values (otp, swk, hwk, user, mfa) plus Kiorly extensions 'totp' and 'fed'." }
   },
   "forbiddenClaims": ["diagnosis", "medications", "allergies", "conditions", "national_id", "patient_id", "chart", "encounter", "prescription", "result", "email_verified_clinical", "address", "addresses", "home_address", "visit_address", "location", "district", "profession", "specialty", "licence", "license", "licence_number", "registration", "scope_of_practice", "edition"],
-  "$forbiddenClaimsNote": "KA-13 / KX-04 Rev 2.3: patient addresses live in the Kiorex patient profile; professions, licences and verification evidence live in Kiorly (ADR-013, ADR-029). None may appear in any token, userinfo, event or org entry. Edition is a display hint held by Passport and shown by the product; the token carries org_id + role_hint only (KA-14).",
+  "$forbiddenClaimsNote": "KA-13 / KX-04 Rev 2.3: patient addresses live in the Kiorly patient profile; professions, licences and verification evidence live in Kiorly (ADR-013, ADR-029). None may appear in any token, userinfo, event or org entry. Edition is a display hint held by Passport and shown by the product; the token carries org_id + role_hint only (KA-14).",
   "tokenLifetimes": {
     "$comment": "KA-04: access <= 15 min; refresh 30 days with rotation + reuse detection; audience-specific tokens.",
     "accessTokenSeconds": 900,
@@ -66,7 +66,7 @@
       "channelFallbackOrder": ["whatsapp", "sms"],
       "devBypass": { "code": "000000", "onlyWhenNodeEnvNot": "production", "onlySeededTestNumbers": true }
     },
-    "passkeys": { "flag": "account.passkeys", "optional": true, "rpName": "Kiorex", "userVerification": "preferred", "residentKey": "preferred" }
+    "passkeys": { "flag": "account.passkeys", "optional": true, "rpName": "Kiorly", "userVerification": "preferred", "residentKey": "preferred" }
   },
   "mfaPolicy": {
     "$comment": "KA-03/KA-10: TOTP for privileged/ops/provider roles. The dev IdP enforces TOTP locally (otplib) at login for accounts holding any requiredForRoles role (a user-verifying passkey also satisfies it). Production: Cognito MFA = ON with software token for these groups via pre-auth/step-up.",
@@ -82,7 +82,7 @@
     "acr": { "basic": "urn:kiorex:acr:basic", "mfa": "urn:kiorex:acr:mfa" },
     "freshnessSeconds": 300,
     "sensitiveActions": ["money", "clinical", "ops", "account_merge", "guardian_override"],
-    "totp": { "issuer": "Kiorex Passport", "periodSeconds": 30, "digits": 6, "epochToleranceSeconds": 30, "maxAttemptsPerWindow": 5, "lockoutMinutes": 5 }
+    "totp": { "issuer": "Kiorly Passport", "periodSeconds": 30, "digits": 6, "epochToleranceSeconds": 30, "maxAttemptsPerWindow": 5, "lockoutMinutes": 5 }
   },
   "guardianship": {
     "$comment": "KA-06 (KX-04 sections 03/05). Guardian links expire automatically at the age of majority. TODO_NEEDS_HUMAN: legal confirmation of the age per market and of the accepted evidence types (Docs/NEEDS_HUMAN.md).",
@@ -133,7 +133,7 @@
   "clients": [
     {
       "clientId": "kiorex-web",
-      "name": "Kiorex patient web",
+      "name": "Kiorly patient web",
       "type": "public",
       "grantTypes": ["authorization_code", "refresh_token"],
       "scopes": ["openid", "profile", "phone", "email", "kx", "kx_org", "offline_access"],
@@ -145,13 +145,13 @@
           "backchannelLogoutUri": "http://localhost:4000/api/v1/auth/backchannel-logout"
         },
         "staging": { "redirectUris": ["TODO_NEEDS_HUMAN"], "postLogoutRedirectUris": [], "backchannelLogoutUri": "TODO_NEEDS_HUMAN" },
-        "production": { "redirectUris": ["https://kiorex.com/auth/callback"], "postLogoutRedirectUris": ["https://kiorex.com/"], "backchannelLogoutUri": "TODO_NEEDS_HUMAN: Kiorex API URL (api.kiorex.com?) per KX-19" }
+        "production": { "redirectUris": ["https://kiorex.com/auth/callback"], "postLogoutRedirectUris": ["https://kiorex.com/"], "backchannelLogoutUri": "TODO_NEEDS_HUMAN: Kiorly API URL (api.kiorex.com?) per KX-19" }
       }
     },
     {
       "clientId": "kiorex-widget",
-      "name": "Kiorex booking widget (embedded; Passport opens in a popup from the widget host)",
-      "$comment": "GRW-P1-G: public PKCE client of the embeddable booking widget. The widget app runs on the widget host (domains.json `widget`: book.kiorex.com; local = the Kiorex API port) inside the provider's iframe and opens Passport in a POPUP; the popup returns to /v1/embed/auth/callback on that host, which hands the one-time code to the iframe. No refresh token (the access token lives in widget memory only), no back-channel URI (the widget holds no server session).",
+      "name": "Kiorly booking widget (embedded; Passport opens in a popup from the widget host)",
+      "$comment": "GRW-P1-G: public PKCE client of the embeddable booking widget. The widget app runs on the widget host (domains.json `widget`: book.kiorex.com; local = the Kiorly API port) inside the provider's iframe and opens Passport in a POPUP; the popup returns to /v1/embed/auth/callback on that host, which hands the one-time code to the iframe. No refresh token (the access token lives in widget memory only), no back-channel URI (the widget holds no server session).",
       "type": "public",
       "grantTypes": ["authorization_code"],
       "scopes": ["openid", "profile", "phone"],
@@ -167,7 +167,7 @@
     },
     {
       "clientId": "kiorex-ops",
-      "name": "Kiorex ops console / super admin",
+      "name": "Kiorly ops console / super admin",
       "type": "public",
       "grantTypes": ["authorization_code", "refresh_token"],
       "scopes": ["openid", "profile", "phone", "kx", "kx_org", "offline_access"],
@@ -185,7 +185,7 @@
     },
     {
       "clientId": "kiorex-mobile",
-      "name": "Kiorex mobile (Expo)",
+      "name": "Kiorly mobile (Expo)",
       "type": "public",
       "grantTypes": ["authorization_code", "refresh_token"],
       "scopes": ["openid", "profile", "phone", "email", "kx", "kx_org", "offline_access"],
@@ -239,7 +239,7 @@
     },
     {
       "clientId": "kiorex-passport-web",
-      "name": "Kiorex Passport (self-service web)",
+      "name": "Kiorly Passport (self-service web)",
       "type": "public",
       "grantTypes": ["authorization_code", "refresh_token"],
       "scopes": ["openid", "profile", "phone", "kx", "kx_org", "offline_access"],
@@ -358,7 +358,7 @@
     },
     {
       "clientId": "kiorex-platform-service",
-      "name": "Kiorex platform service identity (G-XP-01 2b-A: Kiorex -> Kiorly Radiology)",
+      "name": "Kiorly platform service identity (G-XP-01 2b-A: Kiorly -> Kiorly Radiology)",
       "$comment": "Client credentials only (no person, no redirect). The secret is a REFERENCE per environment; the dev IdP registers the client only when the referenced secret resolves, so nothing works with a committed value.",
       "type": "confidential",
       "grantTypes": ["client_credentials"],

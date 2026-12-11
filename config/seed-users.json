@@ -388,7 +388,7 @@
     {
       "sub": "01HZKXD0000000000000009010",
       "phone": "+201000009010",
-      "name": "Demo Marketing (Kiorex)",
+      "name": "Demo Marketing (Kiorly)",
       "locale": "en",
       "roles": [
         "marketing"
@@ -398,7 +398,7 @@
     {
       "sub": "01HZKXD0000000000000009011",
       "phone": "+201000009011",
-      "name": "Demo Sales (Kiorex)",
+      "name": "Demo Sales (Kiorly)",
       "locale": "en",
       "roles": [
         "sales"
@@ -408,7 +408,7 @@
     {
       "sub": "01HZKXD0000000000000009012",
       "phone": "+201000009012",
-      "name": "Demo Legal (Kiorex)",
+      "name": "Demo Legal (Kiorly)",
       "locale": "en",
       "roles": [
         "legal"
@@ -418,7 +418,7 @@
     {
       "sub": "01HZKXD0000000000000009013",
       "phone": "+201000009013",
-      "name": "Demo HR (Kiorex)",
+      "name": "Demo HR (Kiorly)",
       "locale": "en",
       "roles": [
         "hr"
@@ -428,7 +428,7 @@
     {
       "sub": "01HZKXD0000000000000009014",
       "phone": "+201000009014",
-      "name": "Demo Finance (Kiorex)",
+      "name": "Demo Finance (Kiorly)",
       "locale": "en",
       "roles": [
         "finance"
@@ -438,7 +438,7 @@
     {
       "sub": "01HZKXD0000000000000009015",
       "phone": "+201000009015",
-      "name": "Demo Support (Kiorex)",
+      "name": "Demo Support (Kiorly)",
       "locale": "en",
       "roles": [
         "support"

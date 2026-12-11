@@ -112,7 +112,7 @@ describe.skipIf(!hasRegistry)('against the real registry (workspace checkout)', 
     expect(out['kiorly-home'].redirectUris.every((u: string) => /^https:\/\/app\.test\./.test(u))).toBe(true);
     expect(out.kiorly.redirectUris).toContain('kiorly-test://auth/callback');
   });
-  it('the Kiorly admin host registers on the SAME kiorex-ops client as the Kiorex admin host (one Ops console, two host families)', async () => {
+  it('the Kiorly admin host registers on the SAME kiorex-ops client as the Kiorly admin host (one Ops console, two host families)', async () => {
     const { m, reg } = await load();
     const out = JSON.parse(run(['--env', 'test']).stdout);
     const kiorex = m.hostOf(reg, 'kiorex.admin', 'test'); const kiorly = m.hostOf(reg, 'kiorly.admin', 'test');

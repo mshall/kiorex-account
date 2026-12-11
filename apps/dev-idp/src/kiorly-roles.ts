@@ -76,7 +76,7 @@ export class KiorlyRoles {
     const target = await this.find(input);
     if (target.sub === actor.sub) throw new HttpError(409, 'cannot_grant_self');
     const plan = planGrant(target.roles, input.role);
-    if ('conflicting' in plan) throw new HttpError(409, 'mixed_roles', { detail: 'a Kiorly role needs a separate account: this one holds Kiorex roles', conflicting: plan.conflicting });
+    if ('conflicting' in plan) throw new HttpError(409, 'mixed_roles', { detail: 'a Kiorly role needs a separate account: this one holds Kiorly roles', conflicting: plan.conflicting });
     await this.c.pool.query(`UPDATE accounts SET roles = $2::jsonb WHERE sub = $1`, [target.sub, JSON.stringify(plan.roles)]);
     await this.c.audit.record('kiorly.role.granted', actor.sub, { target: target.sub, role: input.role, previous: target.roles, note });
     await this.c.hooks.revokeSessions(target.sub);

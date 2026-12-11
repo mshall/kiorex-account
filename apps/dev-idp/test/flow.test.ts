@@ -96,7 +96,7 @@ describe('phone OTP login: every registered client', () => {
     expect(v.status).toBe(400);
   });
 
-  it('serves AR (RTL) and EN pages with Kiorex branding', async () => {
+  it('serves AR (RTL) and EN pages with Kiorly branding', async () => {
     const a = await startAuth(h, { phone: randomPhone(), lang: 'ar' });
     const uid = new URL(a.url).pathname.split('/')[2];
     const html = await (await a.b.req(`${h.issuer}/interaction/${uid}`)).text();
@@ -104,11 +104,11 @@ describe('phone OTP login: every registered client', () => {
     expect(html).toContain('lang="ar"');
     expect(html).toContain('#3730A3');
     expect(html).toContain('#E8735E');
-    expect(html).toContain('class="mk-pulse"'); // the inline Kiorex mark (geometry from the logo spec), drawn on load
+    expect(html).toContain('class="mk-pulse"'); // the inline Kiorly mark (geometry from the logo spec), drawn on load
     expect(html).toContain('KIORE<b>X</b>');
     const en = await (await a.b.req(`${h.issuer}/interaction/${uid}?lang=en`)).text();
     expect(en).toContain('dir="ltr"');
-    expect(en).toContain('Sign in with Kiorex Passport');
+    expect(en).toContain('Sign in with Kiorly Passport');
     const svg = await fetch(`${h.issuer}/static/brand/kiorex-mark.svg`);
     expect(svg.headers.get('content-type')).toContain('image/svg+xml');
   });
@@ -262,7 +262,7 @@ describe('RP-initiated logout and passkey flag', () => {
     expect(v.status).toBe(200);
     expect(await v.text()).toContain('pk-add');
     const o = await (await a.b.req(`${h.issuer}/interaction/${uid}/passkey/options`, { method: 'POST' })).json();
-    expect(o.rp).toMatchObject({ id: 'localhost', name: 'Kiorex' });
+    expect(o.rp).toMatchObject({ id: 'localhost', name: 'Kiorly' });
     expect(o.challenge).toBeTruthy();
     const bad = await a.b.req(`${h.issuer}/interaction/${uid}/passkey/verify`, { method: 'POST', json: { id: 'x', rawId: 'x', type: 'public-key', response: {}, clientExtensionResults: {} } });
     expect(bad.status).toBe(400);

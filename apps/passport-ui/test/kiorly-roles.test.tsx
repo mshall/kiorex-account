@@ -41,7 +41,7 @@ describe('Ops Kiorly roles page (ADR-062)', () => {
     expect(await screen.findByText('Role granted.')).toBeInTheDocument();
   });
 
-  it('shows the server refusal for an account that holds Kiorex roles in plain words', async () => {
+  it('shows the server refusal for an account that holds Kiorly roles in plain words', async () => {
     const a = fakeApi({ account: async () => sup, opsKiorlyRoles: async () => state(), opsKiorlyRoleGrant: async () => { throw new ApiError(409, 'mixed_roles'); } });
     renderApp(<OpsKiorlyRolesPage />, { api: a });
     await screen.findByText('Nobody holds a Kiorly role yet.');
@@ -49,7 +49,7 @@ describe('Ops Kiorly roles page (ADR-062)', () => {
     await userEvent.type(screen.getByLabelText('Reason (required, 3 to 300 characters)'), 'must fail');
     await userEvent.click(screen.getByRole('button', { name: 'Grant role' }));
     await userEvent.click(screen.getAllByRole('button', { name: 'Grant role' }).at(-1)!);
-    expect((await screen.findAllByText('That account holds Kiorex roles. A Kiorly role needs a separate account.')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('That account holds Kiorly roles. A Kiorly role needs a separate account.')).length).toBeGreaterThan(0);
   });
 
   it('is accessible and has an Arabic version', async () => {

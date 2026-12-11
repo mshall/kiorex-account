@@ -38,7 +38,7 @@ export class EmailVerification {
        ON CONFLICT (sub) DO UPDATE SET email=$2, code_hash=$3, attempts=0, expires_at=to_timestamp($4), created_at=to_timestamp($5)`,
       [sub, email, hash(sub, email, code), this.now() + CODE_TTL_SECONDS, this.now()]);
     // mock e-mail channel: the dev inbox (real e-mail is wired in the provider go-live pass)
-    await this.inbox.record({ channel: 'email', to: email, template: 'kx_email_verify', locale, body: `[Kiorex Passport] Your e-mail verification code is ${code}. It expires in 10 minutes.`, data: { code, purpose: 'email_verify' } });
+    await this.inbox.record({ channel: 'email', to: email, template: 'kx_email_verify', locale, body: `[Kiorly Passport] Your e-mail verification code is ${code}. It expires in 10 minutes.`, data: { code, purpose: 'email_verify' } });
     await this.audit.record('email.verification.sent', sub, { domain: email.split('@')[1] });
     return { status: 'code_sent', expires_in: CODE_TTL_SECONDS };
   }

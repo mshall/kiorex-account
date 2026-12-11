@@ -33,9 +33,9 @@ describe('Security page', () => {
     expect(within(ses).getByText('This session')).toBeInTheDocument();
     expect(within(ses).getByText('Chrome - macOS')).toBeInTheDocument();
     expect(within(ses).getByText('Unknown device')).toBeInTheDocument();
-    expect(within(ses).getByText(/Kiorex patient web, Kiorex mobile app/)).toBeInTheDocument();
+    expect(within(ses).getByText(/Kiorly patient web, Kiorly mobile app/)).toBeInTheDocument();
     const ev = await screen.findByRole('list', { name: 'Recent sign-in activity' });
-    expect(within(ev).getByText('Signed in (via Kiorex patient web)')).toBeInTheDocument();
+    expect(within(ev).getByText('Signed in (via Kiorly patient web)')).toBeInTheDocument();
     expect(within(ev).getByText('Passkey added')).toBeInTheDocument();
   });
 
@@ -140,7 +140,7 @@ describe('Family page', () => {
     await userEvent.click(within(dlg).getByRole('button', { name: 'Continue as guardian' }));
     await waitFor(() => expect(a.actAs).toHaveBeenCalledWith('D1', ['dependant:profile', 'dependant:booking']));
     expect(await within(dlg).findByTestId('act-as-ready')).toHaveTextContent('You can act for Yara for 10 minute(s).');
-    expect(within(dlg).getByRole('link', { name: 'Open Kiorex as Yara' })).toHaveAttribute('href', 'http://localhost:5180');
+    expect(within(dlg).getByRole('link', { name: 'Open Kiorly as Yara' })).toHaveAttribute('href', 'http://localhost:5180');
   });
 
   it('has no axe violations (Arabic, RTL) with content', async () => {
@@ -288,10 +288,10 @@ describe('Ops link review page', () => {
 describe('Apps and step-up pages', () => {
   it('lists connected apps with plain-language scopes; the current app cannot be removed', async () => {
     const a = fakeApi({ connectedApps: async () => [
-      { client_id: 'kiorex-passport-web', name: 'Kiorex Passport (self-service web)', scopes: ['openid', 'phone'], first_granted_at: iso(-1), last_granted_at: iso(-1) },
-      { client_id: 'kiorex-web', name: 'Kiorex patient web', scopes: ['openid', 'profile', 'kx_org'], first_granted_at: iso(-5), last_granted_at: iso(-2) }], revokeApp: async () => undefined });
+      { client_id: 'kiorex-passport-web', name: 'Kiorly Passport (self-service web)', scopes: ['openid', 'phone'], first_granted_at: iso(-1), last_granted_at: iso(-1) },
+      { client_id: 'kiorex-web', name: 'Kiorly patient web', scopes: ['openid', 'profile', 'kx_org'], first_granted_at: iso(-5), last_granted_at: iso(-2) }], revokeApp: async () => undefined });
     renderApp(<AppsPage />, { api: a });
-    const web = await screen.findByRole('listitem', { name: 'Kiorex patient web' });
+    const web = await screen.findByRole('listitem', { name: 'Kiorly patient web' });
     expect(within(web).getByText('Your organisation memberships')).toBeInTheDocument();
     expect(within(screen.getByRole('listitem', { name: /Passport/ })).queryByRole('button')).toBeNull();
     await userEvent.click(within(web).getByRole('button', { name: /Remove access/ }));

@@ -52,11 +52,11 @@ export function shellHtml(issuer: string): string {
   const cfg = JSON.stringify({ issuer, clientId: PASSPORT_CLIENT_ID, kiorexWebUrl: 'http://localhost:5180' }).replace(/</g, '\\u003c');
   // Language/theme are applied before first paint so there is no LTR/light flash (AR default, RTL).
   return `<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kiorex Passport</title><meta name="color-scheme" content="light dark"><link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<title>Kiorly Passport</title><meta name="color-scheme" content="light dark"><link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/brand/tokens.css"><link rel="stylesheet" href="/static/brand/fonts.css"><link rel="stylesheet" href="/account/assets/app.css">
 <script>${BOOT}</script></head><body>
 <div id="root"></div>
-<noscript><p style="padding:24px;font-family:sans-serif">${esc('Kiorex Passport needs JavaScript. / يحتاج كيوريكس باسبورت إلى جافاسكربت.')}</p></noscript>
+<noscript><p style="padding:24px;font-family:sans-serif">${esc('Kiorly Passport needs JavaScript. / يحتاج كيورلي باسبورت إلى جافاسكربت.')}</p></noscript>
 <script id="kx-config" type="application/json">${cfg}</script>
 <script src="/account/assets/app.js" defer></script></body></html>`;
 }

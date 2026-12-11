@@ -142,7 +142,7 @@ describe('Passport self-service API gaps (profile, policy, events, apps, invitat
     expect(apps.status).toBe(200);
     const ids = apps.json.apps.map((a: { client_id: string }) => a.client_id).sort();
     expect(ids).toEqual(['kiorex-passport-web', 'kiorex-web']);
-    expect(apps.json.apps.find((a: { client_id: string }) => a.client_id === 'kiorex-web')).toMatchObject({ name: 'Kiorex patient web' });
+    expect(apps.json.apps.find((a: { client_id: string }) => a.client_id === 'kiorex-web')).toMatchObject({ name: 'Kiorly patient web' });
     expect((await call(h, t, 'DELETE', '/api/connected-apps/kiorex-passport-web')).json.error).toBe('cannot_revoke_current_app');
     expect((await call(h, t, 'DELETE', '/api/connected-apps/kiorex-ops')).status).toBe(404);
     const rv = await call(h, t, 'DELETE', '/api/connected-apps/kiorex-web');

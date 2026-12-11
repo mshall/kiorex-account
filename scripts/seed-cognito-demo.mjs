@@ -96,7 +96,7 @@ async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const { createCognitoAdapter } = await import("./adapters/cognito-adapter.mjs");
   const adapter = await createCognitoAdapter({ region: arg("region", process.env.AWS_REGION ?? "eu-central-1"), profile: arg("profile", process.env.AWS_PROFILE) });
-  console.log(`DEMO SEED (synthetic, NON-PRODUCTION ONLY): Kiorex Passport / Cognito pool ${userPoolId}${dryRun ? " [dry-run]" : ""}`);
+  console.log(`DEMO SEED (synthetic, NON-PRODUCTION ONLY): Kiorly Passport / Cognito pool ${userPoolId}${dryRun ? " [dry-run]" : ""}`);
   const r = await seedCognito({ adapter, userPoolId, users: loadDemoUsers(), dryRun, reset: process.argv.includes("--reset") });
   const out = arg("out");
   if (out && !dryRun) { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, JSON.stringify(r.subMap, null, 2)); }

@@ -84,11 +84,11 @@ export type NotifyTemplate = 'guardian_link_created' | 'guardian_link_ended' | '
 
 const BODIES: Record<NotifyTemplate, Record<'ar' | 'en', (d: Record<string, string>) => string>> = {
   // TODO_NEEDS_HUMAN: legal/brand wording and Meta-approved utility templates. Functional placeholders only; no clinical content.
-  guardian_link_created: { en: (d) => `Kiorex Passport: ${d.guardian} was added as guardian of ${d.dependant}.`, ar: (d) => `كيوريكس باسبورت: تمت إضافة ${d.guardian} كولي أمر لـ ${d.dependant}.` },
-  guardian_link_ended: { en: (d) => `Kiorex Passport: guardian access for ${d.dependant} ended (${d.reason}).`, ar: (d) => `كيوريكس باسبورت: انتهى وصول ولي الأمر لـ ${d.dependant} (${d.reason}).` },
-  org_invitation: { en: (d) => `Kiorex Passport: you were invited to join ${d.org} as ${d.role}. Accept with token ${d.token} (valid ${d.days} days).`, ar: (d) => `كيوريكس باسبورت: تمت دعوتك للانضمام إلى ${d.org} بصفة ${d.role}. استخدم الرمز ${d.token} (صالح ${d.days} أيام).` },
-  account_link_verification: { en: (d) => `Kiorex Passport: code ${d.code} confirms you own this number for an account link request.`, ar: (d) => `كيوريكس باسبورت: الرمز ${d.code} يؤكد ملكيتك لهذا الرقم لطلب ربط الحسابات.` },
-  account_merge_completed: { en: () => 'Kiorex Passport: your accounts were merged after review.', ar: () => 'كيوريكس باسبورت: تم دمج حساباتك بعد المراجعة.' },
+  guardian_link_created: { en: (d) => `Kiorly Passport: ${d.guardian} was added as guardian of ${d.dependant}.`, ar: (d) => `كيورلي باسبورت: تمت إضافة ${d.guardian} كولي أمر لـ ${d.dependant}.` },
+  guardian_link_ended: { en: (d) => `Kiorly Passport: guardian access for ${d.dependant} ended (${d.reason}).`, ar: (d) => `كيورلي باسبورت: انتهى وصول ولي الأمر لـ ${d.dependant} (${d.reason}).` },
+  org_invitation: { en: (d) => `Kiorly Passport: you were invited to join ${d.org} as ${d.role}. Accept with token ${d.token} (valid ${d.days} days).`, ar: (d) => `كيورلي باسبورت: تمت دعوتك للانضمام إلى ${d.org} بصفة ${d.role}. استخدم الرمز ${d.token} (صالح ${d.days} أيام).` },
+  account_link_verification: { en: (d) => `Kiorly Passport: code ${d.code} confirms you own this number for an account link request.`, ar: (d) => `كيورلي باسبورت: الرمز ${d.code} يؤكد ملكيتك لهذا الرقم لطلب ربط الحسابات.` },
+  account_merge_completed: { en: () => 'Kiorly Passport: your accounts were merged after review.', ar: () => 'كيورلي باسبورت: تم دمج حساباتك بعد المراجعة.' },
 };
 
 export interface RealNotifier { transport: HttpMessagingTransport; onSent?: (s: { channel: string; providerRef: string; phone: string }) => Promise<void> }

@@ -22,7 +22,7 @@ test.describe('data and privacy', () => {
     const phone = randomPhone();
     await signIn(page, phone, { name: 'Hana' });
     await nav(page, 'Data & privacy').click();
-    await expect(page.getByRole('list').filter({ hasText: 'You are signed out everywhere, immediately.' })).toContainText('Every Kiorex and Kiorly product is told');
+    await expect(page.getByRole('list').filter({ hasText: 'You are signed out everywhere, immediately.' })).toContainText('Every Kiorly product is told');
     await expect(page.locator('[data-needs-human="deletion"]')).toBeVisible();
     const del = page.getByRole('button', { name: 'Delete my account permanently' });
     await expect(del).toBeDisabled();
@@ -44,7 +44,7 @@ test.describe('data and privacy', () => {
     await useEnglish(page);
     await signIn(page, randomPhone(), { name: 'Kareem' });
     await nav(page, 'Connected apps').click();
-    const me = page.getByRole('listitem', { name: 'Kiorex Passport' });
+    const me = page.getByRole('listitem', { name: 'Kiorly Passport' });
     await expect(me).toContainText('This app (Passport)');
     await expect(me).toContainText('Your mobile number');
     await expect(page.locator('[data-needs-human="consent"]')).toBeVisible();

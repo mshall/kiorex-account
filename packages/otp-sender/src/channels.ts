@@ -77,8 +77,8 @@ export interface SmsConfig {
 
 export const DEFAULT_BODIES: Record<OtpLocale, (c: string, t: number) => string> = {
   // TODO_NEEDS_HUMAN: legal/brand wording for SMS body must be approved; this text is a functional placeholder.
-  en: (c, t) => `Kiorex code: ${c}. Valid ${t} min. Do not share it.`,
-  ar: (c, t) => `رمز كيوريكس: ${c}. صالح لمدة ${t} دقائق. لا تشاركه مع أحد.`,
+  en: (c, t) => `Kiorly code: ${c}. Valid ${t} min. Do not share it.`,
+  ar: (c, t) => `رمز كيورلي: ${c}. صالح لمدة ${t} دقائق. لا تشاركه مع أحد.`,
 };
 
 export class SmsChannel implements OtpChannel {
