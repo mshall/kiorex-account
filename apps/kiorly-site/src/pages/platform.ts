@@ -37,11 +37,21 @@ export const PLATFORM_PAGES: SolutionPage[] = [
     ], [['Does it see bookings elsewhere?', 'That is not guaranteed.']]]),
   make('ai', 'growth', true, 'OTHER',
     ['مساعد كيورلي', 'مستشار لعملك، والقرار لك', 'يجيب عن أسئلة التشغيل من بياناتك المصرح بها، ويعرض دليله، ولا يتخذ قرارا طبيا أو ماليا.', [
-      chips('questions', 'أسئلة يصمم للإجابة عنها', ['لماذا قل دخلي؟', 'ما الذي يقترب من انتهاء صلاحيته؟', 'أي تحاليل تأخرت؟', 'أي فرع أقل أداء؟', 'ما أولوياتي اليوم؟']),
+      { kind: 'advisor', id: 'questions', title: 'جرّب سؤالا', label: 'مساعد كيورلي، عرض توضيحي', note: 'إجابات مكتوبة مسبقا على بيانات تجريبية. لا يقرأ بياناتك.', prompts: [
+        { label: 'لماذا قل دخلي؟', reply: 'مثال: انخفضت زيارات المتابعة في الفرع الثاني. الدليل: المواعيد غير المحجوزة. المقترح: مراجعة قائمة المتابعة.' },
+        { label: 'ما الذي يقترب من انتهاء صلاحيته؟', reply: 'مثال: ثلاثة أصناف تنتهي خلال ٦٠ يوما. المقترح: التحويل بين الفروع قبل الشراء من جديد.' },
+        { label: 'أي تحاليل تأخرت؟', reply: 'مثال: نوعان تجاوزا زمن التسليم المعتاد. المقترح: مراجعة خطوة الاستلام.' },
+        { label: 'أي فرع أقل أداء؟', reply: 'مثال: الفرع الثالث أقل إشغالا في المساء. المقترح: إعادة توزيع الجدول.' },
+        { label: 'ما أولوياتي اليوم؟', reply: 'مثال: موافقة واحدة معلقة، ونتيجة حرجة تنتظر الإقرار. القرار لك.' }] },
       flow('evidence', 'كيف يعرض الإجابة', ['البيانات', 'التحليل', 'الدليل', 'التوصية', 'موافقتك', 'الأثر المتوقع', 'النتيجة المتحققة إن توفرت']),
     ], [['هل هو متاح الآن؟', 'ليس للعموم بعد.'], ['هل يقرر وحده؟', 'لا.']]],
     ['Kiorly assistant', 'An adviser for your business; you decide', 'Answers operating questions from data you are allowed to see, shows its evidence, and makes no clinical or financial decision.', [
-      chips('questions', 'Questions it is designed to answer', ['Why did revenue fall?', 'What is close to expiry?', 'Which tests are delayed?', 'Which branch is behind?', 'What should I do first today?']),
+      { kind: 'advisor', id: 'questions', title: 'Try a question', label: 'Kiorly assistant, demonstration', note: 'Prepared answers over demo data. It does not read your data.', prompts: [
+        { label: 'Why did revenue fall?', reply: 'Example: follow-up visits dropped at branch two. Evidence: follow-ups not booked. Suggestion: work through the follow-up list.' },
+        { label: 'What is close to expiry?', reply: 'Example: three items expire within 60 days. Suggestion: move stock between branches before reordering.' },
+        { label: 'Which tests are delayed?', reply: 'Example: two tests passed their usual turnaround. Suggestion: look at the receiving step.' },
+        { label: 'Which branch is behind?', reply: 'Example: branch three is less busy in the evening. Suggestion: adjust the rota.' },
+        { label: 'What should I do first today?', reply: 'Example: one approval waiting and one critical result to acknowledge. You decide.' }] },
       flow('evidence', 'How an answer is laid out', ['Data', 'Analysis', 'Evidence', 'Recommendation', 'Your approval', 'Expected effect', 'Verified outcome, when there is one']),
     ], [['Is it available now?', 'Not generally yet.'], ['Does it act on its own?', 'No.']]]),
   make('financial-intelligence', 'recon', true, 'OTHER',
@@ -70,10 +80,10 @@ export const PLATFORM_PAGES: SolutionPage[] = [
     ], [['Does a status change mean a saving?', 'No. A saving is shown by measurement.']]]),
   make('digital-twin', 'growth', true, 'OTHER',
     ['التوأم الرقمي للأعمال', 'جرّب القرار قبل اتخاذه', 'حاسبة توضيحية: غيّر السعر والحجم والتكلفة وشاهد أثرها. النتائج ليست ضمانا.', [
-      { kind: 'calculator', id: 'calculator', title: 'حاسبة توضيحية', price: 'متوسط سعر الخدمة', volume: 'عدد الخدمات شهريا', cost: 'تكلفة الخدمة المباشرة', fixed: 'مصروفات ثابتة شهرية', revenue: 'الإيراد المتوقع', margin: 'هامش المساهمة', result: 'بعد المصروفات الثابتة', note: 'افتراضاتك أنت، وحساب بسيط. ليست توقعا ولا نصيحة مالية.' },
+      { kind: 'calculator', id: 'calculator', title: 'حاسبة توضيحية', price: 'متوسط سعر الخدمة', volume: 'عدد الخدمات المطلوبة شهريا', cost: 'تكلفة الخدمة المباشرة', fixed: 'مصروفات ثابتة شهرية', capacity: 'الطاقة القصوى شهريا', revenue: 'الإيراد المتوقع', margin: 'هامش المساهمة', result: 'بعد المصروفات الثابتة', baseline: 'نقطة البداية', change: 'الفرق عن البداية', less: 'لو قل الطلب ١٠٪', more: 'لو زاد الطلب ١٠٪', capped: 'الطلب أعلى من طاقتك: الحساب على الطاقة القصوى.', note: 'افتراضاتك أنت، وحساب بسيط لا يشمل الموسمية أو تأخر التحصيل. ليست توقعا ولا نصيحة مالية.' },
     ], [['هل يقرأ بياناتي؟', 'لا. هذه الصفحة تحسب ما تكتبه فقط ولا ترسله.']]],
     ['Business Digital Twin', 'Try a decision before you take it', 'An illustrative calculator: change price, volume and cost and see the effect. Results are not a guarantee.', [
-      { kind: 'calculator', id: 'calculator', title: 'Illustrative calculator', price: 'Average price per service', volume: 'Services per month', cost: 'Direct cost per service', fixed: 'Monthly fixed costs', revenue: 'Projected revenue', margin: 'Contribution margin', result: 'After fixed costs', note: 'Your assumptions and simple arithmetic. Not a forecast or financial advice.' },
+      { kind: 'calculator', id: 'calculator', title: 'Illustrative calculator', price: 'Average price per service', volume: 'Services demanded per month', cost: 'Direct cost per service', fixed: 'Monthly fixed costs', capacity: 'Capacity per month', revenue: 'Projected revenue', margin: 'Contribution margin', result: 'After fixed costs', baseline: 'Starting point', change: 'Change from the start', less: 'If demand is 10% lower', more: 'If demand is 10% higher', capped: 'Demand is above capacity: the figures use capacity.', note: 'Your assumptions and simple arithmetic, without seasonality or collection delays. Not a forecast or financial advice.' },
     ], [['Does it read my data?', 'No. This page only calculates what you type and sends nothing.']]]),
   make('revenue-assurance', 'recon', true, 'OTHER',
     ['حماية الإيراد', 'ما اتفق عليه يصل لصاحبه', 'طبقات حماية للمعاملات بين مقدمي الرعاية والشركاء، دون مراقبة غير محدودة للمريض.', [
@@ -134,12 +144,41 @@ export const PLATFORM_PAGES: SolutionPage[] = [
   make('marketplace', 'discover', false, 'OTHER',
     ['الربط بسوق المرضى', 'اختياري، وبعد التحقق', 'تنشر خدماتك المؤهلة وتستقبل الحجوزات، أو تعمل بمفردك.', [
       cards('modes', 'نموذجان', [['بمفردك', 'عملاؤك وسجلاتك وسير عملك لك.'], ['متصلا بالسوق', 'نشر الخدمات واستقبال الحجوزات وتنسيق الرعاية بموافقة المريض.']]),
+      { kind: 'week', id: 'compare', title: 'مقارنة', days: ['بمفردك', 'متصلا بالسوق'], rows: [['سجلاتك وعملاؤك', ['لك', 'لك']], ['الفريق والصلاحيات', ['نعم', 'نعم']], ['نشر الخدمات واستقبال الحجوزات', ['لا', 'بعد التحقق']], ['مشاركة المعلومات', ['داخل جهتك', 'بموافقة المريض']], ['الرسوم', ['حسب الباقة', 'حسب الباقة والاتفاق']], ['الهوية', ['كيورلي باسبورت', 'كيورلي باسبورت']]], note: 'تختلف المزايا حسب المنتج.' },
       flow('join', 'خطوات الربط', ['التحقق من البيانات', 'اتفاق خاص', 'نشر الخدمات', 'استقبال الحجوزات']),
     ], [['هل الربط إلزامي؟', 'لا، ويمكن إيقافه.'], ['ما الرسوم؟', 'تشرح في الاتفاق ولا نثبتها في الإعلان.']]],
     ['Marketplace connection', 'Optional, after verification', 'Publish eligible services and receive bookings, or work on your own.', [
       cards('modes', 'Two ways to work', [['On your own', 'Your customers, records and workflow stay yours.'], ['Connected', 'Publish services, receive bookings and coordinate care with the patient’s consent.']]),
+      { kind: 'week', id: 'compare', title: 'Side by side', days: ['On your own', 'Connected'], rows: [['Your records and customers', ['Yours', 'Yours']], ['Staff and access', ['Yes', 'Yes']], ['Publish services, receive bookings', ['No', 'After verification']], ['Information sharing', ['Inside your organisation', 'With the patient’s consent']], ['Fees', ['By plan', 'By plan and agreement']], ['Identity', ['Kiorly Passport', 'Kiorly Passport']]], note: 'Capabilities differ by product.' },
       flow('join', 'Connecting', ['Verification', 'A private agreement', 'Publish services', 'Receive bookings']),
     ], [['Is it required?', 'No, and it can be switched off.'], ['What are the fees?', 'They are set out in the agreement, not hard-coded in marketing.']]]),
+  make('about', 'passport', false, 'OTHER',
+    ['عن كيورلي', 'منصة صحية واحدة للمرضى ولمقدمي الرعاية', 'كيورلي للمرضى، وكيورلي للأعمال لمقدمي الرعاية، بهوية واحدة.', [
+      cards('what', 'ما نبنيه', [['كيورلي', 'يبحث المريض ويحجز ويحتفظ بسجله.'], ['كيورلي للأعمال', 'منتجات تشغيل للعيادات والصيدليات والمعامل والأشعة والأسنان والتمريض.'], ['كيورلي باسبورت', 'حساب واحد بصلاحيات حسب السياق.']]),
+      cards('principles', 'مبادئنا', [['الاختيار لك', 'كل منتج يعمل وحده، والربط بالسوق اختياري.'], ['الخصوصية', 'كل جهة ترى ما يخصها وما وافق عليه المريض.'], ['الصدق', 'ما لم يتوفر بعد نقول إنه غير متوفر.']]),
+    ], [['هل كيورلي مقدم رعاية؟', 'لا. هي منصة تقنية.']]],
+    ['About Kiorly', 'One healthcare platform for patients and providers', 'Kiorly for patients, Kiorly for Business for care providers, with one identity.', [
+      cards('what', 'What we build', [['Kiorly', 'Patients search, book and keep their records.'], ['Kiorly for Business', 'Operating products for clinics, pharmacies, labs, imaging, dental and nursing.'], ['Kiorly Passport', 'One account, with access by context.']]),
+      cards('principles', 'How we work', [['Your choice', 'Each product works alone; the marketplace is optional.'], ['Privacy', 'Each organisation sees its own data and what the patient agreed to.'], ['Candour', 'What is not available yet, we say is not available.']]),
+    ], [['Is Kiorly a care provider?', 'No. It is a technology platform.']]]),
+  make('help', 'consent', false, 'OTHER',
+    ['المساعدة', 'كيف نساعدك', 'إجابات سريعة وطرق الوصول إلينا.', [
+      { kind: 'links', id: 'start', title: 'ابدأ من هنا', items: [['join', 'سجّل نشاطك'], ['request-demo', 'اطلب عرضا'], ['pricing', 'الأسعار'], ['contact', 'تواصل معنا']] },
+      cards('account', 'الحساب والدخول', [['تسجيل الدخول', 'من زر تسجيل الدخول أعلى الصفحة بحساب كيورلي باسبورت.'], ['أكثر من نشاط', 'حساب واحد وتبديل بين مساحات العمل.'], ['دعوة الفريق', 'يدعوهم مدير النشاط من مساحة العمل.']]),
+    ], [['هل أحتاج بطاقة دفع للتسجيل؟', 'نموذج الاهتمام لا يطلب أي دفع.'], ['هل هذه الصفحة للطوارئ الطبية؟', 'لا. في الطوارئ اتصل بخدمة الإسعاف.']]],
+    ['Help', 'How we can help', 'Quick answers and ways to reach us.', [
+      { kind: 'links', id: 'start', title: 'Start here', items: [['join', 'Register your business'], ['request-demo', 'Request a demo'], ['pricing', 'Pricing'], ['contact', 'Contact us']] },
+      cards('account', 'Account and sign-in', [['Signing in', 'Use Sign in at the top with your Kiorly Passport account.'], ['More than one business', 'One account; switch between workspaces.'], ['Inviting your team', 'A business admin invites them from the workspace.']]),
+    ], [['Do I need a payment card to register?', 'The interest form asks for no payment.'], ['Is this page for medical emergencies?', 'No. In an emergency call the ambulance service.']]]),
+  make('resources', 'check', false, 'OTHER',
+    ['المصادر', 'اقرأ قبل أن تقرر', 'أدلة داخل الموقع حسب ما تبحث عنه.', [
+      { kind: 'links', id: 'products', title: 'حسب النشاط', items: [['clinics', 'العيادات'], ['pharmacies', 'الصيدليات'], ['laboratories', 'المعامل'], ['radiology', 'الأشعة'], ['dental', 'الأسنان'], ['nursing', 'التمريض']] },
+      { kind: 'links', id: 'topics', title: 'حسب الموضوع', items: [['identity', 'الهوية الموحدة'], ['marketplace', 'وحدك أم مع السوق'], ['financial-intelligence', 'الذكاء المالي'], ['revenue-assurance', 'حماية الإيراد'], ['integrations', 'التكاملات'], ['demos', 'العروض التجريبية']] },
+    ], [['هل توجد مقالات أو أدلة مستخدم هنا؟', 'ليس بعد.']]],
+    ['Resources', 'Read before you decide', 'Guides on this site, by what you are looking for.', [
+      { kind: 'links', id: 'products', title: 'By business', items: [['clinics', 'Clinics'], ['pharmacies', 'Pharmacies'], ['laboratories', 'Laboratories'], ['radiology', 'Radiology'], ['dental', 'Dental'], ['nursing', 'Nursing']] },
+      { kind: 'links', id: 'topics', title: 'By topic', items: [['identity', 'Unified identity'], ['marketplace', 'On your own or connected'], ['financial-intelligence', 'Financial Intelligence'], ['revenue-assurance', 'Revenue assurance'], ['integrations', 'Integrations'], ['demos', 'Product demos']] },
+    ], [['Are there articles or user manuals here?', 'Not yet.']]]),
   make('download', 'staff', true, 'OTHER',
     ['تطبيق كيورلي للأعمال', 'تطبيق واحد لكل مساحات العمل', 'التطبيق لم ينشر في المتاجر بعد. ستظهر الروابط هنا عند نشره.', [
       cards('inside', 'ما بداخله', [['الرئيسية المهنية', 'مهامك ويومك.'], ['مساحة النشاط', 'حسب منتجك ودورك.'], ['تبديل المؤسسات', 'بأمان من حساب واحد.'], ['التقويم', 'التزاماتك.'], ['الشركاء', 'الجراحة والسفر العلاجي (معاينة).']]),

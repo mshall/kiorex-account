@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const SLUGS = ['products', 'clinics', 'pharmacies', 'laboratories', 'radiology', 'dental', 'nursing', 'hospitals', 'surgical-partners', 'medical-tourism', 'professionals', 'business-owners', 'enterprise', 'identity', 'calendar', 'ai', 'financial-intelligence', 'action-center', 'digital-twin', 'revenue-assurance', 'insurance', 'payments', 'workforce', 'communications', 'integrations', 'marketplace', 'download', 'pricing', 'join', 'request-demo', 'contact', 'demos'];
+const SLUGS = ['products', 'clinics', 'pharmacies', 'laboratories', 'radiology', 'dental', 'nursing', 'hospitals', 'surgical-partners', 'medical-tourism', 'professionals', 'business-owners', 'enterprise', 'identity', 'calendar', 'ai', 'financial-intelligence', 'action-center', 'digital-twin', 'revenue-assurance', 'insurance', 'payments', 'workforce', 'communications', 'integrations', 'marketplace', 'download', 'about', 'help', 'resources', 'pricing', 'join', 'request-demo', 'contact', 'demos'];
 
 for (const lang of ['ar', 'en']) for (const width of [1280, 360]) test(`product pages ${lang} at ${width}px: load cleanly, one h1, no horizontal scroll, pass axe`, async ({ page }) => {
   const errors: string[] = [];
@@ -30,6 +30,21 @@ test('a product page leads into the join form with its product chosen, and its d
 test('the illustrative calculator recomputes from what is typed', async ({ page }) => {
   await page.goto('/en/digital-twin/');
   await expect(page.locator('[data-twin-out="revenue"]')).toHaveText('60,000');
-  await page.getByLabel('Services per month').fill('100');
+  await page.getByLabel('Services demanded per month').fill('100');
   await expect(page.locator('[data-twin-out="revenue"]')).toHaveText('30,000');
+  await expect(page.locator('[data-twin-out="change"]')).toHaveText('-21,000');
+  await page.getByLabel('Services demanded per month').fill('400');
+  await expect(page.locator('[data-twin-out="revenue"]')).toHaveText('78,000'); // capped at capacity
+  await expect(page.locator('[data-twin-capped]')).toBeVisible();
+});
+
+test('the page menu reaches every area, closes with Escape and does not widen the page', async ({ page }) => {
+  for (const [lang, width] of [['en', 1120], ['ar', 1120], ['en', 360], ['ar', 360]] as const) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(`/${lang}/`);
+    if (width < 1000) await page.locator('[data-menu-toggle]').click();
+    await page.locator('details.mega summary').click();
+    await expect(page.locator(`details.mega a[href="/${lang}/medical-tourism/"]`)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${lang} ${width}`).toBeLessThanOrEqual(0);
+    await page.keyboard.press('Escape'); await expect(page.locator('details.mega')).not.toHaveAttribute('open', '');
+  }
 });

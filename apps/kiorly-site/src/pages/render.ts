@@ -24,7 +24,7 @@ export const L = {
   plans: t('الباقات والبدء', 'Plans and getting started'), plansText: t('الأسعار تأتي من المنصة وتظهر في صفحة الباقات.', 'Prices come from the platform and are shown with the plans.'),
   steps: [t('أخبرنا عن نشاطك', 'Tell us about your business'), t('نتحقق من البيانات والترخيص', 'We verify your details and licence'), t('تختار الباقة', 'You choose a plan'), t('تفتح مساحة عملك', 'Your workspace opens')],
   faq: t('أسئلة شائعة', 'Questions'),
-  platformNav: t('المنصة', 'Platform'),
+  platformNav: t('المنصة', 'Platform'), all: t('المزيد', 'More'), company: t('الشركة', 'Company'), patients: t('كيورلي للمرضى', 'Kiorly for patients'), command: t('مركز قيادة نشاطك', 'Your business command centre'),
   talk: t('تحدث إلينا', 'Talk to us'), solutions: t('الحلول', 'Solutions'), preview: t('معاينة', 'Preview'), previewNote: t('غير متاح للعموم بعد. ما تراه توضيح لما نبنيه.', 'Not generally available yet. What you see illustrates what is being built.'),
 };
 
@@ -35,7 +35,7 @@ const joinHref = (l: Lang, p: ProductPage) => `/${l}/?module=${p.join.module}&am
 const ctas = (l: Lang, p: ProductPage) => `<p class="row"><a class="btn big" href="${joinHref(l, p)}">${esc(L.start[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="${joinHref(l, p)}">${esc(L.demo[l])}</a><a class="text-link" href="/${l}/#plans">${esc(L.pricing[l])}</a></p>`;
 
 /** The static dashboard. The licensed one, when present, takes its place with the same data. */
-function demo(l: Lang, data: DemoTab[], title: string): string {
+export function demo(l: Lang, data: DemoTab[], title: string): string {
   const tabs = data.map((d, i) => `<button type="button" role="tab" class="ftab" id="pd-tab-${i}" aria-controls="pd-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(d.name)}</button>`).join('');
   const panels = data.map((d, i) => `<div role="tabpanel" id="pd-panel-${i}" aria-labelledby="pd-tab-${i}"${i ? ' hidden' : ''}><div class="ws-stats">${d.kpis.map((k) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(k.label)}</p><p class="kc-stat kc-stat--dense">${k.value}${esc(k.unit ?? '')}</p></div>`).join('')}</div><div class="kc-card"><p class="kc-label">${esc(d.chart.title)}</p><ul class="pd-bars">${d.chart.points.map((v, n) => `<li><span>${esc(d.chart.axis[n] ?? '')}</span><meter min="0" max="${Math.max(...d.chart.points)}" value="${v}">${v}</meter><b>${v}</b></li>`).join('')}</ul></div><div class="kc-card"><ul class="kc-list">${d.items.map((x) => `<li class="kc-row"><span class="kc-row-main"><span class="kc-row-title">${esc(x.title)}</span></span><span class="kc-chip kc-chip--quiet">${esc(x.state)}</span></li>`).join('')}</ul></div></div>`).join('');
   const options = JSON.stringify({ effect: 'dashboard', note: L.demoNote[l], label: title, tabs: data });
@@ -78,10 +78,15 @@ function block(l: Lang, b: Block, alt: boolean): string {
     case 'chips': return sec(b.id, b.title, `<ul class="chips">${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${note}`, alt, lead);
     case 'flow': return sec(b.id, b.title, `<ol class="chain">${b.items.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>${note}`, alt, lead);
     case 'dashboard': return demo(l, b.tabs, b.title);
+    case 'links': return sec(b.id, b.title, `<ul class="chips">${b.items.map(([slug, label]) => `<li><a href="/${l}/${slug}/">${esc(label)}</a></li>`).join('')}</ul>`, alt, lead);
+    case 'advisor': {
+      const options = JSON.stringify({ label: b.label, note: b.note, prompts: b.prompts });
+      return `<section class="sec${alt ? ' alt' : ''}" id="${b.id}" aria-labelledby="${b.id}-h" data-premium="nacre" data-fallback data-options="${esc(options)}"><div class="wrap"><div class="sec-head"><h2 id="${b.id}-h">${esc(b.title)}</h2></div><div data-premium-fallback><div class="faq">${b.prompts.map((p) => `<details><summary>${esc(p.label)}${icon('plus', 'ic plus')}</summary><p>${esc(p.reply)}</p></details>`).join('')}</div><p class="muted center-text">${esc(b.note)}</p></div><div data-premium-host></div></div></section>`;
+    }
     case 'calculator': {
       const input = (name: string, label: string, value: number) => `<label>${esc(label)}<input type="number" inputmode="numeric" min="0" step="1" name="${name}" value="${value}"></label>`;
       const out = (name: string, label: string) => `<div class="kc-card kc-card--dense"><p class="kc-label">${esc(label)}</p><p class="kc-stat kc-stat--dense" data-twin-out="${name}">–</p></div>`;
-      return sec(b.id, b.title, `<form class="pd-calc" data-twin>${input('price', b.price, 300)}${input('volume', b.volume, 200)}${input('cost', b.cost, 90)}${input('fixed', b.fixed, 25000)}</form><div class="ws-stats" aria-live="polite">${out('revenue', b.revenue)}${out('margin', b.margin)}${out('result', b.result)}</div>${note}`, alt);
+      return sec(b.id, b.title, `<form class="pd-calc" data-twin>${input('price', b.price, 300)}${input('volume', b.volume, 200)}${input('cost', b.cost, 90)}${input('fixed', b.fixed, 25000)}${input('capacity', b.capacity, 260)}</form><p class="muted center-text" data-twin-capped hidden>${esc(b.capped)}</p><div class="ws-stats" aria-live="polite">${out('revenue', b.revenue)}${out('margin', b.margin)}${out('result', b.result)}${out('baseline', b.baseline)}${out('change', b.change)}${out('less', b.less)}${out('more', b.more)}</div>${note}`, alt);
     }
     case 'orbit': {
       const options = JSON.stringify({ label: b.label, bodies: b.bodies });

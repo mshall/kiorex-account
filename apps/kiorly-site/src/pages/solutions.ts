@@ -12,7 +12,9 @@ export type Block =
   | { kind: 'orbit'; id: string; title: string; lead?: string; label: string; bodies: { name: string; note: string }[] }
   | { kind: 'week'; id: string; title: string; lead?: string; days: string[]; rows: [string, string[]][]; note: string }
   | { kind: 'dashboard'; id: string; title: string; tabs: DemoTab[] }
-  | { kind: 'calculator'; id: string; title: string; price: string; volume: string; cost: string; fixed: string; revenue: string; margin: string; result: string; note: string };
+  | { kind: 'links'; id: string; title: string; lead?: string; items: [slug: string, label: string][] }
+  | { kind: 'advisor'; id: string; title: string; label: string; note: string; prompts: { label: string; reply: string }[] }
+  | { kind: 'calculator'; id: string; title: string; price: string; volume: string; cost: string; fixed: string; capacity: string; revenue: string; margin: string; result: string; baseline: string; change: string; less: string; more: string; capped: string; note: string };
 export interface SolutionCopy { name: string; title: string; description: string; h1: string; lead: string; blocks: Block[]; faq: Pair[] }
 export interface SolutionPage { slug: string; icon: string; preview: boolean; join: { module: string; type: string }; copy: L10n<SolutionCopy> }
 
