@@ -28,6 +28,9 @@ env:
   HOME_DISTRIBUTION_ID: E1OVD4ZLIWAK4P
   MARKETING_BUCKET: kx-test-site-kiorly-marketing-990597228737
   MARKETING_DISTRIBUTION_ID: E15BCBE1TTZP1L
+  # Landing V3: the same site build on business.test.kiorly.com (canonical). The apex copy stays until the patient marketplace moves there.
+  BUSINESS_BUCKET: kx-test-site-kiorly-business-990597228737
+  BUSINESS_DISTRIBUTION_ID: E2MKVCAQWG9NSM
 
 jobs:
   build-push:
@@ -119,12 +122,15 @@ jobs:
           npm run build -w @kiorex/kiorly-site -- --env test
           # licensed visuals from the private package; without it the site keeps its own
           bash scripts/fetch-premium.sh apps/kiorly-site/dist
-          # marketing: hashed assets immutable; HTML no-cache (no build-id.json helper)
-          if [ -d apps/kiorly-site/dist/assets ]; then
-            aws s3 sync apps/kiorly-site/dist/assets "s3://$MARKETING_BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
-          fi
-          aws s3 sync apps/kiorly-site/dist "s3://$MARKETING_BUCKET" --exclude "assets/*" --cache-control "no-cache"
-          aws cloudfront create-invalidation --distribution-id "$MARKETING_DISTRIBUTION_ID" --paths '/index.html' '/' '/en/' '/en/index.html' '/ar/' '/ar/index.html' '/404.html'
+          # business site: hashed assets immutable; HTML no-cache (no build-id.json helper). One build, both hosts.
+          for pair in "$BUSINESS_BUCKET:$BUSINESS_DISTRIBUTION_ID" "$MARKETING_BUCKET:$MARKETING_DISTRIBUTION_ID"; do
+            bucket="${pair%%:*}"; distribution="${pair##*:}"
+            if [ -d apps/kiorly-site/dist/assets ]; then
+              aws s3 sync apps/kiorly-site/dist/assets "s3://$bucket/assets" --cache-control "public,max-age=31536000,immutable"
+            fi
+            aws s3 sync apps/kiorly-site/dist "s3://$bucket" --exclude "assets/*" --cache-control "no-cache"
+            aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/index.html' '/' '/en/' '/en/index.html' '/ar/' '/ar/index.html' '/404.html'
+          done
 
   release:
     needs: build-push
