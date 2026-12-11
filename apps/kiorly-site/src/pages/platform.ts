@@ -80,9 +80,11 @@ export const PLATFORM_PAGES: SolutionPage[] = [
     ], [['Does a status change mean a saving?', 'No. A saving is shown by measurement.']]]),
   make('digital-twin', 'growth', true, 'OTHER',
     ['التوأم الرقمي للأعمال', 'جرّب القرار قبل اتخاذه', 'حاسبة توضيحية: غيّر السعر والحجم والتكلفة وشاهد أثرها. النتائج ليست ضمانا.', [
+      { kind: 'twinlit', id: 'twin-dashboard', title: 'لوحة العيادة، مثال' },
       { kind: 'calculator', id: 'calculator', title: 'حاسبة توضيحية', price: 'متوسط سعر الخدمة', volume: 'عدد الخدمات المطلوبة شهريا', cost: 'تكلفة الخدمة المباشرة', fixed: 'مصروفات ثابتة شهرية', capacity: 'الطاقة القصوى شهريا', revenue: 'الإيراد المتوقع', margin: 'هامش المساهمة', result: 'بعد المصروفات الثابتة', baseline: 'نقطة البداية', change: 'الفرق عن البداية', less: 'لو قل الطلب ١٠٪', more: 'لو زاد الطلب ١٠٪', capped: 'الطلب أعلى من طاقتك: الحساب على الطاقة القصوى.', note: 'افتراضاتك أنت، وحساب بسيط لا يشمل الموسمية أو تأخر التحصيل. ليست توقعا ولا نصيحة مالية.' },
     ], [['هل يقرأ بياناتي؟', 'لا. هذه الصفحة تحسب ما تكتبه فقط ولا ترسله.']]],
     ['Business Digital Twin', 'Try a decision before you take it', 'An illustrative calculator: change price, volume and cost and see the effect. Results are not a guarantee.', [
+      { kind: 'twinlit', id: 'twin-dashboard', title: 'A clinic dashboard, as an example' },
       { kind: 'calculator', id: 'calculator', title: 'Illustrative calculator', price: 'Average price per service', volume: 'Services demanded per month', cost: 'Direct cost per service', fixed: 'Monthly fixed costs', capacity: 'Capacity per month', revenue: 'Projected revenue', margin: 'Contribution margin', result: 'After fixed costs', baseline: 'Starting point', change: 'Change from the start', less: 'If demand is 10% lower', more: 'If demand is 10% higher', capped: 'Demand is above capacity: the figures use capacity.', note: 'Your assumptions and simple arithmetic, without seasonality or collection delays. Not a forecast or financial advice.' },
     ], [['Does it read my data?', 'No. This page only calculates what you type and sends nothing.']]]),
   make('revenue-assurance', 'recon', true, 'OTHER',
