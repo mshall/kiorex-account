@@ -304,3 +304,8 @@ html:not(.js) .ws-tabs{display:none}
 .pd-bars li { display: grid; grid-template-columns: 5rem 1fr 2.5rem; align-items: center; gap: .75rem; padding-block: .2rem; }
 .pd-bars meter { inline-size: 100%; }
 #dashboard .tabs .kc-card { margin-block-start: .75rem; }
+.pd-week { overflow-x: auto; }
+.pd-week table { inline-size: 100%; border-collapse: collapse; min-inline-size: 34rem; }
+.pd-week th, .pd-week td { border: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding: .7rem; text-align: center; }
+.pd-hero .preview-note { justify-content: center; }
+@media (min-width: 62rem) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
