@@ -10,8 +10,9 @@ import { renderPages, robotsTxt, sitemapXml } from './render';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const APP_DIR = path.resolve(here, '..');
 /** The vendored Kiorly brand set (identical to _brand/dist/svg/kiorly-*.svg, which the Kiorly guard checksums). */
-const BRAND_DIR = path.resolve(APP_DIR, '../kiorly-home/public/brand');
-const BRAND_FILES = ['kiorly-lockup.svg', 'kiorly-lockup-inverse.svg', 'kiorly-lockup-ar.svg', 'kiorly-lockup-ar-inverse.svg', 'kiorly-mark.svg', 'kiorly-mark-inverse.svg', 'favicon.svg'];
+const BRAND_DIR = path.resolve(APP_DIR, 'assets/brand');
+/** Logo, icon (and dark variants) of every product, copied from _brand by scripts/vendor-kiorly.cjs; never edited here. favicon.svg is the Kiorly for Business icon. */
+const BRAND_FILES = readdirSync(BRAND_DIR).filter((f) => /^kiorly(-[a-z-]+)?-(logo|logo-dark|icon|icon-dark)\.svg$/.test(f));
 /** Link-preview image and PNG icons (WhatsApp and most chat apps cannot read an SVG icon); regenerate with scripts/make-share-images.mjs. */
 const SHARE_FILES = ['og-image.jpg', 'apple-touch-icon.png', 'favicon-32.png', 'icon-192.png', 'icon-512.png'];
 /** The four text fonts as WOFF2 (format conversion of the same SIL OFL files that kiorly-home ships as TTF; no change to the glyphs). */
@@ -36,7 +37,8 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   const js = await bundle('client.ts'); const scenesJs = await bundle('scenes.ts'); const langJs = await bundle('client-lang.ts'); const bootJs = await bundle('boot.ts');
   const assets = { css: `/assets/site.${hash(css)}.css`, js: `/assets/site.${hash(js)}.js`, scenesJs: `/assets/scenes.${hash(scenesJs)}.js`, langJs: `/assets/lang.${hash(langJs)}.js`, bootJs: `/assets/boot.${hash(bootJs)}.js` };
   put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.scenesJs.slice(1), scenesJs); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs);
-  for (const f of BRAND_FILES) { const src = path.join(BRAND_DIR, f); if (!existsSync(src)) throw new Error(`Kiorly brand file missing: ${src}`); put(`assets/brand/${f}`, readFileSync(src)); }
+  for (const f of BRAND_FILES) put(`assets/brand/${f}`, readFileSync(path.join(BRAND_DIR, f)));
+  put('assets/brand/favicon.svg', readFileSync(path.join(APP_DIR, 'assets/favicon.svg')));
   for (const f of SHARE_FILES) put(`assets/share/${f}`, readFileSync(path.join(APP_DIR, 'assets/share', f)));
   for (const f of readdirSync(path.join(APP_DIR, 'assets/shots'))) put(`assets/shots/${f}`, readFileSync(path.join(APP_DIR, 'assets/shots', f)));
   for (const f of FONT_FILES) put(`assets/fonts/${f}`, readFileSync(path.join(VENDOR_DIR, f)));

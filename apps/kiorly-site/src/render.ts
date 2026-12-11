@@ -25,9 +25,9 @@ export const SECTIONS = ['verticals', 'modules', 'surgical', 'connected', 'intel
 const dir = (l: Lang) => (l === 'ar' ? 'rtl' : 'ltr');
 export const urlPath = (l: Lang): string => `/${l}/`;
 const other = (l: Lang): Lang => (l === 'ar' ? 'en' : 'ar');
-const lockup = (l: Lang) => `/assets/brand/kiorly-lockup${l === 'ar' ? '-ar' : ''}.svg`;
-const lockupInv = (l: Lang) => `/assets/brand/kiorly-lockup${l === 'ar' ? '-ar' : ''}-inverse.svg`;
-const logoPair = (l: Lang, w: number, h: number, alt: string) => `<img class="lg-l" src="${lockup(l)}" width="${w}" height="${h}" alt="${esc(alt)}"><img class="lg-d" src="${lockupInv(l)}" width="${w}" height="${h}" alt="">`;
+/** The founder's logo, one file per product and theme (never mirrored in Arabic). Product pages use that product's logo; everything else the Kiorly for Business one. */
+const brandSvg = (product: string, kind: 'logo' | 'logo-dark' | 'icon' | 'icon-dark') => `/assets/brand/kiorly-${product === 'core' ? '' : `${product}-`}${kind}.svg`;
+const logoPair = (w: number, h: number, alt: string, product = 'business') => `<img class="lg-l" src="${brandSvg(product, 'logo')}" width="${w}" height="${h}" alt="${esc(alt)}"><img class="lg-d" src="${brandSvg(product, 'logo-dark')}" width="${w}" height="${h}" alt="">`;
 
 
 const faqItems = (l: Lang) => [EXTRA_FAQ[l][0]!, ...FAQ.items[l].slice(0, 5), EXTRA_FAQ[l][1]!, ...FAQ.items[l].slice(5)];
@@ -46,7 +46,7 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   const connect = ["'self'", ...new Set([cfg.leadEndpoint, cfg.plansEndpoint].filter((u): u is string => !!u).map((u) => new URL(u).origin))].join(' ');
   const csp = `default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; manifest-src 'none'`;
   const faq = (faqs ?? FAQ.items[l]).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }));
-  const org = { '@type': 'Organization', '@id': `${cfg.origin}/#organization`, name: 'Kiorly', alternateName: 'كيورلي', url: `${cfg.origin}/`, logo: `${cfg.origin}/assets/brand/kiorly-mark.svg` };
+  const org = { '@type': 'Organization', '@id': `${cfg.origin}/#organization`, name: 'Kiorly', alternateName: 'كيورلي', url: `${cfg.origin}/`, logo: `${cfg.origin}/assets/share/icon-512.png` };
   const site = { '@type': 'WebSite', '@id': `${cfg.origin}/#website`, name: 'Kiorly', url: `${cfg.origin}/`, inLanguage: ['ar', 'en'], publisher: { '@id': `${cfg.origin}/#organization` } };
   // Only products that are available are described as applications. Coming-soon products, prices, ratings and reviews are never marked up. No SearchAction: the site has no search.
   const apps = MODULE_ORDER.filter((id) => !MODULES[id][l].status && ['clinic', 'pharmacy', 'lab', 'nurse', 'dental', 'radiology', 'staff'].includes(id)).map((id) => ({ '@type': 'SoftwareApplication', name: MODULES[id][l].name, description: MODULES[id][l].pitch, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: l, publisher: { '@id': `${cfg.origin}/#organization` } }));
@@ -54,7 +54,7 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, site, page, ...apps, { '@type': 'FAQPage', mainEntity: faq }].filter(graphFilter(cfg.seo)) }).replace(/</g, '\\u003c');
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}"><meta http-equiv="Content-Security-Policy" content="${csp}">
-<link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#362FA2">
+<link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#3730A3">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly for Business"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(shareDesc)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${l === 'ar' ? 'ar_EG' : 'en_US'}"><meta property="og:image" content="${ogImage}"><meta property="og:image:type" content="${ogType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(shareDesc)}"><meta name="twitter:image" content="${ogImage}">${ver}
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/share/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png">${(l === 'ar' ? ['IBMPlexSansArabic_400Regular', 'IBMPlexSansArabic_600SemiBold'] : ['Jost_400Regular', 'PlusJakartaSans-SemiBold-latin']).map((f) => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('')}
@@ -71,19 +71,19 @@ function megaMenu(cfg: SiteConfig, l: Lang): string {
   const patients = patientSite(cfg);
   return `<details class="mega"><summary>${esc(PAGE_L.all[l])}</summary><div class="mega-panel">${group(PAGE_L.products[l], [['products', PAGE_L.products[l]], ...PRODUCTS.map((p): [string, string] => [p.slug, MODULES[p.id][l].name])])}${group(PAGE_L.solutions[l], SOLUTIONS.map((p): [string, string] => [p.slug, p.copy[l].name]))}${group(PAGE_L.platformNav[l], platform)}${group(PAGE_L.company[l], company)}${patients ? `<p class="mega-foot"><a href="${patients}/${l}/">${esc(PAGE_L.patients[l])}</a></p>` : ''}</div></details>`;
 }
-function header(cfg: SiteConfig, l: Lang, base = '', slug = ''): string {
+function header(cfg: SiteConfig, l: Lang, base = '', slug = '', product = 'business'): string {
   const links = [['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['security', NAV.security], ['plans', NAV.plans]] as const;
   return `<a class="skip" href="#main">${esc(NAV.skip[l])}</a><div class="scroll-progress" aria-hidden="true"></div>${cfg.previewBanner ? `<aside class="preview" aria-label="${esc(COMMON.previewBanner[l])}">${esc(COMMON.previewBanner[l])}</aside>` : ''}
 <header class="top"><div class="wrap bar">
-<a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}">${logoPair(l, 156, 37, BRAND[l])}</a>
+<a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}">${logoPair(112, 38, BRAND[l], product)}</a>
 <span class="bar-tools"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button><a class="lang" href="${urlPath(other(l))}${slug}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a></span>
 <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="site-nav"><span class="sr">${esc(NAV.menu[l])}</span>${icon('menu', 'ic open-ic')}${icon('close', 'ic close-ic')}</button>
 <nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${base}#${id}">${esc(label[l])}</a>`).join('')}${megaMenu(cfg, l)}<span class="nav-end"><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.signIn[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
 </div></header>`;
 }
 
-function footer(cfg: SiteConfig, l: Lang, base = ''): string {
-  return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(l, 150, 36, BRAND[l])}</div><p><strong>${esc(FOOT.line[l])}</strong></p><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
+function footer(cfg: SiteConfig, l: Lang, base = '', product = 'business'): string {
+  return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(104, 35, BRAND[l], product)}</div><p><strong>${esc(FOOT.line[l])}</strong></p><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
 <nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav><nav aria-label="${esc(PAGE_L.solutions[l])}"><h2 class="foot-h">${esc(PAGE_L.solutions[l])}</h2><ul><li><a href="/${l}/products/">${esc(PAGE_L.products[l])}</a></li>${solutionLinks(l)}</ul></nav><nav aria-label="${esc(PAGE_L.platformNav[l])}"><h2 class="foot-h">${esc(PAGE_L.platformNav[l])}</h2><ul class="foot-cols">${[...PLATFORM_PAGES.map((p) => [p.slug, p.copy[l].name]), ...CONVERSION.map((p) => [p.slug, p.name[l]])].map(([slug, name]) => `<li><a href="/${l}/${slug}/">${esc(name!)}</a></li>`).join('')}</ul></nav></div></footer>`;
 }
 
@@ -236,8 +236,9 @@ ${cfg.leadEndpoint ? '' : `<div class="alert" role="note" data-mock-banner>${esc
 <div class="join-card reveal" data-join data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-preview="${cfg.previewBanner}"></div>${applyBlock(cfg, l)}</div></section>`;
 }
 
-function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[] } = {}): string {
-  return `<!doctype html><html lang="${l}" dir="${dir(l)}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug)}<main id="main" tabindex="-1">${main}</main>${footer(cfg, l, opts.base)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>`}</body></html>`;
+function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[]; product?: string } = {}): string {
+  const product = opts.product ?? 'business';
+  return `<!doctype html><html lang="${l}" dir="${dir(l)}" data-kiorly-product="${product}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${main}</main>${footer(cfg, l, opts.base, product)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>`}</body></html>`;
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
@@ -248,7 +249,7 @@ function home(cfg: SiteConfig, l: Lang, a: Assets): string {
 function chooser(cfg: SiteConfig, a: Assets): string {
   const l: Lang = 'en';
   const h = head(cfg, l, 'Kiorly | كيورلي', `${HERO.description.ar} ${HERO.description.en}`, a, false, true).replace(`<script src="${a.bootJs}"></script>`, '');
-  return `<!doctype html><html lang="en"><head>${h}</head><body class="en chooser"><main id="main" class="wrap center"><img src="/assets/brand/kiorly-lockup.svg" width="240" height="58" alt="Kiorly"><h1 class="sr">${esc(COMMON.chooser.en)} / ${esc(COMMON.chooser.ar)}</h1><p class="row"><a class="btn" href="/ar/" hreflang="ar" lang="ar">العربية</a><a class="btn ghost" href="/en/" hreflang="en" lang="en">English</a></p></main><script src="${a.langJs}" defer></script></body></html>`;
+  return `<!doctype html><html lang="en"><head>${h}</head><body class="en chooser"><main id="main" class="wrap center"><img src="/assets/brand/kiorly-business-logo.svg" width="240" height="81" alt="Kiorly"><h1 class="sr">${esc(COMMON.chooser.en)} / ${esc(COMMON.chooser.ar)}</h1><p class="row"><a class="btn" href="/ar/" hreflang="ar" lang="ar">العربية</a><a class="btn ghost" href="/en/" hreflang="en" lang="en">English</a></p></main><script src="${a.langJs}" defer></script></body></html>`;
 }
 
 function notFound(cfg: SiteConfig, a: Assets): string {
@@ -260,10 +261,13 @@ function notFound(cfg: SiteConfig, a: Assets): string {
 const conversionBody = (cfg: SiteConfig, l: Lang, slug: string): string =>
   conversionHero(l, slug) + (slug === 'pricing' ? plans(cfg, l) + join(cfg, l) : slug === 'demos' ? '' : join(cfg, l));
 
+/** Page product id -> brand registry id (appearance only). */
+const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pharmacy', lab: 'laboratory', radiology: 'radiology', dental: 'dental', nurse: 'nurse' };
+
 function subPages(cfg: SiteConfig, l: Lang, a: Assets): OutFile[] {
   const opts = (slug: string, faqs: { q: string; a: string }[]) => ({ slug, faqs, base: urlPath(l) });
   const list: OutFile = { path: `${l}/products/index.html`, body: shell(cfg, l, `${PAGE_L.productsTitle[l]}`, PAGE_L.productsLead[l], a, productsBody(l), opts('products/', [])) };
-  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) })), ...[...SOLUTIONS, ...PLATFORM_PAGES].map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, solutionBody(l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) })), ...CONVERSION.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.title[l], p.lead[l], a, conversionBody(cfg, l, p.slug), opts(`${p.slug}/`, [])) }))];
+  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), { ...opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x }))), product: PRODUCT_BRAND[p.id] }) })), ...[...SOLUTIONS, ...PLATFORM_PAGES].map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, solutionBody(l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) })), ...CONVERSION.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.title[l], p.lead[l], a, conversionBody(cfg, l, p.slug), opts(`${p.slug}/`, [])) }))];
 }
 
 export const SUB_PATHS: readonly string[] = ['products/', ...[...PRODUCTS, ...SOLUTIONS, ...PLATFORM_PAGES, ...CONVERSION].map((p) => `${p.slug}/`)];
