@@ -3,6 +3,13 @@ import { useI18n } from '../i18n';
 import { ApiError, type Workspace } from '../api';
 import { Async, Button, Card, Empty, useAction, useAsync, useToast } from '../ui';
 
+/** The product reads this once and sends it to its own server, which checks it with Passport. It grants nothing by itself. */
+export function withContext(url: string, contextId: string): string {
+  const u = new URL(url);
+  u.searchParams.set('kx_workspace_context', contextId);
+  return u.toString();
+}
+
 /** Workspace switcher: choosing one asks Passport for a fresh context (re-checked there) and then opens that product. */
 export function WorkspacesPage({ open = (url: string) => window.location.assign(url) }: { open?: (url: string) => void }) {
   const { api } = useApp();
@@ -17,7 +24,7 @@ export function WorkspacesPage({ open = (url: string) => window.location.assign(
       if (e instanceof ApiError && e.status === 404) { list.reload(); toast.ok(t('ws.stale')); return null; }
       throw e;
     }
-  }, (context) => { if (context) open(context.workspace.product_url); });
+  }, (context) => { if (context) open(withContext(context.workspace.product_url, context.context_id)); });
   return (
     <>
       <h1>{t('nav.workspaces')}</h1>
@@ -25,7 +32,7 @@ export function WorkspacesPage({ open = (url: string) => window.location.assign(
       <Card title={t('ws.personal')} id="personal-workspace">
         <div className="row">
           <p className="hint">{t('ws.personalHint')}</p>
-          <Button variant="secondary" disabled={busy} onClick={() => void run(() => api.selectWorkspace('personal'), (context) => open(context.workspace.product_url))}>{t('ws.personalOpen')}</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => void run(() => api.selectWorkspace('personal'), (context) => open(withContext(context.workspace.product_url, context.context_id)))}>{t('ws.personalOpen')}</Button>
         </div>
       </Card>
       <Card title={t('nav.workspaces')} id="workspaces">

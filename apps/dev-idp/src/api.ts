@@ -23,6 +23,8 @@ import type { Federation } from './federation.js';
 import type { Scim } from './scim.js';
 import type { Ctx } from './services.js';
 import { handleExtended, errorResponse } from './routes.js';
+import { HttpError } from './services.js';
+import { checkingProduct } from './workspace-check.js';
 
 export interface Services { guardian: Guardianship; linking: AccountLinking; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
 
@@ -175,10 +177,23 @@ export async function deleteAccount(d: ApiDeps, sub: string): Promise<{ deliveri
 }
 
 export async function handleApi(d: ApiDeps, req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
-  const caller = await authenticate(d, req);
-  if (!caller) return send(res, 401, { error: 'invalid_token' }, { 'www-authenticate': 'Bearer error="invalid_token"' });
   const p = url.pathname;
   const method = req.method ?? 'GET';
+  // Product servers, before the person's own token is looked for: they authenticate with their product key.
+  if (p === '/api/workspaces/context/check' && method === 'POST') {
+    const product = checkingProduct(req);
+    if (product === 'off') return send(res, 404, { error: 'not_found' });
+    if (!product) return send(res, 401, { error: 'invalid_token' });
+    try {
+      let b: { sub?: unknown; context_id?: unknown };
+      try { b = JSON.parse((await readBody(req)).toString('utf8') || '{}') as typeof b; } catch { throw new HttpError(400, 'invalid_json'); }
+      return send(res, 200, await d.svc.orgs.productContext(product, String(b?.sub ?? ''), String(b?.context_id ?? '')));
+    } catch (e) {
+      return errorResponse(res, e);
+    }
+  }
+  const caller = await authenticate(d, req);
+  if (!caller) return send(res, 401, { error: 'invalid_token' }, { 'www-authenticate': 'Bearer error="invalid_token"' });
   try {
     if (await handleExtended(d, caller, req, res, url)) return;
   } catch (e) {

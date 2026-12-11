@@ -113,6 +113,14 @@ export class Orgs {
     return { context_id: contextId, workspace: w, expires_at: row.expires_at.toISOString() };
   }
 
+  /** For a product's own server: only contexts of that product, and only as much as it needs to act on one. */
+  async productContext(product: string, sub: string, contextId: string) {
+    const r = await this.c.pool.query(`SELECT workspace_id FROM workspace_contexts WHERE context_id=$1 AND sub=$2`, [contextId, sub]);
+    if (!String(r.rows[0]?.workspace_id ?? '').endsWith(`:${product}`)) throw new HttpError(404, 'workspace_context_not_found');
+    const c = await this.workspaceContext(sub, contextId);
+    return { context_id: c.context_id, current: true, workspace: { id: c.workspace.id, product: c.workspace.product, org_id: c.workspace.org_id, role: c.workspace.role }, expires_at: c.expires_at };
+  }
+
   private async myRole(orgId: string, sub: string): Promise<string> {
     const r = await this.c.pool.query(`SELECT role_hint FROM memberships WHERE org_id=$1 AND sub=$2 AND status='active'`, [orgId, sub]);
     if (!r.rows[0]) throw new HttpError(404, 'org_not_found'); // do not reveal orgs to non-members

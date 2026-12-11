@@ -15,7 +15,7 @@ describe('workspaces page', () => {
     const select = vi.fn(async () => ({ context_id: 'c1', workspace: two[1]!, expires_at: '' }));
     const { container } = renderApp(<WorkspacesPage open={open} />, { api: fakeApi({ workspaces: async () => two, selectWorkspace: select }) });
     await userEvent.click(await screen.findByRole('button', { name: /Open - City Lab/ }));
-    await waitFor(() => expect(open).toHaveBeenCalledWith('http://localhost:5190'));
+    await waitFor(() => expect(open).toHaveBeenCalledWith('http://localhost:5190/?kx_workspace_context=c1'));
     expect(select).toHaveBeenCalledWith('o2:lab');
     expect(await a11yViolations(container)).toEqual([]);
   });
@@ -33,7 +33,7 @@ describe('workspaces page', () => {
     const select = vi.fn(async () => ({ context_id: 'c2', workspace: ws({ id: 'personal', org_id: '', role: 'self', product_url: 'http://localhost:5180' }), expires_at: '' }));
     renderApp(<WorkspacesPage open={open} />, { api: fakeApi({ workspaces: async () => [], selectWorkspace: select }) });
     await userEvent.click(await screen.findByRole('button', { name: 'Open my personal account' }));
-    await waitFor(() => expect(open).toHaveBeenCalledWith('http://localhost:5180'));
+    await waitFor(() => expect(open).toHaveBeenCalledWith('http://localhost:5180/?kx_workspace_context=c2'));
     expect(select).toHaveBeenCalledWith('personal');
   });
 
