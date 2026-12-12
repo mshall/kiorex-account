@@ -20,7 +20,7 @@ export const L = {
   money: t('الذكاء المالي', 'Financial Intelligence'), moneyNote: t('يختلف توفر المؤشرات حسب المنتج والباقة. اسأل قبل الاعتماد عليها.', 'Which measures are available depends on the product and plan. Ask before you rely on one.'),
   ai: t('مساعد كيورلي', 'Kiorly assistant'), aiNote: t('المساعد غير متاح للعموم بعد. هذه أمثلة لما يصمم للإجابة عنه، والقرار دائما لك.', 'The assistant is not generally available yet. These are examples of what it is designed to answer, and the decision is always yours.'),
   action: t('مركز الإجراءات', 'Business Action Center'), actionNote: t('مثال توضيحي: توصية ليست إجراء تم، ولا وفرا محققا.', 'Illustration: a recommendation is not a completed action or a saving achieved.'), signal: t('إشارة', 'Signal'),
-  modes: t('بمفردك أو متصلا', 'On your own or connected'), alone: t('بمفردك', 'Standalone'), connected: t('متصلا بالسوق', 'Connected to the marketplace'),
+  modes: t('نظام إدارة المنشأة، أو مع حجوزات كيورلي', 'Facility management, or with Kiorly bookings'), alone: t('نظام إدارة المنشأة فقط', 'Facility management only'), connected: t('مع استقبال حجوزات كيورلي', 'With Kiorly bookings'),
   integrations: t('التكاملات', 'Integrations'), st: { included: t('ضمن المنتج', 'Included'), setup: t('يتطلب إعدادا', 'Needs setup'), notLive: t('غير مفعل بعد', 'Not live yet'), ask: t('اسأل عنه', 'Ask us') },
   security: t('الأمان والصلاحيات', 'Security and permissions'),
   app: t('على هاتفك', 'On your phone'), appText: t('مساحة عملك في تطبيق واحد: كيورلي للأعمال. تظهر روابط المتاجر هنا عند نشر التطبيق.', 'Your workspace in one app: Kiorly for Business. Store links will appear here when the app is published.'),

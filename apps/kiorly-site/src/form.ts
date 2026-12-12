@@ -88,7 +88,7 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
       + group('contactChannel', t('contactChannel'), cfg.contactChannels, state.contactChannel ? [state.contactChannel] : [], 'radio', req('contactChannel')) + group('contactTime', t('contactTime'), cfg.contactTimes, state.contactTime ? [state.contactTime] : [], 'radio', req('contactTime'))
       + `<div class="field"><label for="f-note">${esc(t('note'))}</label><textarea id="f-note" name="note" rows="3" maxlength="${cfg.limits.note}"${inv('note')}>${esc(state.note)}</textarea>${fieldErr('note')}</div>`
       + `<div class="review" data-review><h3>${esc(t('review'))}</h3><p class="hint">${esc(t('reviewHint'))}</p><dl>${reviewRows()}</dl></div>`
-      + `<div class="field check consent"><input id="f-consent" name="consent" type="checkbox"${state.consent ? ' checked' : ''}${inv('consent')}><label for="f-consent">${esc(t('consent'))}</label><p class="hint draft" data-needs-human="consent">${esc(t('consentDraft'))}</p>${fieldErr('consent')}</div>`;
+      + `<div class="field check consent"><input id="f-consent" name="consent" type="checkbox"${state.consent ? ' checked' : ''}${inv('consent')}><label for="f-consent">${esc(t('consent'))}</label><p class="hint"><a href="/${lang}/privacy/" data-privacy-link>${esc(t('privacyLink'))}</a></p>${fieldErr('consent')}</div>`;
   }
   function reviewRows(): string {
     const pt = cfg.providerTypes.find((p) => p.key === state.providerType); const gov = cfg.markets.find((m) => m.key === state.market)?.governorates.find((g) => g.key === state.governorate);

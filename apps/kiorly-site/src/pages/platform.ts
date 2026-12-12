@@ -16,12 +16,12 @@ const flow = (id: string, title: string, items: string[], note?: string): Block 
 
 export const PLATFORM_PAGES: SolutionPage[] = [
   make('identity', 'passport', false, 'OTHER',
-    ['الهوية الموحدة', 'هوية واحدة، وأدوار كثيرة', 'حساب كيورلي باسبورت واحد للمريض والطبيب وصاحب النشاط، مع صلاحيات منفصلة لكل سياق.', [
+    ['الهوية الموحدة', 'هوية واحدة، وأدوار كثيرة', 'حساب كيورلي واحد للمريض والطبيب وصاحب النشاط، مع صلاحيات منفصلة لكل سياق.', [
       chips('kinds', 'أنواع الهوية', ['المريض', 'الممارس', 'المؤسسة', 'المنشأة', 'الفرع', 'فريق العمل']),
       cards('terms', 'خمسة أشياء مختلفة', [['الهوية', 'من أنت.'], ['العضوية', 'في أي جهة تعمل.'], ['الملكية', 'ما الذي تملكه.'], ['الدخول', 'كيف تثبت أنك أنت.'], ['التفويض', 'ما يحق لك فعله هنا والآن.']]),
       flow('doctor', 'مثال: طبيب خيالي', ['يملك عيادة', 'يملك معملا', 'يعمل في عيادتين مستقلتين', 'يعمل في مستشفيات', 'يستخدم كيورلي كمريض'], 'هوية واحدة ومساحات عمل منفصلة. مشاركة الهوية لا تكشف بيانات جهة لأخرى.'),
     ], [['هل يرى صاحب العمل سجلي كمريض؟', 'لا. سياق المريض منفصل.']]],
-    ['Unified identity', 'One identity, many roles', 'One Kiorly Passport account for the patient, the doctor and the business owner, with separate access for each context.', [
+    ['Unified identity', 'One identity, many roles', 'One Kiorly account for the patient, the doctor and the business owner, with separate access for each context.', [
       chips('kinds', 'Kinds of identity', ['Patient', 'Practitioner', 'Organisation', 'Facility', 'Branch', 'Workforce']),
       cards('terms', 'Five different things', [['Identity', 'Who you are.'], ['Membership', 'Where you work.'], ['Ownership', 'What you own.'], ['Authentication', 'How you prove it is you.'], ['Authorisation', 'What you may do here and now.']]),
       flow('doctor', 'Example: a fictional doctor', ['Owns a clinic', 'Owns a laboratory', 'Works at two independent clinics', 'Works at hospitals', 'Uses Kiorly as a patient'], 'One identity, separate workspaces. Sharing an identity does not expose one organisation’s data to another.'),
@@ -138,43 +138,43 @@ export const PLATFORM_PAGES: SolutionPage[] = [
     ], [['Can a patient turn messages off?', 'Yes, through their preferences.']]]),
   make('integrations', 'passport', false, 'OTHER',
     ['التكاملات', 'ما نربطه، وبأي حالة', 'دليل صريح: ما هو ضمن المنتج، وما يتطلب إعدادا، وما لم يفعل.', [
-      chips('included', 'ضمن المنتج', ['تسجيل الدخول بكيورلي باسبورت', 'الإحالات بين منتجات كيورلي', 'تصدير البيانات']),
+      chips('included', 'ضمن المنتج', ['تسجيل الدخول بحساب كيورلي', 'الإحالات بين منتجات كيورلي', 'تصدير البيانات']),
       chips('setup', 'يتطلب إعدادا أو تحققا', ['سوق كيورلي للمرضى', 'قنوات الرسائل', 'دخول المؤسسات (SCIM)']),
       chips('notLive', 'غير مفعل أو اسأل عنه', ['مزودو الدفع', 'شركات التأمين', 'أجهزة التحليل', 'PACS وأجهزة الأشعة', 'أجهزة نقطة البيع', 'الأنظمة المحاسبية', 'أنظمة المستشفيات'], 'لا نذكر شراكات أو شهادات غير موجودة.'),
     ], [['هل لديكم واجهة برمجية؟', 'التكامل يناقش مع فريقنا.']]],
     ['Integrations', 'What we connect, and its state', 'A plain directory: what is included, what needs set-up and what is not switched on.', [
-      chips('included', 'Included', ['Kiorly Passport sign-in', 'Referrals between Kiorly products', 'Data export']),
+      chips('included', 'Included', ['Kiorly account sign-in', 'Referrals between Kiorly products', 'Data export']),
       chips('setup', 'Needs set-up or verification', ['Kiorly patient marketplace', 'Messaging channels', 'Enterprise provisioning (SCIM)']),
       chips('notLive', 'Not live, or ask us', ['Payment providers', 'Insurers', 'Laboratory analysers', 'PACS and modalities', 'Point-of-sale hardware', 'Accounting systems', 'Hospital systems'], 'We list no partnership or certification that does not exist.'),
     ], [['Do you have an API?', 'Integration is arranged with our team.']]]),
   make('marketplace', 'discover', false, 'OTHER',
-    ['الربط بسوق المرضى', 'اختياري، وبعد التحقق', 'تنشر خدماتك المؤهلة وتستقبل الحجوزات، أو تعمل بمفردك.', [
-      cards('modes', 'نموذجان', [['بمفردك', 'عملاؤك وسجلاتك وسير عملك لك.'], ['متصلا بالسوق', 'نشر الخدمات واستقبال الحجوزات وتنسيق الرعاية بموافقة المريض.']]),
-      { kind: 'week', id: 'compare', title: 'مقارنة', days: ['بمفردك', 'متصلا بالسوق'], rows: [['سجلاتك وعملاؤك', ['لك', 'لك']], ['الفريق والصلاحيات', ['نعم', 'نعم']], ['نشر الخدمات واستقبال الحجوزات', ['لا', 'بعد التحقق']], ['مشاركة المعلومات', ['داخل جهتك', 'بموافقة المريض']], ['الرسوم', ['حسب الباقة', 'حسب الباقة والاتفاق']], ['الهوية', ['كيورلي باسبورت', 'كيورلي باسبورت']]], note: 'تختلف المزايا حسب المنتج.' },
+    ['الربط بسوق المرضى', 'اختياري، وبعد التحقق', 'تنشر خدماتك المؤهلة وتستقبل الحجوزات، أو تكتفي بنظام إدارة المنشأة.', [
+      cards('modes', 'نموذجان', [['نظام إدارة المنشأة فقط', 'عملاؤك وسجلاتك وسير عملك لك.'], ['مع استقبال حجوزات كيورلي', 'نشر الخدمات واستقبال الحجوزات وتنسيق الرعاية بموافقة المريض.']]),
+      { kind: 'week', id: 'compare', title: 'مقارنة', days: ['إدارة المنشأة فقط', 'مع حجوزات كيورلي'], rows: [['سجلاتك وعملاؤك', ['لك', 'لك']], ['الفريق والصلاحيات', ['نعم', 'نعم']], ['نشر الخدمات واستقبال الحجوزات', ['لا', 'بعد التحقق']], ['مشاركة المعلومات', ['داخل جهتك', 'بموافقة المريض']], ['الرسوم', ['حسب الباقة', 'حسب الباقة والاتفاق']], ['الهوية', ['حساب كيورلي', 'حساب كيورلي']]], note: 'تختلف المزايا حسب المنتج.' },
       flow('join', 'خطوات الربط', ['التحقق من البيانات', 'اتفاق خاص', 'نشر الخدمات', 'استقبال الحجوزات']),
     ], [['هل الربط إلزامي؟', 'لا، ويمكن إيقافه.'], ['ما الرسوم؟', 'تشرح في الاتفاق ولا نثبتها في الإعلان.']]],
     ['Marketplace connection', 'Optional, after verification', 'Publish eligible services and receive bookings, or work on your own.', [
       cards('modes', 'Two ways to work', [['On your own', 'Your customers, records and workflow stay yours.'], ['Connected', 'Publish services, receive bookings and coordinate care with the patient’s consent.']]),
-      { kind: 'week', id: 'compare', title: 'Side by side', days: ['On your own', 'Connected'], rows: [['Your records and customers', ['Yours', 'Yours']], ['Staff and access', ['Yes', 'Yes']], ['Publish services, receive bookings', ['No', 'After verification']], ['Information sharing', ['Inside your organisation', 'With the patient’s consent']], ['Fees', ['By plan', 'By plan and agreement']], ['Identity', ['Kiorly Passport', 'Kiorly Passport']]], note: 'Capabilities differ by product.' },
+      { kind: 'week', id: 'compare', title: 'Side by side', days: ['On your own', 'Connected'], rows: [['Your records and customers', ['Yours', 'Yours']], ['Staff and access', ['Yes', 'Yes']], ['Publish services, receive bookings', ['No', 'After verification']], ['Information sharing', ['Inside your organisation', 'With the patient’s consent']], ['Fees', ['By plan', 'By plan and agreement']], ['Identity', ['Kiorly account', 'Kiorly account']]], note: 'Capabilities differ by product.' },
       flow('join', 'Connecting', ['Verification', 'A private agreement', 'Publish services', 'Receive bookings']),
     ], [['Is it required?', 'No, and it can be switched off.'], ['What are the fees?', 'They are set out in the agreement, not hard-coded in marketing.']]]),
   make('about', 'passport', false, 'OTHER',
     ['عن كيورلي', 'منصة صحية واحدة للمرضى ولمقدمي الرعاية', 'كيورلي للمرضى، وكيورلي للأعمال لمقدمي الرعاية، بهوية واحدة.', [
-      cards('what', 'ما نبنيه', [['كيورلي', 'يبحث المريض ويحجز ويحتفظ بسجله.'], ['كيورلي للأعمال', 'منتجات تشغيل للعيادات والصيدليات والمعامل والأشعة والأسنان والتمريض.'], ['كيورلي باسبورت', 'حساب واحد بصلاحيات حسب السياق.']]),
+      cards('what', 'ما نبنيه', [['كيورلي', 'يبحث المريض ويحجز ويحتفظ بسجله.'], ['كيورلي للأعمال', 'منتجات تشغيل للعيادات والصيدليات والمعامل والأشعة والأسنان والتمريض.'], ['حساب كيورلي', 'حساب واحد بصلاحيات حسب السياق.']]),
       cards('principles', 'مبادئنا', [['الاختيار لك', 'كل منتج يعمل وحده، والربط بالسوق اختياري.'], ['الخصوصية', 'كل جهة ترى ما يخصها وما وافق عليه المريض.'], ['الصدق', 'ما لم يتوفر بعد نقول إنه غير متوفر.']]),
     ], [['هل كيورلي مقدم رعاية؟', 'لا. هي منصة تقنية.']]],
     ['About Kiorly', 'One healthcare platform for patients and providers', 'Kiorly for patients, Kiorly for Business for care providers, with one identity.', [
-      cards('what', 'What we build', [['Kiorly', 'Patients search, book and keep their records.'], ['Kiorly for Business', 'Operating products for clinics, pharmacies, labs, imaging, dental and nursing.'], ['Kiorly Passport', 'One account, with access by context.']]),
+      cards('what', 'What we build', [['Kiorly', 'Patients search, book and keep their records.'], ['Kiorly for Business', 'Operating products for clinics, pharmacies, labs, imaging, dental and nursing.'], ['Kiorly account', 'One account, with access by context.']]),
       cards('principles', 'How we work', [['Your choice', 'Each product works alone; the marketplace is optional.'], ['Privacy', 'Each organisation sees its own data and what the patient agreed to.'], ['Candour', 'What is not available yet, we say is not available.']]),
     ], [['Is Kiorly a care provider?', 'No. It is a technology platform.']]]),
   make('help', 'consent', false, 'OTHER',
     ['المساعدة', 'كيف نساعدك', 'إجابات سريعة وطرق الوصول إلينا.', [
       { kind: 'links', id: 'start', title: 'ابدأ من هنا', items: [['join', 'سجّل نشاطك'], ['request-demo', 'اطلب عرضا'], ['pricing', 'الأسعار'], ['contact', 'تواصل معنا']] },
-      cards('account', 'الحساب والدخول', [['تسجيل الدخول', 'من زر تسجيل الدخول أعلى الصفحة بحساب كيورلي باسبورت.'], ['أكثر من نشاط', 'حساب واحد وتبديل بين مساحات العمل.'], ['دعوة الفريق', 'يدعوهم مدير النشاط من مساحة العمل.']]),
+      cards('account', 'الحساب والدخول', [['تسجيل الدخول', 'من زر تسجيل الدخول أعلى الصفحة بحساب كيورلي.'], ['أكثر من نشاط', 'حساب واحد وتبديل بين مساحات العمل.'], ['دعوة الفريق', 'يدعوهم مدير النشاط من مساحة العمل.']]),
     ], [['هل أحتاج بطاقة دفع للتسجيل؟', 'نموذج الاهتمام لا يطلب أي دفع.'], ['هل هذه الصفحة للطوارئ الطبية؟', 'لا. في الطوارئ اتصل بخدمة الإسعاف.']]],
     ['Help', 'How we can help', 'Quick answers and ways to reach us.', [
       { kind: 'links', id: 'start', title: 'Start here', items: [['join', 'Register your business'], ['request-demo', 'Request a demo'], ['pricing', 'Pricing'], ['contact', 'Contact us']] },
-      cards('account', 'Account and sign-in', [['Signing in', 'Use Sign in at the top with your Kiorly Passport account.'], ['More than one business', 'One account; switch between workspaces.'], ['Inviting your team', 'A business admin invites them from the workspace.']]),
+      cards('account', 'Account and sign-in', [['Signing in', 'Use Sign in at the top with your Kiorly account.'], ['More than one business', 'One account; switch between workspaces.'], ['Inviting your team', 'A business admin invites them from the workspace.']]),
     ], [['Do I need a payment card to register?', 'The interest form asks for no payment.'], ['Is this page for medical emergencies?', 'No. In an emergency call the ambulance service.']]]),
   make('resources', 'check', false, 'OTHER',
     ['المصادر', 'اقرأ قبل أن تقرر', 'أدلة داخل الموقع حسب ما تبحث عنه.', [
