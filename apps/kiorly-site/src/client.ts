@@ -67,6 +67,7 @@ else for (const el of stepEls) el.classList.add('is-on');
 // accessible tabs (module selector and journeys)
 for (const list of document.querySelectorAll<HTMLElement>('[role=tablist]')) bindTabs(list);
 
+document.documentElement.classList.add('kx-live');
 // reveal on scroll (skipped entirely when the visitor prefers reduced motion or the browser has no IntersectionObserver)
 const reveals = [...document.querySelectorAll<HTMLElement>('.reveal')];
 if (reduce || typeof IntersectionObserver !== 'function') for (const el of reveals) el.classList.add('is-in');

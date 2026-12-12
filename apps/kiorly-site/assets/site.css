@@ -368,3 +368,12 @@ html[data-kiorly-product=nurse]{--accent:#DB2777;--prod:#DB2777;--prod-text:#D72
 .plan.is-selected{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}.plan .btn[aria-pressed=true]{background:var(--brand-2)}
 .plan-selection{margin:1.25rem 0;padding:1rem 1.25rem;border:1.5px solid var(--brand);border-radius:14px;background:var(--surface)}.plan-selection[hidden]{display:none}.plan-selection p{margin:.2rem 0}.plan-selection .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
 .plan-charges{margin-top:2rem}.plan-charges ul{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.1rem;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr))}.plan-charges li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+/* breadcrumbs (sub-pages) */
+.crumbs{max-width:72rem;margin:0 auto;padding:.75rem 1.25rem 0}.crumbs ol{display:flex;flex-wrap:wrap;gap:.25rem .5rem;list-style:none;margin:0;padding:0;font-size:.875rem;color:var(--muted)}
+.crumbs li+li::before{content:"\203A";margin-inline-end:.5rem}.crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline}
+/* fail-safe: if the page script never reports ready, the reveal state must not hide content (boot.ts sets .no-anim after a delay) */
+.no-anim .reveal{opacity:1!important;transform:none!important;transition:none!important}
+/* 320 px: dashboard KPI cards must not push the page wider than the screen */
+.ws-stats>*{min-width:0}.ws-stats .kc-label,.ws-stats .kc-stat{overflow-wrap:anywhere;white-space:normal}
+/* without the page script the dashboard shows every panel and is very tall: keep the heading and the primary action at the top of the first screen */
+html:not(.js) .hero-grid{align-items:start}
