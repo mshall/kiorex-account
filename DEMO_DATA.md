@@ -1,4 +1,4 @@
-# Kiorex Passport: demo data and manual test guide (DEV ONLY)
+# Kiorly Passport: demo data and manual test guide (DEV ONLY)
 
 > **DEV ONLY / synthetic.** Every name, phone (`+20100000xxxx`), id and code below is fictional and local. The OTP `000000`, the TOTP seeds and the invitation tokens work **only** against the local dev IdP (it refuses to start when `NODE_ENV=production`; the demo seed refuses to run in production, see `scripts/demo-seed-guard.ts`). Workspace index of every demo: [../DEMO_DATA.md](../DEMO_DATA.md). Shared tables (passwords, URLs, persona map): [../TEST_DATA.md](../TEST_DATA.md). Seed-file reference: [Docs/TEST_DATA.md](Docs/TEST_DATA.md).
 > Facts here were checked against the running stack and the `kiorex_account` database on 21 Nov 2026.
@@ -10,7 +10,7 @@ Passport is the shared identity of the ecosystem (phone OTP, passkeys, guardian 
 ## 2. Start and seed
 
 ```bash
-# whole stack (Postgres :5433, Passport :4400, Kiorly :3010, Kiorex :4000, Pharmacy :3100, Lab :3200)
+# whole stack (Postgres :5433, Passport :4400, Kiorly :3010, Kiorly :4000, Pharmacy :3100, Lab :3200)
 e2e/scripts/up.sh                       # from the workspace root; add --build --seed on a fresh machine
 # Passport only
 cd kiorex-account && npm install && npm run dev        # dev IdP + Passport UI on http://localhost:4400
@@ -112,13 +112,13 @@ TOTP: add the secret to any authenticator app (Base32, SHA-1, 30 s, 6 digits). A
 | Org owner (Ahmed, agency owner, Mona) | members, sent invitations, invite/revoke | other orgs' members |
 | Org member (Sara, Dr Amr, Dina Dispatcher, nurses) | the org membership with their role hint | the invitations list of the org, invite/revoke buttons |
 | Ops admin / finance / support | the ops queue after TOTP step-up | any action without a fresh step-up (`acr = mfa`) |
-| Ops super admin | everything above | n/a (super_admin only additionally gates flag changes in the Kiorex ops console) |
+| Ops super admin | everything above | n/a (super_admin only additionally gates flag changes in the Kiorly ops console) |
 
 ## 7. Known limitations
 
 * Mock providers: OTP, invitation and WhatsApp messages are written to the dev inbox and the IdP log (`.e2e/logs/passport.log`); nothing leaves the machine. The `/dev/inbox` page shows OTPs on purpose: dev only.
 * Synthetic passkeys cannot authenticate; real passkey enrolment needs a platform authenticator in the browser.
-* `finance` and `support` are role claims on the account; the Kiorex API and ops console treat every `ops_admin` alike (only `super_admin` is distinct), so finance/support behave as ops admin today.
+* `finance` and `support` are role claims on the account; the Kiorly API and ops console treat every `ops_admin` alike (only `super_admin` is distinct), so finance/support behave as ops admin today.
 * AWS staging uses Cognito: families, organisations, invitations, link requests and TOTP exist **only** in this local dev IdP (see the staging notes in `Docs/TEST_DATA.md`).
 * `+201000000001/2` are shared with the e2e suite: do not change their accounts.
 * Consuming or revoking an invitation (P4/P5) changes the seeded state; `scripts/seed-demo.ts --reset` brings it back.
