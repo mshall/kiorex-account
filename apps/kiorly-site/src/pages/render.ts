@@ -6,6 +6,7 @@ import { MODULES, SECURITY } from '../content';
 import { PRODUCTS } from './products';
 import type { ProductPage, DemoTab } from './types';
 import { twinlitOptions } from './twinlit-data';
+import { twin3dOptions } from './twin3d-data';
 import { SOLUTIONS, type Block, type SolutionPage } from './solutions';
 
 const t = (ar: string, en: string): L10n => ({ ar, en });
@@ -94,6 +95,10 @@ function block(l: Lang, b: Block, alt: boolean): string {
       const options = twinlitOptions(l);
       const kp = (options.data as { kpi: { work: { title: string; value: number; suffix: string } } }).kpi.work;
       return `<section class="sec${alt ? ' alt' : ''}" id="${b.id}" aria-labelledby="${b.id}-h" data-premium="twinlit" data-fallback data-options="${esc(JSON.stringify(options))}"><div class="wrap"><div class="sec-head"><h2 id="${b.id}-h">${esc(b.title)}</h2></div><div data-premium-fallback><p class="kxm-demo-tag">${esc(String(options.note))}</p><div class="kc-card kc-card--dense"><p class="kc-label">${esc(kp.title)}</p><p class="kc-stat kc-stat--dense">${kp.value.toLocaleString(l === 'ar' ? 'ar-EG' : 'en-US')}${esc(kp.suffix)}</p></div></div><div data-premium-host></div></div></section>`;
+    }
+    case 'twin3d': {
+      const options = twin3dOptions(l, b.family);
+      return `<section class="sec${alt ? ' alt' : ''}" id="${b.id}" aria-labelledby="${b.id}-h" data-premium="${b.family}" data-fallback data-options="${esc(JSON.stringify(options))}"><div class="wrap"><div class="sec-head"><h2 id="${b.id}-h">${esc(b.title)}</h2></div><div data-premium-fallback><p class="kxm-demo-tag">${esc(String(options.note))}</p><p class="muted">${esc(String(options.fallback))}</p></div><div data-premium-host></div></div></section>`;
     }
     case 'advisor': {
       const options = JSON.stringify({ label: b.label, note: b.note, prompts: b.prompts });

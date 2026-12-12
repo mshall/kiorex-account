@@ -14,6 +14,7 @@ export type Block =
   | { kind: 'dashboard'; id: string; title: string; tabs: DemoTab[] }
   | { kind: 'links'; id: string; title: string; lead?: string; items: [slug: string, label: string][] }
   | { kind: 'twinlit'; id: string; title: string; lead?: string }
+  | { kind: 'twin3d'; id: string; family: 'sagitta' | 'sulcara'; title: string; lead?: string }
   | { kind: 'advisor'; id: string; title: string; label: string; note: string; prompts: { label: string; reply: string }[] }
   | { kind: 'calculator'; id: string; title: string; price: string; volume: string; cost: string; fixed: string; capacity: string; revenue: string; margin: string; result: string; baseline: string; change: string; less: string; more: string; capped: string; note: string };
 export interface SolutionCopy { name: string; title: string; description: string; h1: string; lead: string; blocks: Block[]; faq: Pair[] }

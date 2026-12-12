@@ -75,3 +75,17 @@ test('digital twin: the licensed dashboard mounts when present and the page keep
   await sec.scrollIntoViewIfNeeded();
   await expect(sec.locator('article.w')).toHaveCount(8, { timeout: 20_000 });
 });
+
+test('digital twin: the licensed 3D views mount when present, keep a fallback and show the anatomy credit', async ({ page }) => {
+  await page.goto('/en/digital-twin/');
+  for (const [id, family] of [['twin-body', 'sagitta'], ['twin-brain', 'sulcara']] as const) {
+    const sec = page.locator(`#${id}`);
+    await expect(sec).toHaveAttribute('data-premium', family);
+    await expect(sec.locator('[data-premium-fallback]')).toContainText('Demo data');
+    const has = await page.evaluate((f) => fetch('/premium/manifest.json').then((r) => r.json()).then((m) => !!m?.families?.[f]).catch(() => false), family);
+    if (!has) continue; // no private package on this build: the fallback is what is shown
+    await sec.scrollIntoViewIfNeeded();
+    await expect(sec.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
+    await expect(sec).toContainText('BodyParts3D');
+  }
+});
