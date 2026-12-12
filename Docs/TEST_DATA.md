@@ -3,6 +3,13 @@
 > **DEV ONLY / synthetic.** Fictional names, phones `+20100000xxxx`, e-mails `@demo.kiorex.test`. Passwords and OTPs here are local dev values, blocked in production.
 > No tax-authority integration; VAT is a plain configurable line. Messaging/PSP/video are mocked. Cross-product index: `TEST_DATA.md` in the workspace root (`kiorex-v2/`).
 
+## Fixed test code on kx-test (12 Dec 2026)
+
+`passport.test.kiorex.com` accepts the fixed code `000000` for the demo patients `+201000001001` to `+201000001012` only (Hoda `+201000001001`, see
+the root TEST_DATA.md for the rest). It does not work for any other number, in particular never for ops or staff numbers. Switched on by the kx-test
+Passport secret bag `/kx/test/passport`: `KX_DEV_OTP_BYPASS=true` plus `KX_DEV_OTP_BYPASS_PHONES=<comma separated numbers>`; applied at the next kx-test
+release. Turn it off by setting `KX_DEV_OTP_BYPASS=false` there. Never set it in pilot or prod (the deploy guard refuses it). Synthetic data only.
+
 ## Run / reset
 ```bash
 npm run db:seed:demo                       # = npx tsx scripts/seed-demo.ts  (idempotent)
