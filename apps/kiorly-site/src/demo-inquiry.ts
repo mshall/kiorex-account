@@ -13,8 +13,15 @@ export const DEMO_TEXT = {
   name: t('اسمك', 'Your name'), phone: t('رقم الهاتف', 'Phone number'), consent: t('أوافق على أن تتواصل معي كيورلي بخصوص هذا الطلب.', 'I agree that Kiorly contacts me about this request.'),
   send: t('أرسل الطلب', 'Send request'), sending: t('جار الإرسال...', 'Sending...'), done: t('تم استلام طلبك. رقمك المرجعي:', 'We received your request. Your reference:'), failed: t('تعذر الإرسال. حاول مرة أخرى.', 'We could not send it. Please try again.'),
   errName: t('أدخل اسمك', 'Enter your name'), errPhone: t('أدخل رقم هاتف صحيحا', 'Enter a valid phone number'), errConsent: t('يجب الموافقة للمتابعة', 'You must agree to continue'),
+  product: t('المنتج', 'Product'), choose: t('اختر...', 'Choose...'), errType: t('اختر المنتج', 'Choose the product'),
   mock: t('نسخة تجريبية: لم يُرسل شيء.', 'Preview: nothing was sent.'),
 };
+/** The six products a demo can be requested for: the keys are the platform's provider types. */
+export const DEMO_TYPES: Array<{ key: string; module: string; ar: string; en: string }> = [
+  { key: 'CLINIC', module: 'CLINIC', ar: 'عيادة', en: 'Clinic' }, { key: 'DENTAL_PRACTICE', module: 'DENTAL', ar: 'عيادة أسنان', en: 'Dental practice' },
+  { key: 'PHARMACY', module: 'PHARMACY', ar: 'صيدلية', en: 'Pharmacy' }, { key: 'LAB', module: 'LAB', ar: 'معمل', en: 'Laboratory' },
+  { key: 'RADIOLOGY_CENTRE', module: 'RADIOLOGY', ar: 'مركز أشعة', en: 'Imaging centre' }, { key: 'NURSE', module: 'NURSE', ar: 'تمريض ورعاية منزلية', en: 'Nursing and home care' },
+];
 export interface DemoState { contactName: string; phone: string; consent: boolean; providerType: string; module?: string }
 export type DemoErrors = Partial<Record<'contactName' | 'phone' | 'consent' | 'providerType', 'required' | 'invalid'>>;
 
@@ -40,6 +47,7 @@ export function buildDemoPayload(s: DemoState, ctx: { env: string; now: Date; lo
 export function mountDemoForm(root: HTMLElement, o: { lang: 'ar' | 'en'; env: string; endpoint: string | null; providerType: string; module?: string }): void {
   const l = o.lang; const x = <K extends keyof typeof DEMO_TEXT>(k: K) => DEMO_TEXT[k][l] as string;
   root.innerHTML = `<form novalidate data-demo-form><h2>${esc(x('title'))}</h2><p>${esc(x('lead'))}</p>
+${o.providerType ? '' : `<div class="field"><label for="dm-type">${esc(x('product'))}</label><select id="dm-type" name="providerType"><option value="">${esc(x('choose'))}</option>${DEMO_TYPES.map((d) => `<option value="${d.key}">${esc(d[l])}</option>`).join('')}</select></div>`}
 <div class="field"><label for="dm-name">${esc(x('name'))}</label><input id="dm-name" name="contactName" autocomplete="name" maxlength="100"></div>
 <div class="field"><label for="dm-phone">${esc(x('phone'))}</label><input id="dm-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30"></div>
 <div class="field trap" aria-hidden="true"><label for="dm-web">Website</label><input id="dm-web" name="website" tabindex="-1" autocomplete="off"></div>
@@ -50,9 +58,9 @@ export function mountDemoForm(root: HTMLElement, o: { lang: 'ar' | 'en'; env: st
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault(); if (busy) return;
     const f = new FormData(form);
-    const s: DemoState = { contactName: String(f.get('contactName') ?? ''), phone: String(f.get('phone') ?? ''), consent: f.get('consent') === 'on', providerType: o.providerType, module: o.module };
+    const s: DemoState = { contactName: String(f.get('contactName') ?? ''), phone: String(f.get('phone') ?? ''), consent: f.get('consent') === 'on', providerType: o.providerType || String(f.get('providerType') ?? ''), module: o.module || DEMO_TYPES.find((d) => d.key === String(f.get('providerType') ?? ''))?.module };
     const e = validateDemo(s);
-    if (Object.keys(e).length) { err.hidden = false; err.textContent = e.contactName ? x('errName') : e.phone ? x('errPhone') : x('errConsent'); return; }
+    if (Object.keys(e).length) { err.hidden = false; err.textContent = e.providerType ? x('errType') : e.contactName ? x('errName') : e.phone ? x('errPhone') : x('errConsent'); return; }
     err.hidden = true; busy = true; status.textContent = x('sending');
     const website = String(f.get('website') ?? '');
     if (website) { status.textContent = `${x('done')} KL-XXXXXXXX`; busy = false; return; } // a filled honeypot gets a fake success

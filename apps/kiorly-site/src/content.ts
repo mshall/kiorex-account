@@ -17,9 +17,10 @@ export const HERO = {
   title: t('كيورلي للأعمال: كل ما يحتاجه مقدم الرعاية الصحية في مكان واحد', 'Kiorly for Business: everything a care provider needs, in one place'),
   description: t('كيورلي للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان والتمريض والمستشفيات والسلاسل. يعمل وحده، أو متصلا بسوق كيورلي للمرضى. بالعربية والإنجليزية.', 'Kiorly for clinics, pharmacies, laboratories, imaging centres, dental practices, nurses, hospitals and chains. Works on its own, or connected to the Kiorly patient marketplace. Arabic and English.'),
   eyebrow: t('منصة مقدمي الرعاية الصحية', 'The platform for care providers'),
-  h1: t('أدر أعمالك الصحية، واربط خدماتك، وانمُ بذكاء.', 'Run your healthcare business. Connect your care. Grow intelligently.'),
-  lead: t('نظام واحد للعيادات والأسنان والصيدليات والمعامل والأشعة والتمريض. استخدمه وحده، أو اربطه بسوق كيورلي ليحجز المرضى معك.', 'One system for clinics, dental practices, pharmacies, labs, imaging and nursing. Use it on its own, or connect to the Kiorly marketplace so patients can book you.'),
-  cta: t('ابدأ نشاطك', 'Start your business'), ctaSecondary: t('استكشف المنتجات', 'Explore products'),
+  h1: t('أدِر منشأتك الطبية من مكان واحد', 'Run your medical facility from one place'),
+  lead: t('نظّم حجوزاتك، تابع المرضى والتحصيلات والفريق، واستقبل مرضى جدد من كيورلي عندما تختار تفعيل الربط', 'Organise your bookings, follow your patients, collections and team, and receive new patients from Kiorly when you choose to turn the connection on'),
+  // «جرّب النظام» only once a self-service trial is actually enabled; until then the primary action is a demo request
+  cta: t('اطلب تجربة', 'Request a demo'), ctaSecondary: t('شاهد عرضًا تفاعليًا', 'Watch an interactive demo'),
   points: t(['يعمل بالعربية والإنجليزية من اليمين إلى اليسار', 'يعمل وحده دون سوق كيورلي', 'أنت من يقرر الربط بسوق كيورلي'], ['Arabic and English, right to left and left to right', 'Works on its own, without the marketplace', 'You decide whether to connect to the Kiorly marketplace']),
   alt: t('رحلة مريض واحد عبر كيورلي كلينيك ولاب وراديولوجي وللأسنان وفارماسي', 'One patient journey across Kiorly Clinic, Lab, Radiology, Dental and Pharmacy'),
 };
