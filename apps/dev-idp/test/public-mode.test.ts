@@ -96,3 +96,17 @@ describe('a public-mode server', () => {
     expect((await idp.pool.query(`SELECT secret FROM totp_credentials WHERE sub = $1`, [sub])).rows[0].secret).toBe('GENERATEDOUTSIDEGIT');
   });
 });
+
+describe('a fixed test code limited to named personas (KX_DEV_OTP_BYPASS_PHONES)', () => {
+  let idp: DevIdp; const port = 4850 + (process.pid % 100); const schema = `kx_test_only_${process.pid}_${port}`;
+  const env = { KX_DEV_OTP_BYPASS_PHONES: '+201000001001, +201000001002' };
+  beforeAll(async () => {
+    const runtime = { ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: `http://localhost:${port}`, KX_DB_SCHEMA: schema, KX_TRUST_PROXY: 'true', DEV_IDP_PUBLIC: 'true', KX_DEV_OTP_BYPASS: 'true', KX_COOKIE_KEYS: 'c'.repeat(40), KX_FAKE_UPSTREAM_PORT: '0', ...(process.env.TEST_DATABASE_URL ? { DATABASE_URL: process.env.TEST_DATABASE_URL } : {}) }), providerSsoEnabled: false };
+    idp = await createApp({ runtime, cfg: structuredClone(cfg), quiet: true, env });
+  });
+  afterAll(async () => { await dropSchema(idp.pool, schema).catch(() => undefined); await idp.close(); });
+  it('accepts the fixed code for the named patient personas only, never for ops or staff numbers', () => {
+    expect([...idp.testNumbers].sort()).toEqual(['+201000001001', '+201000001002']);
+    expect(idp.testNumbers).not.toContain('+201000000099');
+  });
+});

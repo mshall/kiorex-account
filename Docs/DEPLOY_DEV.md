@@ -45,7 +45,7 @@ Required (public mode):
 * Demo-account seeding on a public deployment is insert-if-missing only and never writes TOTP secrets: the published dev TOTP secrets of this public repository are not put into a hosted database, and a container restart does not revert roles, names or TOTP secrets an operator provisioned (local runs still reconcile every start).
 * The fake hospital SSO button (`account.provider_sso`, a dev convenience) is hidden on a public deployment unless `KX_FLAG_ACCOUNT_PROVIDER_SSO=true` is set explicitly; local runs keep it.
 
-Optional: `KX_DEV_OTP_BYPASS`, `KX_DEV_ENDPOINTS`, `KX_DEV_TEST_USERS`, `KX_RUN_DEMO_SEED` (also set `KIOREX_ENV=dev` so the seed guard can see a non-production environment), `KX_FLAG_ACCOUNT_PASSKEYS`, `KX_FLAG_ACCOUNT_PROVIDER_SSO`, `OTP_TEST_NUMBERS`, `SMS_*`, `WHATSAPP_*`, `HOST`, `PORT`.
+Optional: `KX_DEV_OTP_BYPASS_PHONES` (comma separated E.164 numbers; with `KX_DEV_OTP_BYPASS=true` the fixed code `000000` is accepted for those seeded numbers only, never for ops or staff numbers; kx-test uses the demo patients `+201000001001` to `+201000001012`), `KX_DEV_OTP_BYPASS`, `KX_DEV_ENDPOINTS`, `KX_DEV_TEST_USERS`, `KX_RUN_DEMO_SEED` (also set `KIOREX_ENV=dev` so the seed guard can see a non-production environment), `KX_FLAG_ACCOUNT_PASSKEYS`, `KX_FLAG_ACCOUNT_PROVIDER_SSO`, `OTP_TEST_NUMBERS`, `SMS_*`, `WHATSAPP_*`, `HOST`, `PORT`.
 
 ### Client URIs without editing code
 
