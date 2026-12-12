@@ -265,9 +265,13 @@ describe('landing chapters', () => {
     for (const l of ['ar', 'en'] as const) {
       const h = read(out, `${l}/index.html`);
       expect(h.match(/<li class="vcard /g)).toHaveLength(6);
-      const surgical = /<section class="sec alt" id="surgical"[\s\S]*?<\/section>/.exec(h)![0];
-      expect(surgical).toContain(l === 'ar' ? 'معاينة' : 'Preview');
-      expect(surgical).not.toMatch(/book surgery|احجز عمليت/i);
+      // surgery lives under solutions: the home page links to it, and its own page is labelled a preview with no booking claim
+      const sol = /<section class="sec alt" id="solutions"[\s\S]*?<\/section>/.exec(h)![0];
+      expect(sol).toContain(`/${l}/surgical-partners/`);
+      expect(h).not.toContain('id="surgical"');
+      const page = read(out, `${l}/surgical-partners/index.html`);
+      expect(page).toContain(l === 'ar' ? 'معاينة' : 'Preview');
+      expect(page).not.toMatch(/book surgery|احجز عمليت/i);
       expect(h).toContain(l === 'ar' ? 'المساعد غير متاح للعموم بعد' : 'The assistant is not generally available yet');
       expect(h).toContain(l === 'ar' ? 'بيانات تجريبية' : 'Demo data');
     }
@@ -278,6 +282,6 @@ describe('landing chapters', () => {
     const h = read(out, 'en/index.html');
     expect(h).toContain(`<script src="/assets/${name}" defer></script>`);
     expect(h).not.toMatch(/\sstyle="/); // the policy is style-src 'self'
-    for (const line of ['Summarise this morning', 'Inquiry', 'Surgical partners']) expect(h).toContain(line);
+    for (const line of ['Summarise this morning', 'Surgical partners']) expect(h).toContain(line);
   });
 });

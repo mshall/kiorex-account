@@ -62,7 +62,7 @@ test.describe('language, layout and navigation', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       if (width < 1120) {
         const btn = page.locator('[data-menu-toggle]'); await expect(btn).toBeVisible(); await btn.click(); await expect(btn).toHaveAttribute('aria-expanded', 'true');
-        await expect(page.locator('#site-nav').getByRole('link', { name: lang === 'ar' ? 'الباقات' : 'Plans' })).toBeVisible();
+        await expect(page.locator('#site-nav').getByRole('link', { name: lang === 'ar' ? 'الأسعار' : 'Pricing' })).toBeVisible();
         await page.keyboard.press('Escape'); await expect(btn).toHaveAttribute('aria-expanded', 'false');
       }
     });
@@ -80,7 +80,7 @@ test.describe('language, layout and navigation', () => {
   });
   test('in-page navigation reaches the sections and marks the one being read', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/en/');
-    await page.locator('#site-nav').getByRole('link', { name: 'Security' }).click(); await expect(page.locator('#security-h')).toBeInViewport();
+    await page.locator('#site-nav').getByRole('link', { name: 'Solutions' }).click(); await expect(page.locator('#solutions-h')).toBeInViewport();
     await expect(page.locator('#site-nav a[aria-current=true]')).toHaveText('Security');
   });
   test('unknown paths show the 404 page, whose links go to the home page sections', async ({ page }) => {
