@@ -1,5 +1,5 @@
 /**
- * Kiorex Passport DEV-ONLY demo seed (synthetic data, see TEST_DATA.md).
+ * Kiorly Passport DEV-ONLY demo seed (synthetic data, see TEST_DATA.md).
  *   npx tsx scripts/seed-demo.ts            idempotent upsert (also (re)applies config/seed-users.json accounts + TOTP)
  *   npx tsx scripts/seed-demo.ts --reset    first removes ONLY the demo records (subs 01HZKXD*, demo_* ids, org_demo_*)
  * The running dev IdP reads config/seed-users.json at boot for the 000000 OTP test-number list: restart it after the first run.

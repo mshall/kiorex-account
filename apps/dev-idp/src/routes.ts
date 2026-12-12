@@ -8,7 +8,7 @@ import { HttpError } from './services.js';
 import { readBody, send, clientIp } from './http.js';
 import { signAccessToken } from './tokens.js';
 import { KiorlyRoles, KIORLY_ROLES } from './kiorly-roles.js';
-import { requestStats, slo } from '@kiorex/engines';
+import { requestStats, slo } from '@kiorly/engines';
 
 /** E50: Passport availability objective (sign-in is on every product's critical path). Measured per process; fleet availability needs the load balancer. */
 export const PASSPORT_SLO = { name: 'passport-availability', target: 0.999 };
@@ -27,7 +27,7 @@ async function json(req: IncomingMessage): Promise<Record<string, unknown>> {
 /** Clock difference tolerated for an `auth_time` slightly ahead of now. */
 export const STEP_UP_CLOCK_SKEW_S = 60;
 
-/** Same rule as the Kiorex API guard: MFA acr, `mfa` in amr, and `auth_time` in epoch seconds neither older than the window nor in the future. */
+/** Same rule as the Kiorly API guard: MFA acr, `mfa` in amr, and `auth_time` in epoch seconds neither older than the window nor in the future. */
 export function isFreshStepUp(c: { acr?: string; amr?: string[]; authTime?: number }, su: { freshnessSeconds: number; acr: { mfa: string } }, now: number): boolean {
   if (c.acr !== su.acr.mfa || !c.amr?.includes('mfa') || typeof c.authTime !== 'number' || !Number.isFinite(c.authTime) || c.authTime <= 0) return false;
   const age = now - c.authTime;
