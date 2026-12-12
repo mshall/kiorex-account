@@ -10,6 +10,7 @@ const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
 export const DEMO = {
   tag: t('بيانات تجريبية', 'Demo data'),
   pricing: t('الباقات والأسعار', 'See pricing'),
+  compare: t('قارن الباقات', 'Compare plans'),
 };
 
 export const SURGICAL = {

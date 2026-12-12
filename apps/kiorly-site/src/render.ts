@@ -95,13 +95,13 @@ function demoWorkspace(l: Lang): string {
     const rows = d.rows.map(([at, what, chip]) => `<li class="kc-row"><bdi class="ws-at">${esc(at)}</bdi><span class="kc-row-main"><span class="kc-row-title">${esc(what)}</span></span><span class="kc-chip kc-chip--quiet">${esc(chip)}</span></li>`).join('');
     return `<div role="tabpanel" class="ws-panel ws-${id}" id="ws-${id}" aria-labelledby="ws-tab-${id}"${i ? ' hidden' : ''}><p class="ws-title">${esc(d.title)}</p><div class="ws-stats">${stats}</div><div class="ws-cols"><div class="kc-card"><p class="kc-label">${esc(d.listTitle)}</p><ul class="kc-list">${rows}</ul></div><div class="ws-side"><div class="kc-card"><p class="kc-label">${esc(d.todoTitle)}</p><ul class="ws-todo">${d.todos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="kc-card ws-draft"><p class="kc-label">${esc(WORKSPACE.draftLabel[l])}</p><p>${esc(d.draft)}</p></div></div></div></div>`;
   }).join('');
-  return `<aside class="demo-frame" aria-label="${esc(WORKSPACE.region[l])}"><div class="demo-tilt" data-tilt><div class="demo-head"><div class="ws-tabs" role="tablist" aria-label="${esc(WORKSPACE.tabs[l])}">${tabs}</div><span class="kxm-demo-tag">${esc(DEMO.tag[l])}</span></div>${panels}</div></aside>`;
+  return `<aside class="demo-frame" id="workspace-demo" aria-label="${esc(WORKSPACE.region[l])}"><div class="demo-tilt" data-tilt><div class="demo-head"><div class="ws-tabs" role="tablist" aria-label="${esc(WORKSPACE.tabs[l])}">${tabs}</div><span class="kxm-demo-tag">${esc(DEMO.tag[l])}</span></div>${panels}</div></aside>`;
 }
 
 function hero(cfg: SiteConfig, l: Lang): string {
   return `<section class="hero" id="top" aria-labelledby="hero-h"><div class="hero-bg" aria-hidden="true"></div><div class="kxm-scene kxm-backdrop" data-scene="light" aria-hidden="true"></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow pill">${esc(HERO.eyebrow[l])}</p><h1 id="hero-h">${esc(HERO.h1[l])}</h1><p class="lead">${esc(HERO.lead[l])}</p>
-<p class="row"><a class="btn big" href="#join" data-join-mode="">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#verticals">${esc(HERO.ctaSecondary[l])}</a><a class="text-link" href="#plans">${esc(DEMO.pricing[l])}</a></p>
+<p class="row"><a class="btn big" href="#demo-request">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#workspace-demo">${esc(HERO.ctaSecondary[l])}</a><a class="text-link" href="#plans">${esc(DEMO.compare[l])}</a></p>
 </div>
 ${demoWorkspace(l)}</div></section>`;
 }
@@ -230,6 +230,10 @@ function faq(cfg: SiteConfig, l: Lang): string {
 <div class="final-cta reveal"><h3>${esc(FINAL.title[l])}</h3><p>${esc(FINAL.lead[l])}</p><p><a class="btn big kxm-glow" href="#join" data-join-mode="">${esc(FINAL.cta[l])}</a></p></div></div></section>`;
 }
 
+function demoRequest(cfg: SiteConfig, l: Lang): string {
+  return `<section class="sec alt" id="demo-request" aria-label="${esc(PAGE_L.demo[l])}"><div class="wrap narrow"><div class="join-card" data-demo data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-type="" data-module=""></div></div></section>`;
+}
+
 function join(cfg: SiteConfig, l: Lang): string {
   return `<section class="sec join" id="join" aria-labelledby="join-h"><div class="wrap narrow"><div class="sec-head reveal"><p class="eyebrow">${esc(NAV.join[l])}</p><h2 id="join-h">${esc(JOIN.title[l])}</h2><p class="lead">${esc(JOIN.lead[l])}</p></div>
 ${cfg.leadEndpoint ? '' : `<div class="alert" role="note" data-mock-banner>${esc(JOIN.mockBanner[l])}</div>`}<noscript><p class="alert">${esc(JOIN.noscript[l])}${cfg.contactEmail ? ` <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a>` : ''}</p></noscript>
@@ -242,7 +246,7 @@ function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: 
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
-  const main = [hero(cfg, l), demo(l, COMMAND[l], PAGE_L.command[l]), verticals(cfg, l), screens(l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), orbit(l), modes(cfg, l), intelligence(l), eye(l), assistant(l), anatomy(l), handAtlas(l), wholePerson(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), join(cfg, l)].join('\n');
+  const main = [hero(cfg, l), demo(l, COMMAND[l], PAGE_L.command[l]), verticals(cfg, l), screens(l), modules(cfg, l), surgical(cfg, l), connected(cfg, l), orbit(l), modes(cfg, l), intelligence(l), eye(l), assistant(l), anatomy(l), handAtlas(l), wholePerson(l), how(cfg, l), audience(cfg, l), platform(cfg, l), flows(cfg, l), security(cfg, l), plans(cfg, l), faq(cfg, l), demoRequest(cfg, l), join(cfg, l)].join('\n');
   return shell(cfg, l, cfg.seo?.text[l]?.title ?? HERO.title[l], cfg.seo?.text[l]?.description ?? HERO.description[l], a, main);
 }
 

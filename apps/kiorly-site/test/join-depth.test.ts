@@ -69,3 +69,17 @@ describe('product pages answer the buyer before they sign (07)', () => {
     expect(PRACTICAL.en.find((r) => r.id === 'portability')!.text).toMatch(/does not delete your records/);
   });
 });
+
+describe('home page: founder headline and demo-first actions (07)', () => {
+  it('builds both languages with the approved headline, a demo request, the interactive demo link and the plan comparison', async () => {
+    const { mkdtempSync, readFileSync, rmSync } = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path'); const { buildSite } = await import('../src/build');
+    const out = mkdtempSync(path.join(os.tmpdir(), 'kiorly-home-')); try {
+      await buildSite(cfg, out);
+      const ar = readFileSync(path.join(out, 'ar/index.html'), 'utf8'); const en = readFileSync(path.join(out, 'en/index.html'), 'utf8');
+      expect(ar).toContain('أدِر منشأتك الطبية من مكان واحد'); expect(ar).toContain('اطلب تجربة'); expect(ar).toContain('شاهد عرضًا تفاعليًا'); expect(ar).toContain('قارن الباقات');
+      expect(ar).toContain('واستقبل مرضى جدد من كيورلي عندما تختار تفعيل الربط');
+      expect(en).toContain('Run your medical facility from one place'); expect(en).toContain('Request a demo'); expect(en).toContain('Compare plans');
+      for (const h of [ar, en]) { expect(h).toContain('href="#demo-request"'); expect(h).toContain('id="demo-request"'); expect(h).toContain('id="workspace-demo"'); expect(h).toContain('data-demo'); expect(h).not.toContain('جرّب النظام'); }
+    } finally { rmSync(out, { recursive: true, force: true }); }
+  });
+});
