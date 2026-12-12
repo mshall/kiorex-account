@@ -51,7 +51,9 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   // Only products that are available are described as applications. Coming-soon products, prices, ratings and reviews are never marked up. No SearchAction: the site has no search.
   const apps = MODULE_ORDER.filter((id) => !MODULES[id][l].status && ['clinic', 'pharmacy', 'lab', 'nurse', 'dental', 'radiology', 'staff'].includes(id)).map((id) => ({ '@type': 'SoftwareApplication', name: MODULES[id][l].name, description: MODULES[id][l].pitch, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: l, publisher: { '@id': `${cfg.origin}/#organization` } }));
   const page = { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: l, isPartOf: { '@id': `${cfg.origin}/#website` }, about: { '@id': `${cfg.origin}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 } };
-  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, site, page, ...apps, { '@type': 'FAQPage', mainEntity: faq }].filter(graphFilter(cfg.seo)) }).replace(/</g, '\\u003c');
+  const crumbs = slug ? breadcrumbTrail(cfg, l, slug, title) : [];
+  const crumbLd = crumbs.length >= 2 ? [{ '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })) }] : [];
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, site, page, ...crumbLd, ...apps, { '@type': 'FAQPage', mainEntity: faq }].filter(graphFilter(cfg.seo)) }).replace(/</g, '\\u003c');
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#3730A3">
@@ -236,9 +238,24 @@ ${cfg.leadEndpoint ? '' : `<div class="alert" role="note" data-mock-banner>${esc
 <div class="join-card reveal" data-join data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-preview="${cfg.previewBanner}"></div>${applyBlock(cfg, l)}</div></section>`;
 }
 
+
+/** Breadcrumb trail for a sub-page: Home > (Products, when the page is a product page) > this page. Absolute URLs, the same ones the sitemap lists. */
+export function breadcrumbTrail(cfg: SiteConfig, l: Lang, slug: string, title: string): { name: string; url: string }[] {
+  const home = { name: l === 'ar' ? 'كيورلي للأعمال' : 'Kiorly for Business', url: `${cfg.origin}${urlPath(l)}` };
+  const own = { name: title.split(/\s[|–—]\s/)[0]!.trim(), url: `${cfg.origin}${urlPath(l)}${slug}` };
+  if (slug === 'products/') return [home, own];
+  const isProduct = PRODUCTS.some((p) => `${p.slug}/` === slug);
+  return isProduct ? [home, { name: PAGE_L.products[l], url: `${cfg.origin}${urlPath(l)}products/` }, own] : [home, own];
+}
+const breadcrumbNav = (cfg: SiteConfig, l: Lang, slug: string, title: string): string => {
+  const c = breadcrumbTrail(cfg, l, slug, title);
+  if (c.length < 2) return '';
+  return `<nav class="crumbs" aria-label="${l === 'ar' ? 'مسار التنقل' : 'Breadcrumb'}"><ol>${c.map((x, i) => (i === c.length - 1 ? `<li aria-current="page">${esc(x.name)}</li>` : `<li><a href="${x.url.replace(cfg.origin, '')}">${esc(x.name)}</a></li>`)).join('')}</ol></nav>`;
+};
+
 function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[]; product?: string } = {}): string {
   const product = opts.product ?? 'business';
-  return `<!doctype html><html lang="${l}" dir="${dir(l)}" data-kiorly-product="${product}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${main}</main>${footer(cfg, l, opts.base, product)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>`}</body></html>`;
+  return `<!doctype html><html lang="${l}" dir="${dir(l)}" data-kiorly-product="${product}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${opts.slug ? breadcrumbNav(cfg, l, opts.slug, title) : ''}${main}</main>${footer(cfg, l, opts.base, product)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>`}</body></html>`;
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
