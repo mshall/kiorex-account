@@ -46,6 +46,8 @@ export const FORM = {
   failed: t('تعذر إرسال الطلب. تحقق من الاتصال وحاول مرة أخرى. بياناتك محفوظة في النموذج.', 'We could not send your request. Check your connection and try again. Your answers are still in the form.'),
   rate: t('طلبات كثيرة من هذا الاتصال. حاول بعد قليل.', 'Too many requests from this connection. Please try again shortly.'),
   conflict: t('تم استخدام هذا الإرسال لطلب مختلف. حدّث الصفحة وحاول مجددا.', 'This submission was used for a different request. Reload the page and try again.'),
+  draftRestored: t('استعدنا اختياراتك السابقة. بيانات التواصل والتراخيص والموافقة لا تُحفظ، فأدخلها من جديد.', 'We restored your earlier choices. Contact details, licence numbers and consent are never saved: enter them again.'),
+  draftDiscard: t('ابدأ من جديد', 'Start again'),
   loadingConfig: t('جار تحميل النموذج...', 'Loading the form...'),
   type: t('النوع', 'Type'), mode: t('الوضع', 'Mode'),
 };

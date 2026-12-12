@@ -7,6 +7,7 @@ import { PRODUCTS } from './products';
 import type { ProductPage, DemoTab } from './types';
 import { twinlitOptions } from './twinlit-data';
 import { twin3dOptions } from './twin3d-data';
+import { PRACTICAL, PRACTICAL_LEAD, PRACTICAL_TITLE } from './practical';
 import { SOLUTIONS, type Block, type SolutionPage } from './solutions';
 
 const t = (ar: string, en: string): L10n => ({ ar, en });
@@ -36,7 +37,7 @@ const cards = (xs: [string, string][], cls = 'three') => `<ul class="cards ${cls
 const joinHref = (l: Lang, p: ProductPage) => `/${l}/?module=${p.join.module}&amp;type=${p.join.type}#join`;
 /** The visitor picks a role and sees what that role does. */
 const roleTabs = (label: string, roles: [string, string][]) => `<div class="tabs"><div role="tablist" aria-label="${esc(label)}" class="ftabs">${roles.map(([name], i) => `<button type="button" role="tab" class="ftab" id="role-tab-${i}" aria-controls="role-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(name)}</button>`).join('')}</div>${roles.map(([name, text], i) => `<div role="tabpanel" class="fpanel card pd-role" id="role-panel-${i}" aria-labelledby="role-tab-${i}"${i ? ' hidden' : ''}><h3>${esc(name)}</h3><p>${esc(text)}</p></div>`).join('')}</div>`;
-const ctas = (l: Lang, p: ProductPage) => `<p class="row"><a class="btn big" href="${joinHref(l, p)}">${esc(L.start[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="${joinHref(l, p)}">${esc(L.demo[l])}</a><a class="text-link" href="/${l}/#plans">${esc(L.pricing[l])}</a></p>`;
+const ctas = (l: Lang, p: ProductPage) => `<p class="row"><a class="btn big" href="${joinHref(l, p)}">${esc(L.start[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#demo-request">${esc(L.demo[l])}</a><a class="text-link" href="/${l}/#plans">${esc(L.pricing[l])}</a></p>`;
 
 /** The static dashboard. The licensed one, when present, takes its place with the same data. */
 export function demo(l: Lang, data: DemoTab[], title: string): string {
@@ -60,10 +61,12 @@ export function productBody(cfg: SiteConfig, l: Lang, p: ProductPage): string {
     sec('action', L.action[l], `<p class="center-text"><span class="vstat is-beta">${esc(L.signal[l])}</span> ${esc(c.action.signal)}</p><ol class="chain">${c.action.steps.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol><p class="muted center-text">${esc(L.actionNote[l])}</p>`),
     sec('modes', L.modes[l], `<div class="mode-grid"><article class="mode-card reveal"><h3>${esc(L.alone[l])}</h3>${ticks(m.standalone)}</article><article class="mode-card is-connected reveal"><h3>${esc(L.connected[l])}</h3>${ticks(m.connected)}</article></div>`, true),
     sec('integrations', L.integrations[l], `<ul class="pd-int">${c.integrations.map(([name, st]) => `<li><span>${esc(name)}</span><span class="vstat ${st === 'included' ? 'is-ok' : 'is-beta'}">${esc(L.st[st][l])}</span></li>`).join('')}</ul>`),
+    sec('practical', PRACTICAL_TITLE[l], `<ul class="pd-int">${PRACTICAL[l].map((r) => `<li data-practical="${r.id}"><span><strong>${esc(r.title)}</strong> ${esc(r.text)}</span><span class="vstat ${r.state === 'included' ? 'is-ok' : 'is-beta'}">${esc(L.st[r.state][l])}</span></li>`).join('')}</ul>`, false, PRACTICAL_LEAD[l]),
     sec('security', L.security[l], cards(SECURITY.items[l].slice(0, 3).map((x) => [x.title, x.text])), true),
     sec('app', L.app[l], `<p class="center-text">${esc(L.appText[l])}</p>`),
     sec('start', L.plans[l], `<ol class="chain">${L.steps.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s[l])}</p></li>`).join('')}</ol><p class="center-text muted">${esc(L.plansText[l])}</p><div class="center-text">${ctas(l, p)}</div>`, true),
     sec('faq', L.faq[l], `<div class="faq">${c.faq.map(([q, a]) => `<details><summary>${esc(q)}${icon('plus', 'ic plus')}</summary><p>${esc(a)}</p></details>`).join('')}</div>`),
+    `<section class="sec alt" id="demo-request" aria-label="${esc(L.demo[l])}"><div class="wrap"><div class="join-card" data-demo data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-type="${p.join.type}" data-module="${p.join.module}"></div></div></section>`,
   ].join('\n');
 }
 

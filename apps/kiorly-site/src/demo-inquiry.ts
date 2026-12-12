@@ -1,0 +1,67 @@
+/**
+ * Short demo inquiry (Depth Master 07): a name, a phone number, the product and consent. It is NOT a registration: no facility name, no licence, no choice of mode.
+ * The platform stores it with intent DEMO; it cannot start onboarding or publication until a person converts it. Mirrors apps/api/src/leads/lead-validation.ts.
+ */
+import type { L10n } from './config';
+import { CONSENT_TEXT_VERSION } from './form-text';
+import { normalisePhone } from './lead';
+import { esc } from './html';
+
+const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+export const DEMO_TEXT = {
+  title: t('اطلب تجربة', 'Request a demo'), lead: t('اترك اسمك ورقمك ويتواصل معك فريقنا. لا تسجيل للمنشأة ولا مستندات في هذه الخطوة.', 'Leave your name and number and our team will contact you. No facility registration and no documents at this step.'),
+  name: t('اسمك', 'Your name'), phone: t('رقم الهاتف', 'Phone number'), consent: t('أوافق على أن تتواصل معي كيورلي بخصوص هذا الطلب.', 'I agree that Kiorly contacts me about this request.'),
+  send: t('أرسل الطلب', 'Send request'), sending: t('جار الإرسال...', 'Sending...'), done: t('تم استلام طلبك. رقمك المرجعي:', 'We received your request. Your reference:'), failed: t('تعذر الإرسال. حاول مرة أخرى.', 'We could not send it. Please try again.'),
+  errName: t('أدخل اسمك', 'Enter your name'), errPhone: t('أدخل رقم هاتف صحيحا', 'Enter a valid phone number'), errConsent: t('يجب الموافقة للمتابعة', 'You must agree to continue'),
+  mock: t('نسخة تجريبية: لم يُرسل شيء.', 'Preview: nothing was sent.'),
+};
+export interface DemoState { contactName: string; phone: string; consent: boolean; providerType: string; module?: string }
+export type DemoErrors = Partial<Record<'contactName' | 'phone' | 'consent' | 'providerType', 'required' | 'invalid'>>;
+
+export function validateDemo(s: DemoState, dialCode = '+20'): DemoErrors {
+  const e: DemoErrors = {};
+  const n = s.contactName.trim();
+  if (!n || n.length > 100 || /[\u0000-\u001f\u007f<>]/.test(n)) e.contactName = 'required';
+  if (!s.phone.trim() || s.phone.length > 30 || !normalisePhone(s.phone, dialCode)) e.phone = 'invalid';
+  if (!s.consent) e.consent = 'required';
+  if (!s.providerType) e.providerType = 'required';
+  return e;
+}
+export function buildDemoPayload(s: DemoState, ctx: { env: string; now: Date; locale: 'ar' | 'en'; dialCode?: string; website?: string }): Record<string, unknown> {
+  const o: Record<string, unknown> = {
+    source: 'kiorly-site', env: ctx.env, submittedAt: ctx.now.toISOString(), intent: 'DEMO', providerType: s.providerType, contactName: s.contactName.trim(),
+    phone: normalisePhone(s.phone, ctx.dialCode ?? '+20'), locale: ctx.locale, consent: { accepted: true, textVersion: CONSENT_TEXT_VERSION },
+  };
+  if (s.module) o.modules = [s.module];
+  if (ctx.website) o.website = ctx.website;
+  return o;
+}
+
+export function mountDemoForm(root: HTMLElement, o: { lang: 'ar' | 'en'; env: string; endpoint: string | null; providerType: string; module?: string }): void {
+  const l = o.lang; const x = <K extends keyof typeof DEMO_TEXT>(k: K) => DEMO_TEXT[k][l] as string;
+  root.innerHTML = `<form novalidate data-demo-form><h2>${esc(x('title'))}</h2><p>${esc(x('lead'))}</p>
+<div class="field"><label for="dm-name">${esc(x('name'))}</label><input id="dm-name" name="contactName" autocomplete="name" maxlength="100"></div>
+<div class="field"><label for="dm-phone">${esc(x('phone'))}</label><input id="dm-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30"></div>
+<div class="field trap" aria-hidden="true"><label for="dm-web">Website</label><input id="dm-web" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="field check"><input id="dm-consent" name="consent" type="checkbox"><label for="dm-consent">${esc(x('consent'))}</label></div>
+<p class="err" role="alert" data-err hidden></p><button class="btn" type="submit">${esc(x('send'))}</button><p class="status" role="status" tabindex="-1" data-status></p></form>`;
+  const form = root.querySelector<HTMLFormElement>('[data-demo-form]')!; const err = root.querySelector<HTMLElement>('[data-err]')!; const status = root.querySelector<HTMLElement>('[data-status]')!;
+  let idem = ''; let busy = false;
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); if (busy) return;
+    const f = new FormData(form);
+    const s: DemoState = { contactName: String(f.get('contactName') ?? ''), phone: String(f.get('phone') ?? ''), consent: f.get('consent') === 'on', providerType: o.providerType, module: o.module };
+    const e = validateDemo(s);
+    if (Object.keys(e).length) { err.hidden = false; err.textContent = e.contactName ? x('errName') : e.phone ? x('errPhone') : x('errConsent'); return; }
+    err.hidden = true; busy = true; status.textContent = x('sending');
+    const website = String(f.get('website') ?? '');
+    if (website) { status.textContent = `${x('done')} KL-XXXXXXXX`; busy = false; return; } // a filled honeypot gets a fake success
+    idem ||= (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '');
+    try {
+      if (!o.endpoint) { status.textContent = `${x('mock')} ${x('done')} KL-SAMPLE00`; return; }
+      const r = await fetch(o.endpoint, { method: 'POST', headers: { 'content-type': 'application/json', 'Idempotency-Key': idem }, body: JSON.stringify(buildDemoPayload(s, { env: o.env, now: new Date(), locale: l })), credentials: 'omit', referrerPolicy: 'no-referrer' });
+      const j = (await r.json().catch(() => ({}))) as { reference?: string };
+      if (r.status === 201 || r.status === 200) { status.textContent = `${x('done')} ${j.reference ?? ''}`; form.reset(); idem = ''; } else status.textContent = x('failed');
+    } catch { status.textContent = x('failed'); } finally { busy = false; }
+  });
+}

@@ -9,11 +9,19 @@ import type { L10n } from './config';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const TOTAL = 5;
+import { DRAFT_KEY, restoreDraft, serializeDraft } from './draft';
+
 export interface JoinOptions { lang: 'ar' | 'en'; env: string; endpoint: string | null; defaults: FormConfig; contactEmail?: string | null }
 
 export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p: { mode?: string; type?: string; module?: string }) => void } {
   const lang = o.lang; const tx = <T = string>(v: L10n<T> | string): T => (typeof v === 'string' ? (v as unknown as T) : v[lang]);
   let cfg: FormConfig = o.defaults; let step = 1; let state: FormState = emptyState(lang, cfg.markets[0]?.key); let errors: Errors = {}; let idem = ''; let busy = false; let sentRef = '';
+  const store = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
+  const saveDraft = () => { try { store?.setItem(DRAFT_KEY, serializeDraft(state, step, new Date())); } catch { /* storage full or blocked: the form still works */ } };
+  const clearDraft = () => { try { store?.removeItem(DRAFT_KEY); } catch { /* ignore */ } };
+  let restored = false;
+  { let raw: string | null = null; try { raw = store?.getItem(DRAFT_KEY) ?? null; } catch { raw = null; }
+    const r = restoreDraft(raw, new Date(), state); if (r) { state = r.state; step = r.step; restored = true; } else if (raw) clearDraft(); }
   const lab = (i: PickItem) => (lang === 'ar' ? i.ar : i.en);
   const t = (k: keyof FormText) => tx(FORM[k] as unknown as L10n<string>);
   const errText = (c: string, f: string): string => {
@@ -110,7 +118,7 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
   }
   function focusField(k: string) { const el = root.querySelector<HTMLElement>(`#f-${k.replace('.', '-')}`) ?? root.querySelector<HTMLElement>(`[name="${k}"]`); el?.focus(); }
 
-  function go(n: number, focus: 'heading' | 'none' = 'heading') { step = Math.min(Math.max(n, 1), TOTAL); status.textContent = ''; status.className = 'status'; render(focus); }
+  function go(n: number, focus: 'heading' | 'none' = 'heading') { step = Math.min(Math.max(n, 1), TOTAL); status.textContent = ''; status.className = 'status'; saveDraft(); render(focus); }
   $('[data-next]').addEventListener('click', () => {
     const e = validateStep(step, state, cfg);
     if (Object.keys(e).length) { errors = e; render('none'); showErrors(e); summary.focus(); return; }
@@ -132,6 +140,7 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
     else if (n in state) (state as unknown as Record<string, string>)[n] = el.value;
     if (errors[n]) { delete errors[n]; el.removeAttribute('aria-invalid'); root.querySelector(`#e-${n.replace('.', '-')}`)?.remove(); if (!Object.keys(errors).length) { summary.hidden = true; } }
     if (n === 'market') render('none');
+    saveDraft();
   };
   form.addEventListener('input', onInput); form.addEventListener('change', onInput);
 
@@ -157,7 +166,7 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
   form.addEventListener('submit', (ev) => { ev.preventDefault(); if (state.website) { finish('KL-' + 'X'.repeat(8), false); return; } void submit(); }); // a filled honeypot gets a fake success (bots learn nothing)
 
   function finish(ref: string, mock: boolean) {
-    busy = false; sentRef = ref; idem = '';
+    busy = false; sentRef = ref; idem = ''; clearDraft();
     form.hidden = true; root.querySelector<HTMLElement>('.wiz-steps')!.hidden = true; done.hidden = false;
     done.innerHTML = `<div class="done-art" aria-hidden="true"><svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="30" fill="#E8F7EE"/><path d="m19 33 9 9 17-19" fill="none" stroke="#16A34A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h3 tabindex="-1" data-done-title>${esc(t('sentTitle'))}</h3>${mock ? `<p class="alert" role="note">${esc(t('mockSent'))}</p>` : ''}
@@ -170,6 +179,7 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
   }
 
   render('none');
+  if (restored) { status.className = 'status'; status.textContent = t('draftRestored'); status.insertAdjacentHTML('beforeend', ` <button type="button" class="btn ghost small" data-discard-draft>${esc(t('draftDiscard'))}</button>`); status.querySelector('[data-discard-draft]')?.addEventListener('click', () => { clearDraft(); state = emptyState(lang, cfg.markets[0]?.key); errors = {}; step = 1; status.textContent = ''; render('none'); }); }
   // live configuration (picklists the team edits in the admin settings); the embedded defaults keep the form usable offline
   if (o.endpoint) {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 5_000);
