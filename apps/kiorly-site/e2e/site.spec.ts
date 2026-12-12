@@ -212,7 +212,7 @@ test.describe('join form (mock mode: validates, sends nothing)', () => {
     await page.locator('#f-phone').fill('٠١٠٠١٢٣٤٥٦٧'); await page.locator('#f-email').fill('a@b.co'); await next(page);
     await page.locator('#f-licences-taxCard').fill('<bad>'); await next(page); await expect(page.locator('#e-licences-taxCard')).toBeVisible();
     await page.locator('#f-licences-taxCard').fill('555-444'); await page.locator('input[name=modules][value=LAB]').check({ force: true }); await next(page);
-    await page.locator('[data-submit]').click(); await expect(page.locator('#e-consent')).toContainText('must agree'); await expect(page.locator('label[for=f-consent] ~ p, .consent p').first()).toContainText('legal review');
+    await page.locator('[data-submit]').click(); await expect(page.locator('#e-consent')).toContainText('must agree'); await expect(page.locator('.consent [data-privacy-link]')).toHaveAttribute('href', '/en/privacy/');
   });
   test('the honeypot is invisible, unreachable by keyboard, and a filled one still looks like a success but shows no real reference', async ({ page }) => {
     const hp = page.locator('#jf-website'); await expect(hp).not.toBeInViewport(); expect(await hp.evaluate((e) => (e as HTMLInputElement).tabIndex)).toBe(-1);
@@ -227,7 +227,7 @@ test.describe('join form (mock mode: validates, sends nothing)', () => {
     expect(sent).toEqual([]);
     await page.locator('[data-another]').click(); await expect(page.locator('input[name=mode]').first()).toBeVisible(); await expect(page.locator('input[name=mode][value=CONNECTED]')).not.toBeChecked();
   });
-  test('Arabic form: RTL, Arabic labels and the draft consent mark', async ({ page }) => {
+  test('Arabic form: RTL, Arabic labels and the privacy link', async ({ page }) => {
     await page.goto('/ar/'); await settle(page); await expect(page.locator('#join [data-wiz]')).toBeVisible(); await expect(page.getByText('كيف تريد الانضمام؟').first()).toBeVisible();
     await expect(page.locator('input[name=providerType][value=CLINIC]').locator('xpath=following-sibling::span')).toContainText('عيادة');
     await fillAll(page); await page.locator('[data-back]').click(); await page.locator('[data-next]').click().catch(() => undefined);
@@ -299,7 +299,7 @@ const planBody = {
   contract: 'kiorly.public-plans.v1', generatedAt: '2026-11-28T10:00:00.000Z', market: { code: 'EG', currency: 'EGP' },
   modules: [
     { id: 'clinic', status: 'OK', plans: [
-      { id: 'lite', name: { en: 'Lite', ar: 'لايت' }, summary: null, limits: { en: ['Up to 2 clinicians'], ar: ['حتى 2 من الأطباء'] }, features: { en: ['Video visits'], ar: ['زيارات بالفيديو'] }, priceStatus: 'SET', prices: [{ interval: 'MONTHLY', unit: 'PER_TENANT', amount: '777', currency: 'EGP', includedClinicians: 1, extraClinicianAmount: null }] },
+      { id: 'lite', name: { en: 'Lite', ar: 'لايت' }, summary: null, limits: { en: ['Up to 2 clinicians'], ar: ['حتى 2 من الأطباء'] }, features: { en: ['Video visits'], ar: ['زيارات بالفيديو'] }, priceStatus: 'SET', prices: [{ interval: 'MONTHLY', unit: 'PER_TENANT', amount: '777', currency: 'EGP', includedClinicians: 1, extraClinicianAmount: null }, { interval: 'ANNUAL', unit: 'PER_TENANT', amount: '7770', currency: 'EGP', includedClinicians: 1, extraClinicianAmount: null }] },
       { id: 'pro', name: { en: 'Pro', ar: 'برو' }, summary: null, limits: { en: [], ar: [] }, features: { en: ['Reports'], ar: ['التقارير'] }, priceStatus: 'TO_BE_ANNOUNCED', prices: [] },
     ] },
     { id: 'pharmacy', status: 'OK', plans: [{ id: 'lite', name: { en: 'Lite', ar: 'لايت' }, summary: { en: 'For one pharmacy', ar: 'لصيدلية واحدة' }, limits: { en: ['1 branch'], ar: ['فرع واحد'] }, features: { en: ['Marketplace orders'], ar: ['طلبات السوق'] }, priceStatus: 'TO_BE_ANNOUNCED', prices: [] }] },
@@ -322,30 +322,43 @@ test.describe('live plans (platform endpoint intercepted)', () => {
     await page.goto(`${LIVE_URL}/en/`); await expect(page.locator('[data-plans]')).toHaveAttribute('data-state', 'live');
     expect(headers.cookie).toBeUndefined(); expect(headers.referer).toBeUndefined(); expect(headers.authorization).toBeUndefined();
   });
-  test('English: tabs per product, a price only where one is set, "Pricing to be announced" otherwise', async ({ page }) => {
+  test('English: six product tabs, a price only where one is set, "not published" otherwise, quote for products without plans', async ({ page }) => {
     await serve(page); await page.goto(`${LIVE_URL}/en/`); await settle(page);
     const live = page.locator('[data-plans-live]'); await expect(live).toBeVisible(); await expect(page.locator('[data-plans-fallback]')).toBeHidden();
-    await expect(live.getByRole('tab')).toHaveText(['Clinic', 'Pharmacy']);
-    await expect(live.locator('[data-plan="clinic-lite"] .plan-price')).toContainText('777'); await expect(live.locator('[data-plan="clinic-lite"] .plan-price')).toContainText('per clinic / month');
-    await expect(live.locator('[data-plan="clinic-pro"] [data-price-status=tbd]')).toHaveText('Pricing to be announced');
+    await expect(live.getByRole('tab')).toHaveText(['Clinic', 'Pharmacy', 'Lab', 'Radiology', 'Dental', 'Nursing']);
+    await expect(live.locator('[data-plan="clinic-lite"] .cad-monthly .plan-price')).toContainText('777'); await expect(live.locator('[data-plan="clinic-lite"] .cad-monthly .plan-price')).toContainText('per clinic / month');
+    await expect(live.locator('[data-plan="clinic-pro"] [data-price-status=tbd]')).toContainText('Price not published yet');
     await live.getByRole('tab', { name: 'Pharmacy' }).click(); await expect(live.locator('[data-plan="pharmacy-lite"]')).toBeVisible(); await expect(live.locator('[data-plan="pharmacy-lite"] [data-price-status=tbd]')).toBeVisible();
     await expect(live.locator('#ppanel-clinic')).toBeHidden();
-    await live.getByRole('tab', { name: 'Pharmacy' }).press('ArrowRight'); await expect(live.getByRole('tab', { name: 'Clinic' })).toHaveAttribute('aria-selected', 'true');
+    await live.getByRole('tab', { name: 'Dental' }).click(); await expect(live.locator('[data-product-quote="dental"]')).toBeVisible();
+    await live.getByRole('tab', { name: 'Dental' }).press('ArrowRight'); await expect(live.getByRole('tab', { name: 'Nursing' })).toHaveAttribute('aria-selected', 'true');
   });
-  test('Arabic: right to left, Arabic names, Arabic digits and words', async ({ page }) => {
+  test('Arabic: right to left, Arabic names, Arabic digits, the approved wording', async ({ page }) => {
     await serve(page); await page.goto(`${LIVE_URL}/ar/`); await settle(page);
-    const live = page.locator('[data-plans-live]'); await expect(live.getByRole('tab')).toHaveText(['العيادة', 'الصيدلية']);
-    await expect(live.locator('[data-plan="clinic-lite"] .plan-price')).toContainText('٧٧٧'); await expect(live.locator('[data-plan="clinic-pro"] [data-price-status=tbd]')).toHaveText('الأسعار تعلن قريبا');
+    const live = page.locator('[data-plans-live]'); await expect(live.getByRole('tab')).toHaveText(['العيادة', 'الصيدلية', 'المعمل', 'مركز الأشعة', 'الأسنان', 'التمريض']);
+    await expect(live.locator('[data-plan="clinic-lite"] .cad-monthly .plan-price')).toContainText('٧٧٧'); await expect(live.locator('[data-plan="clinic-lite"] .cad-monthly .plan-price')).toContainText('لكل عيادة شهريًا');
+    await expect(live.locator('[data-plan="clinic-pro"] [data-price-status=tbd]')).toContainText('السعر غير منشور بعد');
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-plans-live]')!).direction)).toBe('rtl');
   });
-  test('a failing, malformed or silent platform leaves the "being finalised" text, with no price and no error shown', async ({ page }) => {
+  test('T02 a slow answer keeps a stable skeleton, then the plans; the toggle, the computed saving and the selection survive reload and language change', async ({ page }) => {
+    await page.route(PLANS_ENDPOINT, async (r: Route) => { await new Promise((x) => setTimeout(x, 1500)); await r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(planBody) }); });
+    await page.goto(`${LIVE_URL}/en/pricing/`); await expect(page.locator('[data-plans-skeleton]')).toBeVisible();
+    const before = (await page.locator('[data-plans]').boundingBox())!.height; await expect(page.locator('[data-plans]')).toHaveAttribute('data-state', 'live');
+    expect(before).toBeGreaterThan(300); await expect(page.locator('#plans')).not.toContainText('being finalised');
+    await page.getByRole('button', { name: 'Annual' }).click(); await expect(page.locator('[data-plan="clinic-lite"] .cad-annual')).toContainText('Save'); await expect(page).toHaveURL(/cadence=annual/);
+    await page.locator('[data-plan="clinic-lite"] [data-select-plan]').click(); await expect(page.locator('[data-plan-selection]')).toBeVisible(); await expect(page).toHaveURL(/product=clinic&plan=lite/);
+    await page.reload(); await expect(page.locator('[data-plan-selection]')).toBeVisible(); await expect(page.locator('[data-plan-selection]')).toContainText('Annual');
+    await page.locator('a.lang').first().click(); await expect(page).toHaveURL(/\/ar\/pricing\/\?.*plan=lite/); await expect(page.locator('[data-plan-selection]')).toContainText('لايت');
+  });
+  test('a failing, malformed or silent platform shows a failed state with a retry, no price and no "being finalised"; retry recovers', async ({ page }) => {
     for (const mode of ['503', 'garbage', 'hang'] as const) {
       await page.unroute(PLANS_ENDPOINT).catch(() => undefined); await serve(page, mode);
       await page.goto(`${LIVE_URL}/en/`);
-      await expect(page.locator('[data-plans]')).toHaveAttribute('data-state', 'fallback', { timeout: mode === 'hang' ? 15_000 : 5_000 });
-      await expect(page.locator('[data-plans-fallback]')).toBeVisible(); await expect(page.locator('[data-plans-fallback]')).toContainText('Plans are being finalised'); await expect(page.locator('[data-plans-live]')).toBeHidden();
-      expect(await page.locator('#plans').innerText()).not.toMatch(/\d{2,}|EGP/);
+      await expect(page.locator('[data-plans]')).toHaveAttribute('data-state', 'failed', { timeout: mode === 'hang' ? 15_000 : 5_000 });
+      await expect(page.locator('[data-plans-failed]')).toBeVisible(); await expect(page.locator('[data-plans-retry]')).toBeVisible();
+      expect(await page.locator('#plans').innerText()).not.toMatch(/\d{2,}|EGP|being finalised/);
     }
+    await page.unroute(PLANS_ENDPOINT); await serve(page, 'ok'); await page.locator('[data-plans-retry]').click(); await expect(page.locator('[data-plans]')).toHaveAttribute('data-state', 'live');
   });
   test('"Ask about this plan" opens the join form for that product', async ({ page }) => {
     await serve(page); await page.route(`${LEAD_ENDPOINT}/config`, (r: Route) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': LIVE_URL }, body: '' }));

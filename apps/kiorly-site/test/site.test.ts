@@ -8,6 +8,7 @@ import { resolveConfig, type SiteConfig } from '../src/config';
 import { SECTIONS, SUB_PATHS } from '../src/render';
 import { FAQ, MODULES, MODULE_ORDER } from '../src/content';
 import { PRODUCTS } from '../src/pages/products';
+import { LEGAL, legalPaths } from '../src/pages/legal';
 
 const ENV = { KIORLY_SITE_ENV: 'test', KIORLY_SITE_ORIGIN: 'https://site.example', KIORLY_HOME_URL: 'https://home.example' };
 const PLANS_URL = 'https://api.example/api/v1/public/plans';
@@ -41,7 +42,7 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
 
   it('writes the home page and the sub-pages in both languages plus the root chooser and the 404, and nothing else', () => {
     const pages = walk(out).filter((f) => f.endsWith('.html')).map((f) => path.relative(out, f)).sort();
-    expect(pages).toEqual(['404.html', 'index.html', ...['ar', 'en'].flatMap((l) => ['', ...SUB_PATHS].map((s) => `${l}/${s}index.html`))].sort());
+    expect(pages).toEqual(['404.html', 'index.html', ...['ar', 'en'].flatMap((l) => ['', ...SUB_PATHS, ...legalPaths()].map((s) => `${l}/${s}index.html`))].sort());
   });
   it('root chooser and 404 carry the redirect script, which never reads the browser language; the chooser links both pages (no JS, crawlers) and has canonical + ar/en/x-default alternates', () => {
     const lang = readdirSync(path.join(out, 'assets')).find((n) => /^lang\..*\.js$/.test(n))!; const code = read(out, `assets/${lang}`);
@@ -97,7 +98,7 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
   });
   it('explains the connected benefits: marketplace, booking, Passport, Pay, growth engine, commission visible to both sides, reconciliation, orders', () => {
     const h = read(out, 'en/index.html');
-    for (const w of ['Patient discovery', 'Bookings on your live slots', 'Kiorly Passport', 'Kiorly Pay', 'Growth engine', 'Commission, visible to both sides', 'Reconciliation and settlement', 'Orders, labs and pharmacy', 'From search to visit', 'From prescription to pharmacy', 'From request to lab result', 'The home visit']) expect(h, w).toContain(w);
+    for (const w of ['Patient discovery', 'Bookings on your live slots', 'Kiorly account', 'Kiorly Pay', 'Growth engine', 'Commission, visible to both sides', 'Reconciliation and settlement', 'Orders, labs and pharmacy', 'From search to visit', 'From prescription to pharmacy', 'From request to lab result', 'The home visit']) expect(h, w).toContain(w);
   });
   it('offers the two join choices in the page and in the form container', () => {
     const h = read(out, 'en/index.html');
@@ -110,14 +111,40 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     expect(cfg.previewBanner).toBe(true); expect(read(out, 'en/index.html')).toContain('class="preview"');
     for (const f of walk(out).filter((x) => /\.(html|js)$/.test(x))) expect(readFileSync(f, 'utf8'), f).not.toContain('TODO_NEEDS_HUMAN');
   });
-  it('plans: only the neutral fallback text, no endpoint, never a price, a figure or a plan name of our own', () => {
+  it('plans: no endpoint means an honest contact text, never "being finalised", a price, a figure or a plan name of our own', () => {
     for (const l of ['ar', 'en']) { const h = read(out, `${l}/index.html`); expect(h).toContain('data-plans-fallback'); expect(h).not.toContain('data-plans-live'); expect(h).not.toContain('data-plan-placeholder'); expect(h).not.toContain('data-endpoint="https://api.example/api/v1/public/plans"'); }
-    expect(read(out, 'en/index.html')).toContain('Plans are being finalised');
-    for (const f of ['ar/index.html', 'en/index.html']) expect(read(out, f)).not.toMatch(/\b(EGP|USD|E£)\b|ج\.م|جنيه|\$\s?\d|\d\s?(EGP|جنيه)|\d+\s?%/);
+    expect(read(out, 'en/index.html')).toContain('Contact us to learn the available prices.'); expect(read(out, 'ar/index.html')).toContain('تواصل معنا لمعرفة الأسعار المتاحة.');
+    for (const f of ['ar/index.html', 'en/index.html']) { const h = read(out, f); expect(h).not.toMatch(/\b(EGP|USD|E£)\b|ج\.م|جنيه|\$\s?\d|\d\s?(EGP|جنيه)|\d+\s?%/); expect(h).not.toContain('being finalised'); expect(h).not.toContain('قيد الإعداد'); }
   });
-  it('the consent text says it is a draft and carries a version, with no internal marker', () => {
+  it('T15 no dead link: every internal link of every page leads to a page or asset that was built', () => {
+    const files = new Set(walk(out).map((f) => path.relative(out, f)));
+    const bad: string[] = [];
+    for (const f of walk(out).filter((x) => x.endsWith('.html'))) {
+      for (const m of readFileSync(f, 'utf8').matchAll(/<a\s[^>]*href="(\/[^"#?]*)/g)) {
+        const href = m[1]!; const rel = href === '/' ? 'index.html' : href.endsWith('/') ? `${href.slice(1)}index.html` : href.slice(1);
+        if (!files.has(rel)) bad.push(`${path.relative(out, f)} -> ${href}`);
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+  it('T15 no editorial or internal warning is public: no "under review", "being finalised", marker, founder or counsel wording on any page', () => {
+    const banned = /الصياغة قيد المراجعة|الصياغة القانونية|القانونية قيد المراجعة|قيد الإعداد|قيد التحديد|قيد الاعتماد|بانتظار المراجعة|TODO|NEEDS_HUMAN|copy under review|wording is under review|under legal review|being finalised|pending approval|pending legal review|yet to be set|Draft content|founder|counsel/i;
+    const hits: string[] = [];
+    for (const f of walk(out).filter((x) => x.endsWith('.html'))) { const text = readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ''); const m = banned.exec(text.replace(/<[^>]*>/g, ' ')); if (m) hits.push(`${path.relative(out, f)}: ${m[0]}`); }
+    expect(hits).toEqual([]);
+  });
+  it('trust pages exist in both languages, say what is not published instead of faking it, offer one primary action, and are never indexed', () => {
+    for (const l of ['ar', 'en']) for (const p of LEGAL) {
+      const h = read(out, `${l}/${p.slug}/index.html`);
+      expect(h, `${l}/${p.slug}`).toContain('<meta name="robots" content="noindex,nofollow">'); expect(h).toContain('data-legal-status'); expect((h.match(/class="btn big"/g) ?? []).length).toBe(1);
+      expect(h).not.toMatch(/\d+\s?(%|EGP|جنيه)|ISO|SOC|HIPAA|GDPR/);
+    }
+    expect(read(out, 'en/privacy/index.html')).toContain('not published yet'); expect(read(out, 'ar/privacy/index.html')).toContain('لم يُنشر بعد');
+    for (const l of ['ar', 'en']) expect(read(out, `${l}/index.html`)).toContain(`href="/${l}/privacy/"`);
+  });
+  it('the consent links to the privacy page, carries a version and no internal marker', () => {
     const js = read(out, 'assets/' + readdirSync(path.join(out, 'assets')).find((n) => /^site\..*\.js$/.test(n))!);
-    expect(js).toContain('pending legal review'); expect(js).not.toContain('TODO_NEEDS_HUMAN'); expect(js).toContain('draft-2');
+    expect(js).toContain('data-privacy-link'); expect(js).not.toContain('pending legal review'); expect(js).not.toContain('TODO_NEEDS_HUMAN'); expect(js).toContain('draft-2');
   });
   it('sign-in links go to the Home origin from the build environment', () => { expect(read(out, 'en/index.html')).toContain('href="https://home.example/signin"'); });
   it('contains no localhost or hardcoded host: every absolute URL is one the build was given', () => {
@@ -194,12 +221,12 @@ describe('built site (production, live lead endpoint, live plans endpoint)', () 
   it('the plans section ships the fallback text and a hidden live area; the page reads the platform at load; the build holds no plan, no price and no TODO marker', () => {
     for (const l of ['en', 'ar']) {
       const h = read(out, `${l}/index.html`);
-      expect(h).toContain(`data-endpoint="${PLANS_URL}"`); expect(h).toContain('data-plans-fallback'); expect(h).toMatch(/data-plans-live hidden/);
+      expect(h).toContain(`data-endpoint="${PLANS_URL}"`); expect(h).toContain('data-plans-skeleton'); expect(h).toMatch(/data-plans-live aria-live="polite" aria-busy="true"/); expect(h).toContain('<noscript><div class="note-box" data-plans-fallback>'); expect(h).not.toContain('قيد الإعداد'); expect(h).not.toContain('being finalised');
       expect(h).not.toContain('data-needs-human'); expect(h).not.toContain('TODO_NEEDS_HUMAN');
-      const labels = JSON.parse(/data-labels="([^"]+)"/.exec(h)![1]!.replace(/&quot;/g, '"').replace(/&amp;/g, '&')); expect(labels.tbd).toBeTruthy(); expect(Object.keys(labels.modules).sort()).toEqual(['clinic', 'lab', 'pharmacy']);
+      const labels = JSON.parse(/data-labels="([^"]+)"/.exec(h)![1]!.replace(/&quot;/g, '"').replace(/&amp;/g, '&')); expect(labels.tbd).toBeTruthy(); expect(Object.keys(labels.modules).sort()).toEqual(['clinic', 'dental', 'lab', 'nurse', 'pharmacy', 'radiology']);
       expect(h).not.toMatch(/\b(EGP|USD)\b|\d\s?(EGP|جنيه)/);
     }
-    expect(read(out, 'ar/index.html')).toContain('الأسعار تعلن قريبا');
+    expect(read(out, 'ar/index.html')).toContain('data-plans-skeleton');
   });
   it('the form posts to the configured endpoint, which is the only extra CSP connect origin; no mock banner; footer shows the contact', () => {
     const h = read(out, 'en/index.html'); expect(h).toContain('data-endpoint="https://api.example/api/v1/public/leads"'); expect(h).toContain("connect-src 'self' https://api.example;"); expect(h).not.toContain('data-mock-banner'); expect(h).toContain('mailto:hello@site.example');
@@ -218,7 +245,7 @@ describe('built site (production, live lead endpoint, live plans endpoint)', () 
 describe('built site (production without a plans endpoint)', () => {
   it('shows the neutral note and fetches nothing', async () => {
     const { out } = await (async () => { const cfg = resolveConfig({ ...ENV, KIORLY_SITE_ENV: 'prod', KIORLY_ALLOW_MOCK_LEADS: 'true' }); const o = mkdtempSync(path.join(os.tmpdir(), 'kiorly-site-')); tmp.push(o); await buildSite(cfg, o); return { out: o }; })();
-    const h = read(out, 'en/index.html'); expect(h).toContain('Plans are being finalised'); expect(h).not.toContain('data-plan-placeholder'); expect(h).not.toContain('data-plans-live'); expect(h).not.toMatch(/data-plans data-endpoint=/); expect(h).not.toContain('TODO_NEEDS_HUMAN');
+    const h = read(out, 'en/index.html'); expect(h).toContain('Contact us to learn the available prices.'); expect(h).not.toContain('being finalised'); expect(h).not.toContain('data-plan-placeholder'); expect(h).not.toContain('data-plans-live'); expect(h).not.toMatch(/data-plans data-endpoint=/); expect(h).not.toContain('TODO_NEEDS_HUMAN');
   });
 });
 
