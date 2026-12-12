@@ -44,7 +44,7 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   const css = (await transform(sheet, { loader: 'css', minify: true, legalComments: 'none', target: ['chrome100', 'safari15', 'firefox100'] })).code;
   const js = await bundle('client.ts'); const scenesJs = await bundle('scenes.ts'); const langJs = await bundle('client-lang.ts'); const bootJs = await bundle('boot.ts'); const guidedJs = await bundle('guided-client.ts');
   const assets: Assets = { css: `/assets/site.${hash(css)}.css`, js: `/assets/site.${hash(js)}.js`, scenesJs: `/assets/scenes.${hash(scenesJs)}.js`, langJs: `/assets/lang.${hash(langJs)}.js`, bootJs: `/assets/boot.${hash(bootJs)}.js`, guidedJs: `/assets/guided.${hash(guidedJs)}.js` };
-  put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.scenesJs.slice(1), scenesJs); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs); put(assets.guidedJs.slice(1), guidedJs);
+  put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.scenesJs.slice(1), scenesJs); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs); put(assets.guidedJs!.slice(1), guidedJs);
   for (const f of BRAND_FILES) put(`assets/brand/${f}`, readFileSync(path.join(BRAND_DIR, f)));
   // Icons get a content hash in their name: the host serves /assets/* as immutable for a year, so a fixed name keeps an old icon in every browser that ever saw it.
   const faviconSvg = readFileSync(path.join(APP_DIR, 'assets/favicon.svg')); const favicon32 = readFileSync(path.join(APP_DIR, 'assets/share/favicon-32.png'));
