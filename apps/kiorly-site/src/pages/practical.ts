@@ -24,7 +24,7 @@ export const PRACTICAL: L10n<PracticalRow[]> = t([
 ], [
   { id: 'setup', title: 'Setup', text: 'We verify your details and licence first, then your workspace opens. Setup time depends on the size of your facility; we agree it with you before you commit.', state: 'setup' },
   { id: 'migration', title: 'Moving your data', text: 'With our team we import Excel and CSV files and some documented legacy formats: a preview, review of duplicates and errors, approval by two people and a rollback. Nothing is published before you approve.', state: 'setup' },
-  { id: 'training', title: 'Training', text: 'Arabic training material for each role is being prepared. Ask about the current offer before you rely on it.', state: 'notLive' },
+  { id: 'training', title: 'Training', text: 'Arabic training material for each role is not available yet. Ask about the current offer before you rely on it.', state: 'notLive' },
   { id: 'support', title: 'Support', text: 'Support channels, hours and response times are not confirmed yet. Ask us.', state: 'ask' },
   { id: 'pricing', title: 'Pricing', text: 'Plan prices come from the platform and appear with the plans. The software subscription is separate from any charge for new patients who arrive through the marketplace, and both are shown to you clearly.', state: 'included' },
   { id: 'portability', title: 'Exporting your data', text: 'Your facility\'s data is yours. Export formats differ by product: ask for the format you need before you commit. Disconnecting from the marketplace does not delete your records or cancel existing obligations.', state: 'ask' },
