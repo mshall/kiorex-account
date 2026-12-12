@@ -34,9 +34,10 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       expect(html).toContain('property="og:image" content="https://site.example/assets/share/og-image.jpg"');
       expect(html).toContain('property="og:image:width" content="1200"'); expect(html).toContain('property="og:image:height" content="630"');
       expect(html).toContain('name="twitter:card" content="summary_large_image"'); expect(html).toContain('name="twitter:image" content="https://site.example/assets/share/og-image.jpg"');
-      expect(html).toContain('rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png"'); expect(html).toContain('href="/assets/share/favicon-32.png"');
+      expect(html).toContain('rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png"'); expect(html).toMatch(/rel="icon" href="\/assets\/share\/favicon-32\.[0-9a-f]{10}\.png"/); expect(html).toMatch(/rel="icon" href="\/assets\/brand\/favicon\.[0-9a-f]{10}\.svg"/); expect(html).toContain('rel="shortcut icon" href="/favicon.ico"');
     }
     expect(statSync(path.join(out, 'assets/share/og-image.jpg')).size).toBeLessThan(300 * 1024);
+    expect(existsSync(path.join(out, 'favicon.ico'))).toBe(true); expect(readFileSync(path.join(out, 'favicon.ico')).readUInt16LE(2)).toBe(1); // a real ICO, not the 404 page
     for (const f of ['apple-touch-icon.png', 'favicon-32.png', 'icon-192.png', 'icon-512.png']) expect(existsSync(path.join(out, 'assets/share', f))).toBe(true);
   });
 
