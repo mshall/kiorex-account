@@ -8,6 +8,7 @@ import { SOLUTIONS } from './pages/solutions';
 import { PLATFORM_PAGES } from './pages/platform';
 import { LEGAL, legalBody } from './pages/legal';
 import { CONVERSION, conversionHero } from './pages/conversion';
+import { guidedBody } from './guided-page';
 import { applyBlock, screens } from './screens';
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
@@ -19,7 +20,7 @@ import { ANATOMY, ASSISTANT, DEMO, FINAL, HAND_ATLAS, INTELLIGENCE, NETWORK, SUR
 import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
 export { esc };
-export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string }
+export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string; /** guided sandbox script, loaded only by /try/ */ guidedJs?: string }
 export interface OutFile { path: string; body: string }
 export const SECTIONS = ['verticals', 'modules', 'surgical', 'connected', 'intelligence', 'assistant', 'anatomy', 'how', 'audience', 'platform', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
 
@@ -270,7 +271,7 @@ const breadcrumbNav = (cfg: SiteConfig, l: Lang, slug: string, title: string): s
 
 function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[]; product?: string } = {}): string {
   const product = opts.product ?? 'business';
-  return `<!doctype html><html lang="${l}" dir="${dir(l)}" data-kiorly-product="${product}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${opts.slug ? breadcrumbNav(cfg, l, opts.slug, title) : ''}${main}</main>${footer(cfg, l, opts.base, product)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>`}</body></html>`;
+  return `<!doctype html><html lang="${l}" dir="${dir(l)}" data-kiorly-product="${product}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${opts.slug ? breadcrumbNav(cfg, l, opts.slug, title) : ''}${main}</main>${footer(cfg, l, opts.base, product)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>${opts.slug === 'try/' && a.guidedJs ? `<script src="${a.guidedJs}" defer></script>` : ''}`}</body></html>`;
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
@@ -291,7 +292,7 @@ function notFound(cfg: SiteConfig, a: Assets): string {
 }
 
 const conversionBody = (cfg: SiteConfig, l: Lang, slug: string): string =>
-  conversionHero(l, slug) + (slug === 'pricing' ? plans(cfg, l) + join(cfg, l) : slug === 'demos' ? '' : join(cfg, l));
+  (slug === 'try' ? guidedBody(l) : conversionHero(l, slug)) + (slug === 'pricing' ? plans(cfg, l) + join(cfg, l) : slug === 'demos' ? '' : slug === 'try' ? '' : join(cfg, l));
 
 /** Page product id -> brand registry id (appearance only). */
 const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pharmacy', lab: 'laboratory', radiology: 'radiology', dental: 'dental', nurse: 'nurse' };
