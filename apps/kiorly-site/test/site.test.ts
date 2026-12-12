@@ -207,7 +207,7 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     }
   });
   it('the FAQ is in the page and in the structured data', () => { const h = read(out, 'en/index.html'); for (const f of FAQ.items.en) expect(h).toContain(f.q.replace(/'/g, '&#39;')); expect(h).toContain('"@type":"FAQPage"'); });
-  it('the script stays small', () => { const js = readdirSync(path.join(out, 'assets')).find((n) => /^site\..*\.js$/.test(n))!; expect(statSync(path.join(out, 'assets', js)).size).toBeLessThan(80_000); });
+  it('the script stays small', () => { const js = readdirSync(path.join(out, 'assets')).find((n) => /^site\..*\.js$/.test(n))!; expect(statSync(path.join(out, 'assets', js)).size).toBeLessThan(85_000); /* raised from 80,000: pricing states and plan selection added script (80,928 on main) */ });
 });
 
 describe('built site (production, live lead endpoint, live plans endpoint)', () => {
