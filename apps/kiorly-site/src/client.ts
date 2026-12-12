@@ -1,4 +1,5 @@
 /** Browser behaviour of the Kiorly page: menu, scroll state, tabs, reveal animations, language memory and the join form. No framework, no network except the lead endpoint. */
+import { mountDemoForm } from './demo-inquiry';
 import defaults from './form-defaults.json';
 import { mountJoinForm } from './form';
 import { mountPlans, type PlansLabels } from './plans';
@@ -90,6 +91,9 @@ if (host) {
   join = mountJoinForm(host, { lang: host.dataset.lang === 'ar' ? 'ar' : 'en', env: host.dataset.env ?? '', endpoint: host.dataset.endpoint || null, defaults: defaults as unknown as FormConfig });
   host.dataset.ready = 'true';
 }
+// the short demo inquiry on a product page
+const demoHost = document.querySelector<HTMLElement>('[data-demo]');
+if (demoHost) { mountDemoForm(demoHost, { lang: demoHost.dataset.lang === 'ar' ? 'ar' : 'en', env: demoHost.dataset.env ?? '', endpoint: demoHost.dataset.endpoint ? `${demoHost.dataset.endpoint}` : null, providerType: demoHost.dataset.type ?? '', module: demoHost.dataset.module }); demoHost.dataset.ready = 'true'; }
 // the illustrative calculator: arithmetic on what the visitor types; nothing is read or sent
 const twin = document.querySelector<HTMLFormElement>('[data-twin]');
 if (twin) {
