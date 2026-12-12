@@ -19,7 +19,7 @@ import { ANATOMY, ASSISTANT, DEMO, FINAL, HAND_ATLAS, INTELLIGENCE, NETWORK, SUR
 import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
 export { esc };
-export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string }
+export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string; faviconSvg?: string; favicon32?: string }
 export interface OutFile { path: string; body: string }
 export const SECTIONS = ['verticals', 'modules', 'surgical', 'connected', 'intelligence', 'assistant', 'anatomy', 'how', 'audience', 'platform', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
 
@@ -60,7 +60,7 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
 <link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#3730A3">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly for Business"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(shareDesc)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${l === 'ar' ? 'ar_EG' : 'en_US'}"><meta property="og:image" content="${ogImage}"><meta property="og:image:type" content="${ogType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(shareDesc)}"><meta name="twitter:image" content="${ogImage}">${ver}
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/share/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png">${(l === 'ar' ? ['IBMPlexSansArabic_400Regular', 'IBMPlexSansArabic_600SemiBold'] : ['Jost_400Regular', 'PlusJakartaSans-SemiBold-latin']).map((f) => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('')}
+<link rel="icon" href="${a.faviconSvg ?? '/assets/brand/favicon.svg'}" type="image/svg+xml"><link rel="icon" href="${a.favicon32 ?? '/assets/share/favicon-32.png'}" type="image/png" sizes="32x32"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png">${(l === 'ar' ? ['IBMPlexSansArabic_400Regular', 'IBMPlexSansArabic_600SemiBold'] : ['Jost_400Regular', 'PlusJakartaSans-SemiBold-latin']).map((f) => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('')}
 <link rel="stylesheet" href="${a.css}"><script src="${a.bootJs}"></script><script type="application/ld+json">${ld}</script>`;
 }
 
