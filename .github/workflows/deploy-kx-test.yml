@@ -127,7 +127,7 @@ jobs:
               aws s3 sync apps/kiorly-site/dist/assets "s3://$bucket/assets" --cache-control "public,max-age=31536000,immutable"
             fi
             aws s3 sync apps/kiorly-site/dist "s3://$bucket" --exclude "assets/*" --cache-control "no-cache"
-            aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/index.html' '/' '/en/' '/en/index.html' '/ar/' '/ar/index.html' '/404.html'
+            aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/index.html' '/' '/en/' '/en/index.html' '/ar/' '/ar/index.html' '/404.html' '/favicon.ico'
           done
 
   release:
