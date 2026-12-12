@@ -7,7 +7,7 @@ import { renderComparison, type PlansLabels, type PlanView } from '../src/plans'
 import { SHOTS } from '../src/screens';
 
 const L = { compare: 'Compare plans', feature: 'Feature', yes: 'Included', no: 'Not included' } as PlansLabels;
-const plan = (id: string, features: string[]): PlanView => ({ id, name: id, summary: null, limits: [], features, prices: [] });
+const plan = (id: string, features: string[]): PlanView => ({ id, name: id, summary: null, limits: [], features, prices: [], quoteOnly: false, highlight: false });
 
 describe('product screens', () => {
   it('every screen named on the page is a file in the repository', () => {

@@ -61,11 +61,11 @@ export const HOW = {
   title: t('من الطلب إلى يوم عمل كامل', 'From request to a full working day'),
   lead: t('انضمامك خطوة بخطوة، وأنت من يقرر الإيقاع.', 'Joining is step by step, and you set the pace.'),
   steps: t([
-    { t: 'عرّفنا بعملك', x: 'نموذج قصير: من أنت وأي منتجات تريد وهل تعمل بمفردك أم متصلا بسوق كيورلي. تحصل على رقم مرجعي.' },
+    { t: 'عرّفنا بعملك', x: 'نموذج قصير: من أنت وأي منتجات تريد وهل تريد نظام إدارة المنشأة فقط أم مع استقبال حجوزات كيورلي. تحصل على رقم مرجعي.' },
     { t: 'نراجع طلبك', x: 'يراجع فريقنا طلبك ويتواصل معك بالوسيلة التي اخترتها. لا نتحقق من التراخيص تلقائيا.' },
     { t: 'نجهز مساحة عملك', x: 'فريقك وأدواره والمنتجات التي اخترتها، بالعربية أو الإنجليزية، خطوة بخطوة.' },
     { t: 'تدير يومك', x: 'المواعيد والملفات والطلبات والنتائج والفواتير في مكان واحد، على المتصفح وعلى تطبيق كيورلي.' },
-    { t: 'اربط بسوق كيورلي إن أردت', x: 'الربط اختياري ويمر بمراجعة: يجدك المرضى ويحجزون على مواعيدك الحية. ويمكنك البقاء بمفردك.' },
+    { t: 'اربط بسوق كيورلي إن أردت', x: 'الربط اختياري ويمر بمراجعة: يجدك المرضى ويحجزون على مواعيدك الحية. ويمكنك البقاء بنظام إدارة المنشأة فقط.' },
   ], [
     { t: 'Tell us about your work', x: 'A short form: who you are, which products you want, and whether you run alone or connected to the Kiorly marketplace. You get a reference number.' },
     { t: 'We review your request', x: 'Our team reviews it and contacts you through the channel you chose. We do not verify licences automatically.' },
@@ -101,15 +101,15 @@ export const PLATFORM = {
   title: t('طبقة مشتركة تربط كل شيء', 'One shared layer that ties it together'),
   lead: t('هذه خدمات السوق التي تعمل مع كيورلي حين تختار الربط.', 'These marketplace services work alongside Kiorly when you choose to connect.'),
   items: t([
-    { k: 'passport', t: 'كيورلي باسبورت', x: 'تسجيل دخول واحد لفريقك ولمرضاك بتحقق الهاتف ومفاتيح المرور.' },
+    { k: 'passport', t: 'حساب كيورلي', x: 'تسجيل دخول واحد لفريقك ولمرضاك بتحقق الهاتف ومفاتيح المرور.' },
     { k: 'discover', t: 'سوق كيورلي', x: 'مقدمو رعاية موثقون ومواعيد حية وحجز مباشر.' },
     { k: 'book', t: 'تطبيق المريض', x: 'مكان يتابع فيه المريض حجوزاته وطلباته والنتائج التي تتم مشاركتها.' },
-    { k: 'audit', t: 'الوصفة الإلكترونية (مسودة)', x: 'مسار تشغيلي مسودة بين الطبيب والصيدلية، قيد المراجعة القانونية، ولا ندّعي له أي وضع قانوني.' },
+    { k: 'audit', t: 'الوصفة الإلكترونية (مسودة)', x: 'مسار تشغيلي بين الطبيب والصيدلية لم يُعتمد قانونيا بعد، ولا ندّعي له أي وضع قانوني.' },
   ], [
-    { k: 'passport', t: 'Kiorly Passport', x: 'One sign-in for your team and your patients, with phone verification and passkeys.' },
+    { k: 'passport', t: 'Kiorly account', x: 'One sign-in for your team and your patients, with phone verification and passkeys.' },
     { k: 'discover', t: 'Kiorly marketplace', x: 'Verified providers, live availability and direct booking.' },
     { k: 'book', t: 'Patient app', x: 'Where patients follow their bookings, orders and the results shared with them.' },
-    { k: 'audit', t: 'Electronic prescriptions (draft)', x: 'An operational draft flow between doctor and pharmacy, under legal review. We claim no legal standing for it.' },
+    { k: 'audit', t: 'Electronic prescriptions (draft)', x: 'An operational flow between doctor and pharmacy that is not legally approved yet. We claim no legal standing for it.' },
   ]),
   badgeDraft: t('مسودة', 'Draft'),
 };
@@ -121,10 +121,10 @@ export const TRUST_NOTE = t(
 
 export const EXTRA_FAQ = t([
   { q: 'ما المنتجات المتاحة اليوم؟', a: 'كيورلي كلينيك وفارماسي ولاب والتمريض وكيورلي للأسنان وكيورلي راديولوجي متاحة كلها عبر الانضمام. الأسعار المعلنة تظهر في قسم الباقات، وما لم يعلن سعره بعد نوضحه لك عند الانضمام.' },
-  { q: 'ما الوضع القانوني للوصفة الإلكترونية؟', a: 'مسار الوصفة الإلكترونية مسودة تشغيلية قيد المراجعة القانونية. لا ندّعي له أي وضع قانوني قبل تأكيد كتابي.' },
+  { q: 'ما الوضع القانوني للوصفة الإلكترونية؟', a: 'مسار الوصفة الإلكترونية تشغيلي ولم يُعتمد قانونيا بعد. لا ندّعي له أي وضع قانوني قبل تأكيد كتابي.' },
 ], [
   { q: 'Which products are available today?', a: 'Kiorly Clinic, Pharmacy, Lab, Nurse, Dental and Radiology are all available through onboarding. Published prices are in the plans section; where a price is not published yet, we explain it when you join.' },
-  { q: 'What is the legal status of electronic prescriptions?', a: 'The electronic prescription flow is an operational draft under legal review. We claim no legal standing for it until we have written confirmation.' },
+  { q: 'What is the legal status of electronic prescriptions?', a: 'The electronic prescription flow is operational and not legally approved yet. We claim no legal standing for it until we have written confirmation.' },
 ]);
 
 export const UI = {

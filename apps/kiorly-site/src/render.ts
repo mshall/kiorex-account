@@ -6,11 +6,12 @@ import { L as PAGE_L, productBody, productsBody, solutionBody, solutionLinks, de
 import { COMMAND } from './pages/command';
 import { SOLUTIONS } from './pages/solutions';
 import { PLATFORM_PAGES } from './pages/platform';
+import { LEGAL, legalBody } from './pages/legal';
 import { CONVERSION, conversionHero } from './pages/conversion';
 import { applyBlock, screens } from './screens';
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
-import type { PlansLabels } from './plans';
+import { renderSkeleton, type PlansLabels } from './plans';
 import { graphFilter, isNoindexPath } from './seo-settings';
 import { AUDIENCE, EXTRA_FAQ, FEED, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VERTICALS_COPY } from './content-home';
 import { DAYS, WORKSPACE } from './content-workspace';
@@ -84,7 +85,7 @@ function header(cfg: SiteConfig, l: Lang, base = '', slug = '', product = 'busin
 
 function footer(cfg: SiteConfig, l: Lang, base = '', product = 'business'): string {
   return `<footer class="foot"><div class="wrap foot-grid"><div class="foot-brand"><div class="foot-logos">${logoPair(104, 35, BRAND[l], product)}</div><p><strong>${esc(FOOT.line[l])}</strong></p><p>${esc(FOOT.blurb[l])}</p>${cfg.contactEmail ? `<p>${esc(FOOT.contact[l])}: <a href="mailto:${esc(cfg.contactEmail)}" dir="ltr">${esc(cfg.contactEmail)}</a></p>` : ''}</div>
-<nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav><nav aria-label="${esc(PAGE_L.solutions[l])}"><h2 class="foot-h">${esc(PAGE_L.solutions[l])}</h2><ul><li><a href="/${l}/products/">${esc(PAGE_L.products[l])}</a></li>${solutionLinks(l)}</ul></nav><nav aria-label="${esc(PAGE_L.platformNav[l])}"><h2 class="foot-h">${esc(PAGE_L.platformNav[l])}</h2><ul class="foot-cols">${[...PLATFORM_PAGES.map((p) => [p.slug, p.copy[l].name]), ...CONVERSION.map((p) => [p.slug, p.name[l]])].map(([slug, name]) => `<li><a href="/${l}/${slug}/">${esc(name!)}</a></li>`).join('')}</ul></nav></div></footer>`;
+<nav aria-label="${esc(FOOT.sections[l])}"><h2 class="foot-h">${esc(FOOT.sections[l])}</h2><ul>${[['verticals', NAV.products], ['surgical', SURGICAL.nav], ['how', UI.nav.how], ['platform', UI.nav.platform], ['connected', NAV.connected], ['security', NAV.security], ['plans', NAV.plans], ['faq', NAV.faq], ['join', NAV.join]].map(([id, label]) => `<li><a href="${base}#${id}">${esc((label as Record<Lang, string>)[l])}</a></li>`).join('')}</ul></nav><nav aria-label="${esc(PAGE_L.solutions[l])}"><h2 class="foot-h">${esc(PAGE_L.solutions[l])}</h2><ul><li><a href="/${l}/products/">${esc(PAGE_L.products[l])}</a></li>${solutionLinks(l)}</ul></nav><nav aria-label="${esc(PAGE_L.platformNav[l])}"><h2 class="foot-h">${esc(PAGE_L.platformNav[l])}</h2><ul class="foot-cols">${[...PLATFORM_PAGES.map((p) => [p.slug, p.copy[l].name]), ...CONVERSION.map((p) => [p.slug, p.name[l]])].map(([slug, name]) => `<li><a href="/${l}/${slug}/">${esc(name!)}</a></li>`).join('')}</ul></nav><nav aria-label="${esc(FOOT.legal[l])}"><h2 class="foot-h">${esc(FOOT.legal[l])}</h2><ul>${LEGAL.map((p) => `<li><a href="/${l}/${p.slug}/">${esc(p.name[l])}</a></li>`).join('')}</ul></nav></div></footer>`;
 }
 
 function demoWorkspace(l: Lang): string {
@@ -218,11 +219,21 @@ function security(cfg: SiteConfig, l: Lang): string {
  * (`data-endpoint`) and replaces that text with what the Kiorly super admin and ops keep in the Kiorly admin. If the platform cannot be reached the text stays.
  */
 function plans(cfg: SiteConfig, l: Lang): string {
-  const labels: PlansLabels = { tabs: PLANS.tabs[l], modules: PLANS.modules[l], tbd: PLANS.tbd[l], ask: PLANS.ask[l], includes: PLANS.includes[l], free: PLANS.free[l], unavailable: PLANS.unavailable[l], marketNote: PLANS.marketNote[l], perMonth: PLANS.perMonth[l], perYear: PLANS.perYear[l], perClinic: PLANS.perClinic[l], perClinician: PLANS.perClinician[l], perPharmacy: PLANS.perPharmacy[l], perLab: PLANS.perLab[l], included: PLANS.included[l], extra: PLANS.extra[l], noPlans: PLANS.noPlans[l], more: PLANS.more[l], compare: PLANS.compare[l], feature: PLANS.feature[l], yes: PLANS.yes[l], no: PLANS.no[l] };
-  const fb = `<div class="note-box" data-plans-fallback><p>${esc(PLANS.fallback[l])}</p><p><a class="btn" href="#join" data-join-mode="">${esc(PLANS.contact[l])}</a></p></div>`;
-  const live = cfg.plansEndpoint ? `<div class="plans-live tabs" data-plans-live hidden aria-live="polite"></div>` : '';
-  const attrs = cfg.plansEndpoint ? ` data-endpoint="${esc(cfg.plansEndpoint)}" data-lang="${l}" data-labels="${esc(JSON.stringify(labels))}"` : '';
-  return `<section class="sec alt" id="plans" aria-labelledby="plans-h"><div class="wrap">${sectionHead('plans', NAV.plans[l], PLANS.title[l], PLANS.lead[l])}<div class="reveal" data-plans${attrs}>${fb}${live}</div></div></section>`;
+  const P = PLANS;
+  const labels: PlansLabels = {
+    tabs: P.tabs[l], modules: P.modules[l], tbd: P.tbd[l], quote: P.quote[l], noCadence: P.noCadence[l], ask: P.ask[l], choose: P.choose[l], chosen: P.chosen[l], includes: P.includes[l], free: P.free[l], unavailable: P.unavailable[l], marketNote: P.marketNote[l],
+    loading: P.loading[l], emptyAll: P.emptyAll[l], failed: P.failed[l], timedOut: P.timedOut[l], retry: P.retry[l], stale: P.stale[l], contact: P.contact[l],
+    cadenceLabel: P.cadenceLabel[l], monthly: P.monthly[l], annual: P.annual[l], effective: P.effective[l], saving: P.saving[l],
+    perMonth: P.perMonth[l], perYear: P.perYear[l], perClinic: P.perClinic[l], perClinician: P.perClinician[l], perPharmacy: P.perPharmacy[l], perLab: P.perLab[l], perCentre: P.perCentre[l], perPractice: P.perPractice[l], perNursing: P.perNursing[l],
+    included: P.included[l], extra: P.extra[l], noPlans: P.noPlans[l], more: P.more[l], compare: P.compare[l], feature: P.feature[l], yes: P.yes[l], no: P.no[l],
+    chargesTitle: P.chargesTitle[l], chargesLead: P.chargesLead[l], chargesValue: P.chargesValue[l], charges: P.charges[l],
+    selectedTitle: P.selectedTitle[l], continue: P.continue[l], clear: P.clear[l], gone: P.gone[l], countryNote: P.countryNote[l],
+  };
+  const quote = `<div class="note-box" data-plans-fallback><p>${esc(P.fallback[l])}</p><p><a class="btn" href="#join" data-join-mode="">${esc(P.contact[l])}</a></p></div>`;
+  // With a plans endpoint the page shows a skeleton of the same size until the platform answers (and an honest panel if it cannot); without JavaScript, the honest text.
+  const live = cfg.plansEndpoint ? `<div class="plans-live tabs" data-plans-live aria-live="polite" aria-busy="true" data-state="loading">${renderSkeleton(labels)}</div><noscript>${quote}</noscript>` : quote;
+  const attrs = cfg.plansEndpoint ? ` data-endpoint="${esc(cfg.plansEndpoint)}" data-lang="${l}" data-state="loading" data-labels="${esc(JSON.stringify(labels))}"` : '';
+  return `<section class="sec alt" id="plans" aria-labelledby="plans-h"><div class="wrap">${sectionHead('plans', NAV.plans[l], PLANS.title[l], PLANS.lead[l])}<div data-plans${attrs}>${live}</div></div></section>`;
 }
 
 function faq(cfg: SiteConfig, l: Lang): string {
@@ -267,7 +278,9 @@ const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pha
 function subPages(cfg: SiteConfig, l: Lang, a: Assets): OutFile[] {
   const opts = (slug: string, faqs: { q: string; a: string }[]) => ({ slug, faqs, base: urlPath(l) });
   const list: OutFile = { path: `${l}/products/index.html`, body: shell(cfg, l, `${PAGE_L.productsTitle[l]}`, PAGE_L.productsLead[l], a, productsBody(l), opts('products/', [])) };
-  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), { ...opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x }))), product: PRODUCT_BRAND[p.id] }) })), ...[...SOLUTIONS, ...PLATFORM_PAGES].map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, solutionBody(l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) })), ...CONVERSION.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.title[l], p.lead[l], a, conversionBody(cfg, l, p.slug), opts(`${p.slug}/`, [])) }))];
+  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), { ...opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x }))), product: PRODUCT_BRAND[p.id] }) })), ...[...SOLUTIONS, ...PLATFORM_PAGES].map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, solutionBody(l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) })), ...CONVERSION.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.title[l], p.lead[l], a, conversionBody(cfg, l, p.slug), opts(`${p.slug}/`, [])) })),
+    // honest holding pages: reachable from the footer and the join form, never indexed, never in the sitemap
+    ...LEGAL.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, `${p.title[l]} | ${BRAND[l]}`, p.lead[l], a, legalBody(l, p, cfg.contactEmail), { ...opts(`${p.slug}/`, []), noindex: true }) }))];
 }
 
 export const SUB_PATHS: readonly string[] = ['products/', ...[...PRODUCTS, ...SOLUTIONS, ...PLATFORM_PAGES, ...CONVERSION].map((p) => `${p.slug}/`)];

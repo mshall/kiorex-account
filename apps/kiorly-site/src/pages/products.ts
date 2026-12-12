@@ -23,7 +23,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'ماذا ربح يومك، وما الذي لم يحصّل بعد.', measures: ['الإيراد والتحصيل', 'المستحقات', 'المصروفات', 'أداء كل فرع'] },
     questions: ['لماذا قل دخلي هذا الأسبوع؟', 'من المرضى الذين فاتتهم المتابعة؟', 'ما الذي يجب أن أبدأ به اليوم؟'],
     action: { signal: 'ثلاثة مواعيد أُلغيت لبعد ظهر الغد', steps: ['يُرصد الفراغ في الجدول', 'تقترح قائمة الانتظار مرضى مناسبين', 'الاستقبال يوافق ويتواصل', 'يُملأ الموعد ويُسجل ما حدث'] },
-    integrations: [['كيورلي باسبورت لتسجيل الدخول', 'included'], ['إحالات التحاليل والأشعة داخل كيورلي', 'included'], ['سوق كيورلي للمرضى', 'setup'], ['عربون الحجز عبر كيورلي باي', 'notLive'], ['شركات التأمين والأنظمة المحاسبية', 'ask']],
+    integrations: [['حساب كيورلي لتسجيل الدخول', 'included'], ['إحالات التحاليل والأشعة داخل كيورلي', 'included'], ['سوق كيورلي للمرضى', 'setup'], ['عربون الحجز عبر كيورلي باي', 'notLive'], ['شركات التأمين والأنظمة المحاسبية', 'ask']],
     faq: [['هل يعمل كيورلي كلينيك بدون سوق المرضى؟', 'نعم. يحجز المرضى بالهاتف أو الاستقبال أو رابط الحجز الخاص بك.'], ['هل يرى كل موظف كل شيء؟', 'لا. الصلاحيات حسب الدور.'], ['هل يمكن نقل بياناتي الحالية؟', 'تحدث إلينا عن صيغة بياناتك قبل البدء.']],
   }, {
     title: 'Kiorly Clinic: practice management software', description: 'Scheduling, reception, patient records, billing and your team in one place. Works on its own or connected to the Kiorly marketplace.',
@@ -37,7 +37,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'What the day earned, and what is still to be collected.', measures: ['Revenue and collections', 'Receivables', 'Expenses', 'Each branch'] },
     questions: ['Why is revenue down this week?', 'Which patients missed their follow-up?', 'What should I do first today?'],
     action: { signal: 'Three appointments cancelled for tomorrow afternoon', steps: ['The gap is spotted on the schedule', 'The waiting list suggests suitable patients', 'Reception approves and contacts them', 'The slot is filled and the outcome recorded'] },
-    integrations: [['Kiorly Passport sign-in', 'included'], ['Lab and imaging referrals inside Kiorly', 'included'], ['Kiorly patient marketplace', 'setup'], ['Booking deposits through Kiorly Pay', 'notLive'], ['Insurers and accounting systems', 'ask']],
+    integrations: [['Kiorly account sign-in', 'included'], ['Lab and imaging referrals inside Kiorly', 'included'], ['Kiorly patient marketplace', 'setup'], ['Booking deposits through Kiorly Pay', 'notLive'], ['Insurers and accounting systems', 'ask']],
     faq: [['Does Kiorly Clinic work without the patient marketplace?', 'Yes. Patients book by phone, at reception or through your own booking link.'], ['Does every member of staff see everything?', 'No. Access follows the role.'], ['Can my current data be brought in?', 'Talk to us about your data format before you start.']],
   }),
   page('pharmacies', 'pharmacy', 'PHARMACY', 'PHARMACY', {
@@ -52,7 +52,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'أين يتحرك المال في المخزون وأين يتجمد.', measures: ['المبيعات والتحصيل', 'تكلفة المخزون', 'المرتجعات والردود', 'تسوية طلبات السوق'] },
     questions: ['ما الأصناف التي تقترب من انتهاء صلاحيتها؟', 'ما الذي نفد هذا الأسبوع؟', 'أي طلبات تأخرت؟'],
     action: { signal: 'أصناف تقترب من انتهاء صلاحيتها', steps: ['تُرصد التشغيلات القريبة من الانتهاء', 'يُقترح الإرجاع أو أولوية الصرف', 'الصيدلي يقرر', 'يُسجل ما تم وما بقي'] },
-    integrations: [['كيورلي باسبورت لتسجيل الدخول', 'included'], ['الوصفة الإلكترونية داخل كيورلي', 'setup'], ['سوق كيورلي للمرضى', 'setup'], ['مزودو الدفع', 'notLive'], ['أجهزة نقطة البيع وقارئ الباركود', 'ask']],
+    integrations: [['حساب كيورلي لتسجيل الدخول', 'included'], ['الوصفة الإلكترونية داخل كيورلي', 'setup'], ['سوق كيورلي للمرضى', 'setup'], ['مزودو الدفع', 'notLive'], ['أجهزة نقطة البيع وقارئ الباركود', 'ask']],
     faq: [['هل أحتاج إلى سوق المرضى؟', 'لا. تدير طلبات الهاتف والحضور والتوصيل التي تخصك.'], ['ماذا لو كانت الكمية غير مذكورة؟', 'يؤكدها الصيدلي قبل الصرف.'], ['هل يدعم الصرف الجزئي؟', 'نعم، مع تسجيل الرد الجزئي بوضوح.']],
   }, {
     title: 'Kiorly Pharmacy: pharmacy software', description: 'Patient orders, prescriptions, stock, dispensing and delivery without paper. Works on its own or connected to the Kiorly marketplace.',
@@ -66,7 +66,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'Where money moves in your stock, and where it sits.', measures: ['Sales and collections', 'Stock cost', 'Returns and refunds', 'Marketplace settlement'] },
     questions: ['Which items are close to expiry?', 'What ran out this week?', 'Which orders are late?'],
     action: { signal: 'Items are close to expiry', steps: ['Batches near expiry are spotted', 'A return or dispense-first is suggested', 'The pharmacist decides', 'What was done, and what is left, is recorded'] },
-    integrations: [['Kiorly Passport sign-in', 'included'], ['Electronic prescriptions inside Kiorly', 'setup'], ['Kiorly patient marketplace', 'setup'], ['Payment providers', 'notLive'], ['POS hardware and barcode readers', 'ask']],
+    integrations: [['Kiorly account sign-in', 'included'], ['Electronic prescriptions inside Kiorly', 'setup'], ['Kiorly patient marketplace', 'setup'], ['Payment providers', 'notLive'], ['POS hardware and barcode readers', 'ask']],
     faq: [['Do I need the patient marketplace?', 'No. Run your own phone, walk-in and delivery orders.'], ['What if the quantity is not stated?', 'The pharmacist confirms it before dispensing.'], ['Is partial dispensing supported?', 'Yes, with the partial refund recorded clearly.']],
   }),
   page('laboratories', 'lab', 'LAB', 'LAB', {
@@ -81,7 +81,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'ما يربحه كل تحليل وما يستنزف الهامش.', measures: ['الإيراد والتحصيل', 'تكلفة التحليل', 'المستحقات', 'تسوية حجوزات السوق'] },
     questions: ['أي تحاليل تأخرت عن موعدها؟', 'أي تحليل قل هامشه؟', 'كم عينة سُحبت منزليا هذا الأسبوع؟'],
     action: { signal: 'تحليلان تجاوزا زمن النتيجة المعتاد', steps: ['يُرصد التأخير', 'يظهر في قائمة الأخصائي بسببه إن عُرف', 'الأخصائي يقرر الأولوية', 'يُبلّغ المريض أو الطبيب بالموعد الجديد'] },
-    integrations: [['كيورلي باسبورت لتسجيل الدخول', 'included'], ['طلبات التحاليل من كيورلي كلينيك', 'included'], ['سوق كيورلي للمرضى', 'setup'], ['أجهزة التحليل', 'ask'], ['شركات التأمين', 'ask']],
+    integrations: [['حساب كيورلي لتسجيل الدخول', 'included'], ['طلبات التحاليل من كيورلي كلينيك', 'included'], ['سوق كيورلي للمرضى', 'setup'], ['أجهزة التحليل', 'ask'], ['شركات التأمين', 'ask']],
     faq: [['من يرى النتيجة؟', 'تُنشر للمريض بموافقته وبصلاحيات واضحة.'], ['هل يدعم السحب المنزلي؟', 'نعم، بالتنسيق مع فريق التمريض.'], ['هل يمكن التحقق من صحة التقرير؟', 'يحمل التقرير رمز تحقق.']],
   }, {
     title: 'Kiorly Lab: laboratory software', description: 'Test bookings, sample collection and results released with clear permissions. Works on its own or connected to the Kiorly marketplace.',
@@ -95,7 +95,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'What each test earns, and what eats the margin.', measures: ['Revenue and collections', 'Cost per test', 'Receivables', 'Marketplace settlement'] },
     questions: ['Which tests are delayed?', 'Which test lost margin?', 'How many home collections this week?'],
     action: { signal: 'Two tests passed their usual turnaround', steps: ['The delay is spotted', 'It shows on the specialist’s list with its reason when known', 'The specialist sets the priority', 'The patient or doctor is told the new time'] },
-    integrations: [['Kiorly Passport sign-in', 'included'], ['Test requests from Kiorly Clinic', 'included'], ['Kiorly patient marketplace', 'setup'], ['Analysers', 'ask'], ['Insurers', 'ask']],
+    integrations: [['Kiorly account sign-in', 'included'], ['Test requests from Kiorly Clinic', 'included'], ['Kiorly patient marketplace', 'setup'], ['Analysers', 'ask'], ['Insurers', 'ask']],
     faq: [['Who sees a result?', 'It is released to the patient with consent and clear permissions.'], ['Is home collection supported?', 'Yes, coordinated with the nursing team.'], ['Can a report be verified?', 'The report carries a verification code.']],
   }),
   page('radiology', 'radiology', 'RADIOLOGY', 'RADIOLOGY_CENTRE', {
@@ -110,7 +110,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'أي الأجهزة يعمل لصالحك وأيها يقف.', measures: ['الإيراد والتحصيل', 'إشغال الأجهزة', 'هامش الفحص', 'جهات الإحالة'] },
     questions: ['أي جهاز أقل استخداما؟', 'أي تقارير تأخرت؟', 'من أين تأتي الإحالات؟'],
     action: { signal: 'جهاز تحت المعدل لثلاثة أيام', steps: ['يُرصد انخفاض الإشغال', 'تظهر الأوقات المتاحة', 'المدير يقرر: مواعيد أو صيانة', 'يُقاس الإشغال بعد القرار'] },
-    integrations: [['كيورلي باسبورت لتسجيل الدخول', 'included'], ['الإحالات من كيورلي كلينيك', 'included'], ['PACS والأجهزة', 'ask'], ['شركات التأمين', 'ask']],
+    integrations: [['حساب كيورلي لتسجيل الدخول', 'included'], ['الإحالات من كيورلي كلينيك', 'included'], ['PACS والأجهزة', 'ask'], ['شركات التأمين', 'ask']],
     faq: [['هل هو محطة قراءة تشخيصية؟', 'لا. هو برنامج لإدارة المركز وسير العمل، والعرض هنا توضيحي.'], ['هل يحجز المريض مباشرة؟', 'لا. الفحص يبدأ بإحالة من طبيب.'], ['هل يعمل لقسم داخلي؟', 'نعم، كمركز مستقل أو قسم داخل منشأة.']],
   }, {
     title: 'Kiorly Radiology: imaging centre software', description: 'Imaging referrals, study scheduling and reports for your centre. Management software, not a diagnostic workstation.',
@@ -124,7 +124,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'Which machines work for you and which stand idle.', measures: ['Revenue and collections', 'Machine utilisation', 'Margin per study', 'Referrers'] },
     questions: ['Which machine is underused?', 'Which reports are late?', 'Where do referrals come from?'],
     action: { signal: 'A machine has run below its usual load for three days', steps: ['Low utilisation is spotted', 'The open hours are shown', 'The manager decides: bookings or maintenance', 'Utilisation is measured after the decision'] },
-    integrations: [['Kiorly Passport sign-in', 'included'], ['Referrals from Kiorly Clinic', 'included'], ['PACS and modalities', 'ask'], ['Insurers', 'ask']],
+    integrations: [['Kiorly account sign-in', 'included'], ['Referrals from Kiorly Clinic', 'included'], ['PACS and modalities', 'ask'], ['Insurers', 'ask']],
     faq: [['Is it a diagnostic viewing station?', 'No. It manages the centre and its workflow, and the preview here is illustrative.'], ['Can patients book directly?', 'No. A study starts with a doctor’s referral.'], ['Does it suit an internal department?', 'Yes, as a standalone centre or a department inside a facility.']],
   }),
   page('dental', 'dental', 'DENTAL', 'DENTAL_PRACTICE', {
@@ -139,7 +139,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'قيمة الخطط المفتوحة وما توقف منها.', measures: ['الإيراد والتحصيل', 'خطط متوقفة', 'تكلفة معمل الأسنان', 'ربحية الكرسي'] },
     questions: ['من توقف في منتصف خطته؟', 'أي أعمال معمل تأخرت؟', 'أي كرسي أقل استخداما؟'],
     action: { signal: 'ثلاث خطط علاج متوقفة منذ شهر', steps: ['تُرصد الخطط المتوقفة', 'تُقترح متابعة لكل مريض', 'الطبيب يوافق', 'يُسجل الرد والموعد الجديد'] },
-    integrations: [['كيورلي باسبورت لتسجيل الدخول', 'included'], ['الأشعة عبر كيورلي راديولوجي', 'setup'], ['سوق كيورلي للمرضى', 'setup'], ['أجهزة التصوير السني', 'ask']],
+    integrations: [['حساب كيورلي لتسجيل الدخول', 'included'], ['الأشعة عبر كيورلي راديولوجي', 'setup'], ['سوق كيورلي للمرضى', 'setup'], ['أجهزة التصوير السني', 'ask']],
     faq: [['هل يعمل داخل عيادتي دون ربط؟', 'نعم.'], ['هل أظهر مرتين في السوق إن كنت أستخدم كلينيك؟', 'لا. تضاف خدمات الأسنان إلى نفس الإدراج.'], ['هل يسجل مخطط اللثة؟', 'نعم، قياسات الجيوب.']],
   }, {
     title: 'Kiorly Dental: dental practice software', description: 'Odontogram, treatment plans, dental lab work and sterilization records in one place.',
@@ -153,7 +153,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'The value of open plans, and what has stalled.', measures: ['Revenue and collections', 'Stalled plans', 'Dental lab cost', 'Profit by chair'] },
     questions: ['Who stopped half way through a plan?', 'Which lab work is late?', 'Which chair is underused?'],
     action: { signal: 'Three treatment plans have not moved for a month', steps: ['Stalled plans are spotted', 'A follow-up is suggested for each patient', 'The dentist approves', 'The reply and the new date are recorded'] },
-    integrations: [['Kiorly Passport sign-in', 'included'], ['Imaging through Kiorly Radiology', 'setup'], ['Kiorly patient marketplace', 'setup'], ['Dental imaging devices', 'ask']],
+    integrations: [['Kiorly account sign-in', 'included'], ['Imaging through Kiorly Radiology', 'setup'], ['Kiorly patient marketplace', 'setup'], ['Dental imaging devices', 'ask']],
     faq: [['Does it work inside my practice with no connection?', 'Yes.'], ['If I use Clinic too, am I listed twice?', 'No. Dental services attach to the same listing.'], ['Is there a periodontal chart?', 'Yes, for pocket measurements.']],
   }),
   page('nursing', 'nurse', 'NURSE', 'NURSE', {
@@ -168,7 +168,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'ما تضيفه كل زيارة بعد تكلفة الوقت والانتقال.', measures: ['الإيراد والتحصيل', 'وقت الانتقال', 'هامش الزيارة', 'تسوية طلبات السوق'] },
     questions: ['أي أيام ينقصها ممرضون؟', 'أي زيارات لم تُوثق؟', 'أي المناطق تأخذ وقت انتقال أطول؟'],
     action: { signal: 'نقص في فريق مساء الخميس', steps: ['تُرصد الزيارات دون ممرض', 'يظهر المؤهلون المتاحون', 'المنسق يعيّن', 'يُبلّغ المريض بالتأكيد'] },
-    integrations: [['كيورلي باسبورت لتسجيل الدخول', 'included'], ['طلبات الزيارة من سوق كيورلي', 'setup'], ['إشعارات الأسرة', 'setup'], ['الأجهزة القابلة للارتداء', 'ask']],
+    integrations: [['حساب كيورلي لتسجيل الدخول', 'included'], ['طلبات الزيارة من سوق كيورلي', 'setup'], ['إشعارات الأسرة', 'setup'], ['الأجهزة القابلة للارتداء', 'ask']],
     faq: [['هل التمريض تطبيق منفصل؟', 'لا. مساحة التمريض جزء من كيورلي للأعمال.'], ['هل يرى الأخصائي ما لا يحق له؟', 'لا. نطاق ممارسة لكل مهنة.'], ['هل يناسب ممرضا منفردا؟', 'نعم، ويناسب الوكالات أيضا.']],
   }, {
     title: 'Kiorly Nurse: home care software', description: 'Organised home visits with a clear scope of practice for each profession, inside Kiorly for Business.',
@@ -182,7 +182,7 @@ export const PRODUCTS: ProductPage[] = [
     money: { lead: 'What each visit adds after time and travel.', measures: ['Revenue and collections', 'Travel time', 'Margin per visit', 'Marketplace settlement'] },
     questions: ['Which days are short of nurses?', 'Which visits are not documented?', 'Which areas take the longest to reach?'],
     action: { signal: 'Thursday evening is short of staff', steps: ['Visits with no nurse are spotted', 'Qualified people who are free are shown', 'The coordinator assigns', 'The patient is told it is confirmed'] },
-    integrations: [['Kiorly Passport sign-in', 'included'], ['Visit requests from the Kiorly marketplace', 'setup'], ['Family notifications', 'setup'], ['Wearable devices', 'ask']],
+    integrations: [['Kiorly account sign-in', 'included'], ['Visit requests from the Kiorly marketplace', 'setup'], ['Family notifications', 'setup'], ['Wearable devices', 'ask']],
     faq: [['Is nursing a separate app?', 'No. The nurse workspace is part of Kiorly for Business.'], ['Can a therapist see what they should not?', 'No. Each profession has its own scope of practice.'], ['Does it suit a single nurse?', 'Yes, and agencies too.']],
   }),
 ];

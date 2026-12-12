@@ -117,12 +117,13 @@ document.addEventListener('click', (e) => {
 
 void mountPremium();
 
-// the live plans: read from the platform when the page loads; the static text stays when that fails
+// the live plans: read from the platform when the page loads (skeleton first, then plans, or an honest empty/failed state with a retry)
 const plansHost = document.querySelector<HTMLElement>('[data-plans]');
+let lastPlanProduct: string | null = null;
 if (plansHost?.dataset.endpoint) {
   let labels: PlansLabels | null = null;
   try { labels = JSON.parse(plansHost.dataset.labels ?? 'null') as PlansLabels | null; } catch { labels = null; }
-  if (labels) void mountPlans(plansHost, { endpoint: plansHost.dataset.endpoint, lang: plansHost.dataset.lang === 'ar' ? 'ar' : 'en', labels, bind: bindTabs });
+  if (labels) void mountPlans(plansHost, { endpoint: plansHost.dataset.endpoint, lang: plansHost.dataset.lang === 'ar' ? 'ar' : 'en', labels, bind: bindTabs, onSelect: (c) => { if (c && c.product !== lastPlanProduct) { lastPlanProduct = c.product; join?.prefill({ module: ({ clinic: 'CLINIC', pharmacy: 'PHARMACY', lab: 'LAB', radiology: 'RADIOLOGY', dental: 'DENTAL', nurse: 'NURSE' } as const)[c.product] }); } else if (!c) lastPlanProduct = null; } });
 }
 
 // the full page menu: Escape or a click elsewhere closes it
