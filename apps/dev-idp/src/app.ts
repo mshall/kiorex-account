@@ -96,7 +96,10 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const seedUsers = o.seedUsers ?? loadSeedUsers(undefined, { totp: rt.publicMode ? 'none' : 'local' });
   const seedNumbers = seedUsers.map((u) => u.phone);
   /** Numbers for which the demo OTP 000000 is accepted. Empty when the bypass is off (public DEV deployment default). */
-  const testNumbers = rt.devOtpBypass === false ? [] : seedNumbers;
+  // KX_DEV_OTP_BYPASS_PHONES (comma separated, E.164) narrows the bypass to those numbers, so a hosted test environment can offer a fixed
+  // code for its patient personas without ever accepting it for ops or staff numbers. Unset = every seeded number (local default).
+  const only = ((o.env ?? process.env).KX_DEV_OTP_BYPASS_PHONES ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+  const testNumbers = rt.devOtpBypass === false ? [] : only.length ? seedNumbers.filter((n) => only.includes(n)) : seedNumbers;
   const pool = createPool(rt.databaseUrl, rt.schema);
   await migrate(pool, rt.schema);
   const accounts = new Accounts(pool);
