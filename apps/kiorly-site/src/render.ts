@@ -8,6 +8,7 @@ import { SOLUTIONS } from './pages/solutions';
 import { PLATFORM_PAGES } from './pages/platform';
 import { LEGAL, legalBody } from './pages/legal';
 import { CONVERSION, conversionHero } from './pages/conversion';
+import { migrationBody } from './pages/migration';
 import { applyBlock, screens } from './screens';
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
@@ -291,7 +292,7 @@ function notFound(cfg: SiteConfig, a: Assets): string {
 }
 
 const conversionBody = (cfg: SiteConfig, l: Lang, slug: string): string =>
-  conversionHero(l, slug) + (slug === 'pricing' ? plans(cfg, l) + join(cfg, l) : slug === 'demos' ? '' : join(cfg, l));
+  conversionHero(l, slug) + (slug === 'pricing' ? plans(cfg, l) + join(cfg, l) : slug === 'demos' ? '' : slug === 'migration' ? migrationBody(l) : join(cfg, l));
 
 /** Page product id -> brand registry id (appearance only). */
 const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pharmacy', lab: 'laboratory', radiology: 'radiology', dental: 'dental', nurse: 'nurse' };
